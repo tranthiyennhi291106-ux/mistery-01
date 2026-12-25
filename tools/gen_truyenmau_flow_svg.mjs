@@ -4,6 +4,7 @@
 // hoặc mở thẳng file .svg bằng Notepad / VS Code / Inkscape để sửa từng <text>.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { colsA } from "./content_a.mjs";
 import { colsB } from "./content_b.mjs";
 import {
@@ -12,7 +13,7 @@ import {
 } from "./flow_layout.mjs";
 import { esc, r1 } from "./svg_kit.mjs";
 
-const OUT = process.argv[2] || "D:/ProjectNurse/NPSim_BK_TruyenMau_Flow_v0.3.svg";
+const OUT = process.argv[2] || fileURLToPath(new URL("../docs/NPSim_BK_TruyenMau_Flow_v0.3.svg", import.meta.url));
 const OUT_NAME = path.basename(OUT);
 
 /* ---------- 1. Gắn nhãn liên kết giữa các thẻ trong từng chặng ---------- */

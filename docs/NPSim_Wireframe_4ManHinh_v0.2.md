@@ -1,6 +1,6 @@
 # NPSim – Wireframe 4 màn hình (v0.2) · Bảng kiểm TRUYỀN MÁU
 
-**Trạng thái:** bản nháp thiết kế [ĐX], đi kèm `NPSim_Content_TruyenMau_v0.2.json` và `NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md`.
+**Trạng thái:** bản nháp thiết kế [ĐX], đi kèm `data/NPSim_Content_TruyenMau_v0.2.json` và `docs/NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md`.
 **Nguyên tắc:** mọi màn hình đọc dữ liệu từ JSON (không hard-code nội dung chuyên môn); phần nào chờ chủ dự án/chuyên gia chốt đều hiển thị placeholder có nhãn **[CHỜ DUYỆT]** và bị chặn (`blockedUntilAnswered`) — xem §8.
 
 ---

@@ -2,8 +2,8 @@
   "schemaVersion": "0.2-draft",
   "procedureId": "truyen-mau",
   "title": "Quy trình truyền máu – Dữ liệu nội dung nháp (theo cơ chế v0.2)",
-  "sourceDoc": "Bảng kiểm/BK TRUYỀN MÁU -2026.pdf",
-  "sourceSpec": "NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md",
+  "sourceDoc": "docs/references/BK TRUYỀN MÁU -2026.pdf",
+  "sourceSpec": "docs/NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md",
   "status": "draft-cho-chuyen-gia-duyet",
   "disclaimer": "Tình huống và toàn bộ dữ liệu (người bệnh, nhóm máu, túi máu, sinh hiệu, y lệnh, kết quả xét nghiệm) là hư cấu/placeholder, chỉ dùng cho học tập. Không thay thế thực hành lâm sàng có giám sát.",
   "assumptions": [

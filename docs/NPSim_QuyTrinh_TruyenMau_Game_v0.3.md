@@ -4,7 +4,7 @@
 
 | Hạng mục | Nội dung |
 |---|---|
-| Quy trình | Truyền máu (theo `BK TRUYỀN MÁU -2026.pdf`, 2 bảng kiểm) |
+| Quy trình | Truyền máu (theo `docs/references/BK TRUYỀN MÁU -2026.pdf`, 2 bảng kiểm) |
 | Người chơi | Sinh viên Điều dưỡng |
 | Nền tảng dự kiến | Web, game 2D, màn hình ngang máy tính |
 | Nguồn nội dung | [PDF] bảng kiểm gốc · [BVHV] bài "Tuân thủ 5 đúng – Bảo vệ người bệnh mỗi ngày", Bệnh viện Hùng Vương (link ở §9) · ảnh kết quả định nhóm máu do chủ dự án cung cấp · [KS] khung sườn 6 điểm của chủ dự án |
@@ -447,11 +447,11 @@ Người chơi mở 3 tài liệu và đối chiếu từng trường (dữ li�
 
 ## 9. Nguồn tham khảo
 
-1. `D:\ProjectNurse\Bảng kiểm\BK TRUYỀN MÁU -2026.pdf` – Bảng kiểm soạn mâm dụng cụ truyền máu & Bảng kiểm kỹ thuật truyền máu (bản 2026).
+1. `docs/references/BK TRUYỀN MÁU -2026.pdf` – Bảng kiểm soạn mâm dụng cụ truyền máu & Bảng kiểm kỹ thuật truyền máu (bản 2026).
 2. Bệnh viện Hùng Vương – "Tuân thủ '5 đúng' – Bảo vệ người bệnh mỗi ngày": https://bvhungvuong.vn/danh-cho-benh-nhan/tuan-thu-5-dung-bao-ve-nguoi-benh-moi-ngay (truy cập 25/12/2026). Nội dung: 5 đúng = đúng người bệnh, đúng thuốc, đúng liều lượng, đúng đường dùng, đúng thời gian; xác định người bệnh dựa trên họ tên đầy đủ, ngày tháng năm sinh, mã bệnh nhân/vòng đeo tay; kiểm tra thuốc 3 lần (lấy – chuẩn bị – trước khi dùng); kiểm tra ít nhất 2 định danh; dừng lại khi nghi ngờ; tuân thủ quy trình xác định chính xác người bệnh qua vòng nhận diện (QT số 08/QT-ĐD ngày 05/12/2024).
 3. Ảnh kết quả định nhóm máu do chủ dự án cung cấp (4 hàng A, B, AB, O × 4 giọt).
-4. `NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md` – cơ chế chi tiết v0.2.
-5. `NPSim_Content_TruyenMau_v0.2.json` – bản JSON nháp v0.2 (chưa đồng bộ các thay đổi v0.3 ở Chặng 1).
+4. `docs/NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md` – cơ chế chi tiết v0.2.
+5. `data/NPSim_Content_TruyenMau_v0.2.json` – bản JSON nháp v0.2 (chưa đồng bộ các thay đổi v0.3 ở Chặng 1).
 
 ---
 

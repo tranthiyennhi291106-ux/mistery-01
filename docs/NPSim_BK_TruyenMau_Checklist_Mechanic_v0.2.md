@@ -1,7 +1,7 @@
 # NPSim – Cơ chế học qua Bảng kiểm: BẢNG KIỂM TRUYỀN MÁU (v0.2)
 
 **Nguồn:**
-- `BK TRUYỀN MÁU -2026.pdf` (2 trang, 2 bảng kiểm) – ký hiệu **[PDF]**
+- `docs/references/BK TRUYỀN MÁU -2026.pdf` (2 trang, 2 bảng kiểm) – ký hiệu **[PDF]**
 - Khung sườn 6 điểm của chủ dự án – ký hiệu **[KS]**
 - Cơ chế "Bảng kiểm sống" chung v0.1 – phần còn lại là **[ĐX]** (đề xuất của người thiết kế, **chờ chuyên gia chốt**)
 - **[HỎI]** = cần chủ dự án xác nhận
@@ -309,7 +309,7 @@ CHẶNG 5 – KẾT QUẢ                                     [KS 5–6]
 {
   "procedureId": "truyen-mau",
   "title": "Quy trình truyền máu",
-  "sourceDoc": "BK TRUYỀN MÁU -2026.pdf",
+  "sourceDoc": "docs/references/BK TRUYỀN MÁU -2026.pdf",
   "phases": [
     { "id": "P1", "name": "Nhận định & 5 đúng" },
     { "id": "P2", "name": "Sinh hiệu" },
