@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="72" height="72" alt="Biểu tượng NPSim: bảng kiểm y tế và trái tim">
 
 # Mistery:01 — NPSim (Nursing Process Simulator)
 
