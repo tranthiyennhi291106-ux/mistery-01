@@ -1,0 +1,155 @@
+// Nội dung Chặng 1 & Chặng 2 – Quy trình truyền máu (NPSim v0.3)
+
+export const colsA = [
+  {
+    id: "p1", w: 660, color: "#2563eb", dark: "#1e3a8a", tint: "#eff6ff", light: "#bfdbfe",
+    header: 'CHẶNG 1 · NHẬN ĐỊNH NGƯỜI BỆNH & "5 ĐÚNG"',
+    cards: [
+      {
+        id: "p1-c1",
+        title: "1.1 · AIDET + XÁC ĐỊNH ĐÚNG NGƯỜI BỆNH",
+        badge: { text: "⚠ ĐIỂM LIỆT", bg: "#fee2e2", fg: "#b91c1c" },
+        items: [
+          { t: "p", text: "A – Acknowledge: Chào hỏi, xưng hô phù hợp" },
+          { t: "p", text: "I – Introduce: Giới thiệu tên và vai trò điều dưỡng" },
+          { t: "p", text: "D – Duration: Báo thời gian thực hiện dự kiến" },
+          { t: "p", text: "E – Explanation: Giải thích việc sắp làm, dặn dấu hiệu cần báo" },
+          { t: "p", text: "T – Thank you: Cảm ơn người bệnh" },
+          { t: "strong", text: "Hỏi MỞ 4 thông tin định danh:" },
+          { t: "bullet", text: "Họ tên   •   Năm sinh   •   Địa chỉ   •   Nghề nghiệp" },
+          { t: "p", text: "→ Đối chiếu vòng nhận diện (tên, năm sinh, mã BN) + hồ sơ bệnh án" },
+          { t: "p", text: "→ Tối thiểu khớp ≥ 2 định danh trên vòng nhận diện" },
+          { t: "note", text: 'Tránh câu hỏi dẫn dắt: "Bác có phải bác Lê Thị M. không ạ?"' },
+          { t: "warn", text: "Thiếu thông tin / hỏi dẫn dắt / không đối chiếu → chưa xác định được người bệnh" },
+        ],
+      },
+      {
+        id: "p1-c2",
+        title: "1.2 · KIỂM TRA PHIẾU – Y LỆNH – TÚI MÁU",
+        badge: { text: "KIỂM TRA LẦN 1", bg: "#dbeafe", fg: "#1e40af" },
+        items: [
+          { t: "p", text: "Đối chiếu: họ tên + mã BN · nhóm máu (ABO/Rh) · mã túi · chế phẩm · thể tích · hạn dùng · thời gian/tốc độ truyền" },
+          { t: "p", text: "Là lần kiểm tra thứ 1 trong 3 lần (nhận túi máu → soạn mâm → tại giường)" },
+          { t: "warn", text: 'Lệch bất kỳ trường nào → "Dừng lại – báo bác sĩ"' },
+        ],
+      },
+      {
+        id: "p1-c3",
+        title: "1.3 · NHÓM A – ĐỊNH NHÓM MÁU TỪ ẢNH",
+        badge: { text: "NHÁNH A", bg: "#dbeafe", fg: "#1d4ed8" },
+        items: [
+          { t: "p", text: "Ngưng kết (+) = hồng cầu dính cụm / đốm đỏ lấm tấm; (−) = giọt trong, đồng nhất" },
+          { t: "strong", text: "Đọc 2 giọt huyết thanh mẫu (theo ảnh):" },
+          {
+            t: "table",
+            colW: [78, 230, 230],
+            headers: ["Nhóm", "Giọt xanh · Anti-A (cột 2)", "Giọt vàng · Anti-B (cột 3)"],
+            rows: [
+              ["A",  "+  ngưng kết", "−  không ngưng kết"],
+              ["B",  "−  không ngưng kết", "+  ngưng kết"],
+              ["AB", "+  ngưng kết", "+  ngưng kết"],
+              ["O",  "−  không ngưng kết", "−  không ngưng kết"],
+            ],
+          },
+          { t: "p", text: "→ Kết luận nhóm A / B / AB / O; rồi đối chiếu 3 nơi: kết quả test ↔ hồ sơ bệnh án ↔ nhãn túi máu" },
+          { t: "p", text: "Cách chơi: zoom ảnh → click từng giọt (+/−) → chọn nhóm ABO (và Rh nếu có) → xác nhận" },
+          { t: "note", text: "[HỎI] Cột 1 (đỏ) & cột 4 (trắng) trong ảnh là giọt gì? Quan sát: cột 4 (+) ở A, B, AB và (−) ở O; cột 1 (−) ở cả 4 hàng" },
+          { t: "warn", text: "Đọc sai nhóm máu / không đối chiếu đủ 3 nơi / lệch không báo → điểm liệt" },
+        ],
+      },
+      {
+        id: "p1-c4",
+        title: "1.4 · NHÓM B – PHẢN ỨNG CHÉO TẠI GIƯỜNG",
+        badge: { text: "NHÁNH B · CHỜ ẢNH", bg: "#ede9fe", fg: "#6d28d9" },
+        items: [
+          { t: "p", text: "Test riêng, kết quả riêng – không dùng chung ảnh với định nhóm máu" },
+          { t: "p", text: 'Trả lời câu hỏi: "Huyết thanh người bệnh có phản ứng với hồng cầu túi máu không?"' },
+          { t: "p", text: "Kết luận: Hòa hợp / Không hòa hợp → đối chiếu với túi máu + hồ sơ" },
+          { t: "p", text: 'Không hòa hợp → "Dừng lại – báo bác sĩ", không truyền túi máu đó' },
+          { t: "note", text: "[CHỜ] ảnh kết quả phản ứng chéo + bộ kit + tiêu chí hòa hợp/không hòa hợp + thuật ngữ" },
+          { t: "warn", text: "Kết luận sai / bỏ qua đối chiếu → điểm liệt" },
+        ],
+      },
+      {
+        id: "p1-c5",
+        title: '1.5 · PHIẾU "5 ĐÚNG" – BV HÙNG VƯƠNG [ĐX]',
+        badge: { text: "5 ĐÚNG", bg: "#dbeafe", fg: "#1e40af" },
+        items: [
+          { t: "p", text: 'Mỗi dòng = 1 ô "đúng" (áp dụng cho truyền máu – [ĐX]): cần bằng chứng từ ≥ 2 nguồn + tự xác nhận' },
+          { t: "p", text: "1. Đúng người bệnh → AIDET + 4 thông tin + vòng nhận diện/hồ sơ" },
+          { t: "p", text: "2. Đúng thuốc → đúng chế phẩm máu / túi máu theo y lệnh, phiếu truyền máu" },
+          { t: "p", text: "3. Đúng liều → đúng số đơn vị / thể tích theo y lệnh" },
+          { t: "p", text: "4. Đúng đường dùng → đúng đường truyền tĩnh mạch" },
+          { t: "p", text: "5. Đúng thời gian → đúng thời điểm, theo dõi 15 phút đầu, tốc độ giọt theo y lệnh" },
+          { t: "warn", text: "Thiếu bằng chứng / xác nhận sai → điểm liệt" },
+        ],
+      },
+      {
+        id: "p1-c6",
+        title: "1.6 · CỔNG AN TOÀN",
+        callout: true,
+        items: [
+          { t: "p", text: "Phát hiện bất kỳ điểm lệch nào (định danh, nhóm máu, phản ứng chéo, túi máu, 5 đúng):" },
+          { t: "strong", text: '→ Chọn "Dừng lại – báo bác sĩ" · KHÔNG truyền' },
+          { t: "warn", text: 'Chọn "vẫn truyền" khi có bất thường → RỚT' },
+        ],
+      },
+    ],
+  },
+  {
+    id: "p2", w: 420, color: "#0d9488", dark: "#115e59", tint: "#f0fdfa", light: "#99f6e4",
+    header: "CHẶNG 2 · LẤY SINH HIỆU",
+    cards: [
+      {
+        id: "p2-c1",
+        title: "2.1 · ĐO & GHI SINH HIỆU",
+        items: [
+          { t: "bullet", text: "Đo huyết áp – mini-game kỹ thuật đo HA [CHỜ bảng kiểm đo HA]" },
+          { t: "bullet", text: "Đếm mạch" },
+          { t: "bullet", text: "Đo nhiệt độ" },
+          { t: "bullet", text: "Cho người bệnh tiểu tiện (nếu được)" },
+          { t: "bullet", text: "Ghi sinh hiệu → so ngưỡng → cờ bất thường" },
+        ],
+      },
+      {
+        id: "p2-c2",
+        title: "2.2 · LƯU BASELINE",
+        fill: "#f0fdfa",
+        items: [
+          { t: "p", text: "Sinh hiệu nền được lưu làm mốc so sánh khi theo dõi ở Chặng 4 – bước 19" },
+          { t: "note", text: "[HỎI] Đo sinh hiệu 1 lần (Chặng 2) hay 2 lần (Chặng 2 + bước 2)?" },
+        ],
+      },
+      {
+        id: "p2-c3",
+        title: "2.3 · TÌNH HUỐNG BẤT THƯỜNG",
+        dashed: true, fill: "#f8fafc", stroke: "#94a3b8", dark: "#334155", accent: "#94a3b8",
+        items: [
+          { t: "p", text: "Giá trị bất thường → kích hoạt tình huống; sinh viên thu thập & xử trí khi phát hiện" },
+          { t: "note", text: "[CHỜ] danh sách tình huống sinh hiệu bất thường + cách xử trí đúng (em bổ sung sau)" },
+        ],
+      },
+      {
+        id: "p2-c4",
+        title: "SỔ TAY CÂU HỎI MỞ · 13 ĐIỂM CẦN CHỐT",
+        badge: { text: "[HỎI] / [CHỜ]", bg: "#e2e8f0", fg: "#475569" },
+        dashed: true, fill: "#f8fafc", stroke: "#94a3b8", dark: "#334155", accent: "#94a3b8",
+        items: [
+          { t: "bullet", text: "[HỎI] 1. Cột 1 (đỏ) và cột 4 (trắng) trong ảnh định nhóm máu là giọt gì? (Anti-D? Anti-AB? đối chứng?)" },
+          { t: "bullet", text: "[CHỜ] 2. 4 thông tin định danh của ca hư cấu (tên, năm sinh, địa chỉ, nghề nghiệp) + vòng nhận diện + hồ sơ" },
+          { t: "bullet", text: "[CHỜ] 3. Ảnh/sơ đồ kết quả phản ứng chéo tại giường + tiêu chí hòa hợp/không hòa hợp + thuật ngữ" },
+          { t: "bullet", text: "[HỎI] 4. Lời thoại AIDET chính thức (D – thời gian, E – nội dung giải thích) + thời lượng truyền dự kiến" },
+          { t: "bullet", text: "[HỎI] 5. Cách diễn giải “5 đúng” cho truyền máu + số liệu mẫu (số đơn vị, ml, giọt/phút)" },
+          { t: "bullet", text: "[HỎI] 6. Danh sách điểm liệt cuối cùng, ngưỡng đạt, điểm mỗi mục" },
+          { t: "bullet", text: "[HỎI] 7. Danh sách hành vi vi phạm vô khuẩn + mức xử lý (kể cả đặt dụng cụ vô khuẩn sang vùng sạch)" },
+          { t: "bullet", text: "[CHỜ] 8. Tình huống bất thường: sinh hiệu bất thường, phản ứng truyền máu và cách xử trí" },
+          { t: "bullet", text: "[CHỜ] 9. Bảng kiểm kỹ thuật đo huyết áp (cho mini-game đo HA)" },
+          { t: "bullet", text: "[CHỜ] 10. Ảnh dụng cụ soạn mâm + đồ nhiễu vùng “KHÔNG LẤY”" },
+          { t: "bullet", text: "[HỎI] 11. Bước 19: chọn Oehlecker, theo dõi 15 phút hay cả hai? 2 dòng lặp trong PDF có chủ ý không?" },
+          { t: "bullet", text: "[HỎI] 12. Đo sinh hiệu 1 lần hay 2 lần?" },
+          { t: "bullet", text: "[HỎI] 13. Túi đựng rác thải y tế, sinh hoạt: 1 hay 2 túi?" },
+        ],
+      },
+    ],
+  },
+];

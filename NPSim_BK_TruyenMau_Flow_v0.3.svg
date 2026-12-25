@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="4470" viewBox="0 0 1600 4470" font-family="'Segoe UI', 'Arial', 'Helvetica Neue', 'Segoe UI Symbol', 'Segoe UI Emoji', sans-serif" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">NPSim v0.3 – Bảng kiểm Truyền máu: sơ đồ phân nhánh 5 chặng</title>
+<desc id="svg-desc">Sơ đồ phân nhánh Bảng kiểm Truyền máu (NPSim v0.3): Chặng 1 Nhận định người bệnh &amp; 5 đúng (AIDET, 4 thông tin định danh, kiểm tra phiếu – y lệnh – túi máu, Nhánh A định nhóm máu, Nhánh B phản ứng chéo, phiếu 5 đúng, cổng an toàn); Chặng 2 Sinh hiệu; Chặng 3 Soạn mâm dụng cụ (trong khăn vô khuẩn 5 món, ngoài khăn sạch 13 món); Chặng 4 Kỹ thuật truyền máu 23 bước; Chặng 5 Kết quả, điểm và vô khuẩn. Chữ là &lt;text&gt; để sửa trực tiếp.</desc>
+<defs>
+<marker id="arr-big" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/></marker>
+<marker id="arr-col" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></marker>
+</defs>
+<rect id="nen" x="0" y="0" width="1600" height="4470" fill="#f8fafc"/>
+<g id="tieu-de">
+<rect x="0" y="0" width="1600" height="1600" fill="none"/>
+<text x="48" y="42" font-size="12.5" fill="#64748b" font-weight="700" letter-spacing="1.4">NPSim · NURSING PROCESS SIMULATOR · BẢN THIẾT KẾ CƠ CHẾ v0.3</text><text x="48" y="84" font-size="32" fill="#0f172a" font-weight="700">BẢNG KIỂM TRUYỀN MÁU – SƠ ĐỒ PHÂN NHÁNH</text><text x="1552" y="62" font-size="13.5" fill="#334155" font-weight="700" text-anchor="end">Bản nháp v0.3 · cập nhật 25/12/2026</text><text x="1552" y="84" font-size="12.5" fill="#64748b" text-anchor="end">Nguồn: BK TRUYỀN MÁU -2026 [PDF] · BV Hùng Vương [BVHV] · đề xuất [ĐX]</text><text x="48" y="114" font-size="14.5" fill="#475569">Chơi đúng trình tự bảng kiểm · mỗi chặng một màu · mọi chữ là &lt;text&gt; nên sửa trực tiếp được · thẻ viền nét đứt = chưa chốt</text><text x="48" y="150" font-size="12.5" fill="#475569" font-weight="700">DÒNG CHƠI:</text><rect x="133.4" y="130" width="175.3" height="30" rx="15" fill="#2563eb"/>
+<text x="221" y="149.8" font-size="13.5" fill="#ffffff" font-weight="700" text-anchor="middle">1 · Nhận định &amp; 5 đúng</text><text x="317.7" y="150.5" font-size="16" fill="#94a3b8" font-weight="700">→</text><rect x="340.7" y="130" width="111.6" height="30" rx="15" fill="#0d9488"/>
+<text x="396.5" y="149.8" font-size="13.5" fill="#ffffff" font-weight="700" text-anchor="middle">2 · Sinh hiệu</text><text x="461.3" y="150.5" font-size="16" fill="#94a3b8" font-weight="700">→</text><rect x="484.3" y="130" width="171.6" height="30" rx="15" fill="#d97706"/>
+<text x="570.1" y="149.8" font-size="13.5" fill="#ffffff" font-weight="700" text-anchor="middle">3 · Soạn mâm dụng cụ</text><text x="664.9" y="150.5" font-size="16" fill="#94a3b8" font-weight="700">→</text><rect x="687.9" y="130" width="158" height="30" rx="15" fill="#7c3aed"/>
+<text x="766.9" y="149.8" font-size="13.5" fill="#ffffff" font-weight="700" text-anchor="middle">4 · Kỹ thuật 23 bước</text><text x="854.9" y="150.5" font-size="16" fill="#94a3b8" font-weight="700">→</text><rect x="877.9" y="130" width="146.2" height="30" rx="15" fill="#dc2626"/>
+<text x="951" y="149.8" font-size="13.5" fill="#ffffff" font-weight="700" text-anchor="middle">5 · Kết quả &amp; điểm</text></g>
+<g id="chang-1-nhan-dinh-5-dung">
+<g id="col-p1">
+<rect x="48" y="186" width="660" height="1700" rx="20" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+<g id="header-p1">
+<rect x="56" y="194" width="644" height="64" rx="14" fill="#2563eb"/>
+<text x="378" y="233" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">CHẶNG 1 · NHẬN ĐỊNH NGƯỜI BỆNH &amp; &quot;5 ĐÚNG&quot;</text>
+</g>
+<g id="p1-c1">
+<rect x="64" y="274" width="628" height="327" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+<rect x="64" y="284" width="5" height="307" rx="2.5" fill="#2563eb"/>
+<rect x="575.9" y="285" width="102.1" height="22" rx="11" fill="#fee2e2"/>
+<text x="626.9" y="300.5" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">⚠ ĐIỂM LIỆT</text>
+<text x="82" y="306" font-size="17" fill="#1e3a8a" font-weight="700">1.1 · AIDET + XÁC ĐỊNH ĐÚNG NGƯỜI BỆNH</text>
+<text x="82" y="335" font-size="15" fill="#334155">A – Acknowledge: Chào hỏi, xưng hô phù hợp</text>
+<text x="82" y="360" font-size="15" fill="#334155">I – Introduce: Giới thiệu tên và vai trò điều dưỡng</text>
+<text x="82" y="385" font-size="15" fill="#334155">D – Duration: Báo thời gian thực hiện dự kiến</text>
+<text x="82" y="410" font-size="15" fill="#334155">E – Explanation: Giải thích việc sắp làm, dặn dấu hiệu cần báo</text>
+<text x="82" y="435" font-size="15" fill="#334155">T – Thank you: Cảm ơn người bệnh</text>
+<text x="82" y="460" font-size="15" fill="#0f172a" font-weight="700">Hỏi MỞ 4 thông tin định danh:</text>
+<text x="82" y="485" font-size="15" fill="#334155">• Họ tên • Năm sinh • Địa chỉ • Nghề nghiệp</text>
+<text x="82" y="510" font-size="15" fill="#334155">→ Đối chiếu vòng nhận diện (tên, năm sinh, mã BN) + hồ sơ bệnh án</text>
+<text x="82" y="535" font-size="15" fill="#334155">→ Tối thiểu khớp ≥ 2 định danh trên vòng nhận diện</text>
+<text x="82" y="559" font-size="14" fill="#64748b" font-style="italic">Tránh câu hỏi dẫn dắt: &quot;Bác có phải bác Lê Thị M. không ạ?&quot;</text>
+<text x="82" y="582.5" font-size="14.5" fill="#b91c1c" font-weight="700">Thiếu thông tin / hỏi dẫn dắt / không đối chiếu → chưa xác định được người bệnh</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="378" y1="605" x2="378" y2="622" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="390" y="618.4" font-size="12.5" fill="#1e3a8a" font-weight="700">đủ định danh → kiểm tra lần 1</text></g>
+<g id="p1-c2">
+<rect x="64" y="627" width="628" height="151" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+<rect x="64" y="637" width="5" height="131" rx="2.5" fill="#2563eb"/>
+<rect x="555.8" y="638" width="122.2" height="22" rx="11" fill="#dbeafe"/>
+<text x="616.9" y="653.5" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">KIỂM TRA LẦN 1</text>
+<text x="82" y="659" font-size="17" fill="#1e3a8a" font-weight="700">1.2 · KIỂM TRA PHIẾU – Y LỆNH – TÚI MÁU</text>
+<text x="82" y="688" font-size="15" fill="#334155">Đối chiếu: họ tên + mã BN · nhóm máu (ABO/Rh) · mã túi · chế phẩm · thể tích · hạn</text>
+<text x="82" y="710" font-size="15" fill="#334155">dùng · thời gian/tốc độ truyền</text>
+<text x="82" y="735" font-size="15" fill="#334155">Là lần kiểm tra thứ 1 trong 3 lần (nhận túi máu → soạn mâm → tại giường)</text>
+<text x="82" y="759.5" font-size="14.5" fill="#b91c1c" font-weight="700">Lệch bất kỳ trường nào → &quot;Dừng lại – báo bác sĩ&quot;</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="378" y1="782" x2="378" y2="799" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="390" y="795.4" font-size="12.5" fill="#1e3a8a" font-weight="700">RẼ NHÁNH A / B · hai test độc lập</text></g>
+<g id="p1-c3">
+<rect x="64" y="804" width="628" height="404" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+<rect x="64" y="814" width="5" height="384" rx="2.5" fill="#2563eb"/>
+<rect x="601.8" y="815" width="76.2" height="22" rx="11" fill="#dbeafe"/>
+<text x="639.9" y="830.5" font-size="12" font-weight="700" fill="#1d4ed8" text-anchor="middle">NHÁNH A</text>
+<text x="82" y="836" font-size="17" fill="#1e3a8a" font-weight="700">1.3 · NHÓM A – ĐỊNH NHÓM MÁU TỪ ẢNH</text>
+<text x="82" y="865" font-size="15" fill="#334155">Ngưng kết (+) = hồng cầu dính cụm / đốm đỏ lấm tấm; (−) = giọt trong, đồng nhất</text>
+<text x="82" y="890" font-size="15" fill="#0f172a" font-weight="700">Đọc 2 giọt huyết thanh mẫu (theo ảnh):</text>
+<g>
+<rect x="82" y="898" width="538" height="135" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<rect x="82" y="898" width="538" height="27" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+<line x1="82" y1="925" x2="620" y2="925" stroke="#bfdbfe" stroke-width="1"/>
+<line x1="82" y1="952" x2="620" y2="952" stroke="#bfdbfe" stroke-width="1"/>
+<line x1="82" y1="979" x2="620" y2="979" stroke="#bfdbfe" stroke-width="1"/>
+<line x1="82" y1="1006" x2="620" y2="1006" stroke="#bfdbfe" stroke-width="1"/>
+<line x1="160" y1="898" x2="160" y2="1033" stroke="#bfdbfe" stroke-width="1"/>
+<line x1="390" y1="898" x2="390" y2="1033" stroke="#bfdbfe" stroke-width="1"/>
+<text x="92" y="916" font-size="13" fill="#1e3a8a" font-weight="700">Nhóm</text>
+<text x="170" y="916" font-size="13" fill="#1e3a8a" font-weight="700">Giọt xanh · Anti-A (cột 2)</text>
+<text x="400" y="916" font-size="13" fill="#1e3a8a" font-weight="700">Giọt vàng · Anti-B (cột 3)</text>
+<text x="92" y="943.5" font-size="14" fill="#0f172a" font-weight="700">A</text>
+<text x="170" y="943.5" font-size="14" fill="#b91c1c" font-weight="700">+  ngưng kết</text>
+<text x="400" y="943.5" font-size="14" fill="#64748b">−  không ngưng kết</text>
+<text x="92" y="970.5" font-size="14" fill="#0f172a" font-weight="700">B</text>
+<text x="170" y="970.5" font-size="14" fill="#64748b">−  không ngưng kết</text>
+<text x="400" y="970.5" font-size="14" fill="#b91c1c" font-weight="700">+  ngưng kết</text>
+<text x="92" y="997.5" font-size="14" fill="#0f172a" font-weight="700">AB</text>
+<text x="170" y="997.5" font-size="14" fill="#b91c1c" font-weight="700">+  ngưng kết</text>
+<text x="400" y="997.5" font-size="14" fill="#b91c1c" font-weight="700">+  ngưng kết</text>
+<text x="92" y="1024.5" font-size="14" fill="#0f172a" font-weight="700">O</text>
+<text x="170" y="1024.5" font-size="14" fill="#64748b">−  không ngưng kết</text>
+<text x="400" y="1024.5" font-size="14" fill="#64748b">−  không ngưng kết</text>
+</g>
+<text x="82" y="1053" font-size="15" fill="#334155">→ Kết luận nhóm A / B / AB / O; rồi đối chiếu 3 nơi: kết quả test ↔ hồ sơ bệnh án ↔</text>
+<text x="100" y="1075" font-size="15" fill="#334155">nhãn túi máu</text>
+<text x="82" y="1100" font-size="15" fill="#334155">Cách chơi: zoom ảnh → click từng giọt (+/−) → chọn nhóm ABO (và Rh nếu có) → xác</text>
+<text x="82" y="1122" font-size="15" fill="#334155">nhận</text>
+<text x="82" y="1146" font-size="14" fill="#64748b" font-style="italic">[HỎI] Cột 1 (đỏ) &amp; cột 4 (trắng) trong ảnh là giọt gì? Quan sát: cột 4 (+) ở A, B, AB và (−) ở O;</text>
+<text x="82" y="1166" font-size="14" fill="#64748b" font-style="italic">cột 1 (−) ở cả 4 hàng</text>
+<text x="82" y="1189.5" font-size="14.5" fill="#b91c1c" font-weight="700">Đọc sai nhóm máu / không đối chiếu đủ 3 nơi / lệch không báo → điểm liệt</text>
+</g>
+<g class="nhanh-song-song">
+<line x1="225.8" y1="1221" x2="203.8" y2="1221" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3 4"/>
+<line x1="530.2" y1="1221" x2="552.2" y2="1221" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3 4"/>
+<text x="378" y="1225.4" font-size="12.5" fill="#1e3a8a" font-weight="700" text-anchor="middle">SONG SONG – phải làm cả Nhánh A và Nhánh B</text></g>
+<g id="p1-c4">
+<rect x="64" y="1234" width="628" height="202" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+<rect x="64" y="1244" width="5" height="182" rx="2.5" fill="#2563eb"/>
+<rect x="535.3" y="1245" width="142.7" height="22" rx="11" fill="#ede9fe"/>
+<text x="606.6" y="1260.5" font-size="12" font-weight="700" fill="#6d28d9" text-anchor="middle">NHÁNH B · CHỜ ẢNH</text>
+<text x="82" y="1266" font-size="17" fill="#1e3a8a" font-weight="700">1.4 · NHÓM B – PHẢN ỨNG CHÉO TẠI GIƯỜNG</text>
+<text x="82" y="1295" font-size="15" fill="#334155">Test riêng, kết quả riêng – không dùng chung ảnh với định nhóm máu</text>
+<text x="82" y="1320" font-size="15" fill="#334155">Trả lời câu hỏi: &quot;Huyết thanh người bệnh có phản ứng với hồng cầu túi máu không?&quot;</text>
+<text x="82" y="1345" font-size="15" fill="#334155">Kết luận: Hòa hợp / Không hòa hợp → đối chiếu với túi máu + hồ sơ</text>
+<text x="82" y="1370" font-size="15" fill="#334155">Không hòa hợp → &quot;Dừng lại – báo bác sĩ&quot;, không truyền túi máu đó</text>
+<text x="82" y="1394" font-size="14" fill="#64748b" font-style="italic">[CHỜ] ảnh kết quả phản ứng chéo + bộ kit + tiêu chí hòa hợp/không hòa hợp + thuật ngữ</text>
+<text x="82" y="1417.5" font-size="14.5" fill="#b91c1c" font-weight="700">Kết luận sai / bỏ qua đối chiếu → điểm liệt</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="378" y1="1440" x2="378" y2="1457" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="390" y="1453.4" font-size="12.5" fill="#1e3a8a" font-weight="700">GỘP LẠI → điền Phiếu 5 đúng</text></g>
+<g id="p1-c5">
+<rect x="64" y="1462" width="628" height="251" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
+<rect x="64" y="1472" width="5" height="231" rx="2.5" fill="#2563eb"/>
+<rect x="611.6" y="1473" width="66.4" height="22" rx="11" fill="#dbeafe"/>
+<text x="644.8" y="1488.5" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">5 ĐÚNG</text>
+<text x="82" y="1494" font-size="17" fill="#1e3a8a" font-weight="700">1.5 · PHIẾU &quot;5 ĐÚNG&quot; – BV HÙNG VƯƠNG [ĐX]</text>
+<text x="82" y="1523" font-size="15" fill="#334155">Mỗi dòng = 1 ô &quot;đúng&quot; (áp dụng cho truyền máu – [ĐX]): cần bằng chứng từ ≥ 2 nguồn +</text>
+<text x="82" y="1545" font-size="15" fill="#334155">tự xác nhận</text>
+<text x="82" y="1570" font-size="15" fill="#334155">1. Đúng người bệnh → AIDET + 4 thông tin + vòng nhận diện/hồ sơ</text>
+<text x="82" y="1595" font-size="15" fill="#334155">2. Đúng thuốc → đúng chế phẩm máu / túi máu theo y lệnh, phiếu truyền máu</text>
+<text x="82" y="1620" font-size="15" fill="#334155">3. Đúng liều → đúng số đơn vị / thể tích theo y lệnh</text>
+<text x="82" y="1645" font-size="15" fill="#334155">4. Đúng đường dùng → đúng đường truyền tĩnh mạch</text>
+<text x="82" y="1670" font-size="15" fill="#334155">5. Đúng thời gian → đúng thời điểm, theo dõi 15 phút đầu, tốc độ giọt theo y lệnh</text>
+<text x="82" y="1694.5" font-size="14.5" fill="#b91c1c" font-weight="700">Thiếu bằng chứng / xác nhận sai → điểm liệt</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="378" y1="1717" x2="378" y2="1734" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="390" y="1730.4" font-size="12.5" fill="#1e3a8a" font-weight="700">đủ bằng chứng → qua cổng an toàn</text></g>
+<g id="p1-c6">
+<rect x="64" y="1739" width="628" height="129" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+<rect x="64" y="1749" width="5" height="109" rx="2.5" fill="#ef4444"/>
+<text x="82" y="1771" font-size="17" fill="#b91c1c" font-weight="700">1.6 · CỔNG AN TOÀN</text>
+<text x="82" y="1800" font-size="15" fill="#334155">Phát hiện bất kỳ điểm lệch nào (định danh, nhóm máu, phản ứng chéo, túi máu, 5 đúng):</text>
+<text x="82" y="1825" font-size="15" fill="#0f172a" font-weight="700">→ Chọn &quot;Dừng lại – báo bác sĩ&quot; · KHÔNG truyền</text>
+<text x="82" y="1849.5" font-size="14.5" fill="#b91c1c" font-weight="700">Chọn &quot;vẫn truyền&quot; khi có bất thường → RỚT</text>
+</g>
+</g>
+</g>
+<g id="chang-2-sinh-hieu">
+<g id="col-p2">
+<rect x="804" y="186" width="420" height="1476" rx="20" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<g id="header-p2">
+<rect x="812" y="194" width="404" height="64" rx="14" fill="#0d9488"/>
+<text x="1014" y="233" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">CHẶNG 2 · LẤY SINH HIỆU</text>
+</g>
+<g id="p2-c1">
+<rect x="820" y="274" width="388" height="202" rx="12" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+<rect x="820" y="284" width="5" height="182" rx="2.5" fill="#0d9488"/>
+<text x="838" y="306" font-size="17" fill="#115e59" font-weight="700">2.1 · ĐO &amp; GHI SINH HIỆU</text>
+<text x="838" y="335" font-size="15" fill="#334155">• Đo huyết áp – mini-game kỹ thuật đo HA [CHỜ</text>
+<text x="854" y="357" font-size="15" fill="#334155">bảng kiểm đo HA]</text>
+<text x="838" y="382" font-size="15" fill="#334155">• Đếm mạch</text>
+<text x="838" y="407" font-size="15" fill="#334155">• Đo nhiệt độ</text>
+<text x="838" y="432" font-size="15" fill="#334155">• Cho người bệnh tiểu tiện (nếu được)</text>
+<text x="838" y="457" font-size="15" fill="#334155">• Ghi sinh hiệu → so ngưỡng → cờ bất thường</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1014" y1="480" x2="1014" y2="497" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1026" y="493.4" font-size="12.5" fill="#115e59" font-weight="700">lưu baseline → so sánh bước 19</text></g>
+<g id="p2-c2">
+<rect x="820" y="502" width="388" height="145" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<rect x="820" y="512" width="5" height="125" rx="2.5" fill="#0d9488"/>
+<text x="838" y="534" font-size="17" fill="#115e59" font-weight="700">2.2 · LƯU BASELINE</text>
+<text x="838" y="563" font-size="15" fill="#334155">Sinh hiệu nền được lưu làm mốc so sánh khi theo dõi</text>
+<text x="838" y="585" font-size="15" fill="#334155">ở Chặng 4 – bước 19</text>
+<text x="838" y="609" font-size="14" fill="#64748b" font-style="italic">[HỎI] Đo sinh hiệu 1 lần (Chặng 2) hay 2 lần (Chặng 2 +</text>
+<text x="838" y="629" font-size="14" fill="#64748b" font-style="italic">bước 2)?</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1014" y1="651" x2="1014" y2="668" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1026" y="664.4" font-size="12.5" fill="#115e59" font-weight="700">nếu giá trị bất thường</text></g>
+<g id="p2-c3">
+<rect x="820" y="673" width="388" height="145" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="820" y="683" width="5" height="125" rx="2.5" fill="#94a3b8"/>
+<text x="838" y="705" font-size="17" fill="#334155" font-weight="700">2.3 · TÌNH HUỐNG BẤT THƯỜNG</text>
+<text x="838" y="734" font-size="15" fill="#334155">Giá trị bất thường → kích hoạt tình huống; sinh viên</text>
+<text x="838" y="756" font-size="15" fill="#334155">thu thập &amp; xử trí khi phát hiện</text>
+<text x="838" y="780" font-size="14" fill="#64748b" font-style="italic">[CHỜ] danh sách tình huống sinh hiệu bất thường + cách</text>
+<text x="838" y="800" font-size="14" fill="#64748b" font-style="italic">xử trí đúng (em bổ sung sau)</text>
+</g>
+<g id="p2-c4">
+<rect x="820" y="844" width="388" height="800" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="820" y="854" width="5" height="780" rx="2.5" fill="#94a3b8"/>
+<rect x="1096.5" y="855" width="97.5" height="22" rx="11" fill="#e2e8f0"/>
+<text x="1145.3" y="870.5" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">[HỎI] / [CHỜ]</text>
+<text x="838" y="876" font-size="17" fill="#334155" font-weight="700">SỔ TAY CÂU HỎI MỞ · 13</text>
+<text x="838" y="900" font-size="17" fill="#334155" font-weight="700">ĐIỂM CẦN CHỐT</text>
+<text x="838" y="929" font-size="15" fill="#334155">• [HỎI] 1. Cột 1 (đỏ) và cột 4 (trắng) trong ảnh định</text>
+<text x="854" y="951" font-size="15" fill="#334155">nhóm máu là giọt gì? (Anti-D? Anti-AB? đối</text>
+<text x="854" y="973" font-size="15" fill="#334155">chứng?)</text>
+<text x="838" y="998" font-size="15" fill="#334155">• [CHỜ] 2. 4 thông tin định danh của ca hư cấu (tên,</text>
+<text x="854" y="1020" font-size="15" fill="#334155">năm sinh, địa chỉ, nghề nghiệp) + vòng nhận diện</text>
+<text x="854" y="1042" font-size="15" fill="#334155">+ hồ sơ</text>
+<text x="838" y="1067" font-size="15" fill="#334155">• [CHỜ] 3. Ảnh/sơ đồ kết quả phản ứng chéo tại</text>
+<text x="854" y="1089" font-size="15" fill="#334155">giường + tiêu chí hòa hợp/không hòa hợp + thuật</text>
+<text x="854" y="1111" font-size="15" fill="#334155">ngữ</text>
+<text x="838" y="1136" font-size="15" fill="#334155">• [HỎI] 4. Lời thoại AIDET chính thức (D – thời gian,</text>
+<text x="854" y="1158" font-size="15" fill="#334155">E – nội dung giải thích) + thời lượng truyền dự</text>
+<text x="854" y="1180" font-size="15" fill="#334155">kiến</text>
+<text x="838" y="1205" font-size="15" fill="#334155">• [HỎI] 5. Cách diễn giải “5 đúng” cho truyền máu +</text>
+<text x="854" y="1227" font-size="15" fill="#334155">số liệu mẫu (số đơn vị, ml, giọt/phút)</text>
+<text x="838" y="1252" font-size="15" fill="#334155">• [HỎI] 6. Danh sách điểm liệt cuối cùng, ngưỡng</text>
+<text x="854" y="1274" font-size="15" fill="#334155">đạt, điểm mỗi mục</text>
+<text x="838" y="1299" font-size="15" fill="#334155">• [HỎI] 7. Danh sách hành vi vi phạm vô khuẩn +</text>
+<text x="854" y="1321" font-size="15" fill="#334155">mức xử lý (kể cả đặt dụng cụ vô khuẩn sang vùng</text>
+<text x="854" y="1343" font-size="15" fill="#334155">sạch)</text>
+<text x="838" y="1368" font-size="15" fill="#334155">• [CHỜ] 8. Tình huống bất thường: sinh hiệu bất</text>
+<text x="854" y="1390" font-size="15" fill="#334155">thường, phản ứng truyền máu và cách xử trí</text>
+<text x="838" y="1415" font-size="15" fill="#334155">• [CHỜ] 9. Bảng kiểm kỹ thuật đo huyết áp (cho</text>
+<text x="854" y="1437" font-size="15" fill="#334155">mini-game đo HA)</text>
+<text x="838" y="1462" font-size="15" fill="#334155">• [CHỜ] 10. Ảnh dụng cụ soạn mâm + đồ nhiễu vùng</text>
+<text x="854" y="1484" font-size="15" fill="#334155">“KHÔNG LẤY”</text>
+<text x="838" y="1509" font-size="15" fill="#334155">• [HỎI] 11. Bước 19: chọn Oehlecker, theo dõi 15</text>
+<text x="854" y="1531" font-size="15" fill="#334155">phút hay cả hai? 2 dòng lặp trong PDF có chủ ý</text>
+<text x="854" y="1553" font-size="15" fill="#334155">không?</text>
+<text x="838" y="1578" font-size="15" fill="#334155">• [HỎI] 12. Đo sinh hiệu 1 lần hay 2 lần?</text>
+<text x="838" y="1603" font-size="15" fill="#334155">• [HỎI] 13. Túi đựng rác thải y tế, sinh hoạt: 1 hay 2</text>
+<text x="854" y="1625" font-size="15" fill="#334155">túi?</text>
+</g>
+</g>
+</g>
+<g id="chang-3-soan-mam">
+<g id="col-p3">
+<rect x="48" y="1982" width="520" height="1205" rx="20" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+<g id="header-p3">
+<rect x="56" y="1990" width="504" height="64" rx="14" fill="#d97706"/>
+<text x="308" y="2029" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">CHẶNG 3 · SOẠN MÂM DỤNG CỤ (BK soạn mâm)</text>
+</g>
+<g id="p3-c1">
+<rect x="64" y="2070" width="488" height="155" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+<rect x="64" y="2080" width="5" height="135" rx="2.5" fill="#d97706"/>
+<text x="82" y="2102" font-size="17" fill="#92400e" font-weight="700">3.1 · THỨ TỰ SOẠN (BK soạn mâm – bước 3–5)</text>
+<text x="82" y="2131" font-size="15" fill="#334155">Bước 3: Mang khẩu trang, rửa tay</text>
+<text x="82" y="2156" font-size="15" fill="#334155">Bước 4: Trải khăn sạch, soạn dụng cụ vô khuẩn TRONG KHĂN</text>
+<text x="82" y="2181" font-size="15" fill="#334155">Bước 5: Soạn dụng cụ sạch NGOÀI KHĂN</text>
+<text x="82" y="2206" font-size="15" fill="#334155">Kiểm tra lần 2: đối chiếu phiếu truyền máu – y lệnh – túi máu</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="308" y1="2229" x2="308" y2="2246" stroke="#d97706" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="320" y="2242.4" font-size="12.5" fill="#92400e" font-weight="700">rẽ nhánh: 2 vùng dụng cụ</text></g>
+<g id="p3-c2">
+<rect x="64" y="2251" width="488" height="202" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+<rect x="64" y="2261" width="5" height="182" rx="2.5" fill="#d97706"/>
+<rect x="453.4" y="2262" width="84.6" height="22" rx="11" fill="#dcfce7"/>
+<text x="495.7" y="2277.5" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">VÔ KHUẨN</text>
+<text x="82" y="2283" font-size="17" fill="#92400e" font-weight="700">3.2 · TRONG KHĂN – VÔ KHUẨN (5 dòng)</text>
+<text x="82" y="2312" font-size="15" fill="#334155">1. Gạc che kim (băng keo cá nhân)</text>
+<text x="82" y="2337" font-size="15" fill="#334155">2. Bơm tiêm, kim (cỡ 18–21 G)</text>
+<text x="82" y="2362" font-size="15" fill="#334155">3. Hộp gòn vô khuẩn, chai dung dịch sát khuẩn (cồn 70°) hoặc</text>
+<text x="100" y="2384" font-size="15" fill="#334155">alcohol pads</text>
+<text x="82" y="2409" font-size="15" fill="#334155">4. Bộ dây truyền máu</text>
+<text x="82" y="2434" font-size="15" fill="#334155">5. Bình kềm sát trùng da</text>
+</g>
+<g class="nhanh-song-song">
+<line x1="109.5" y1="2466" x2="87.5" y2="2466" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3 4"/>
+<line x1="506.5" y1="2466" x2="528.5" y2="2466" stroke="#d97706" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="3 4"/>
+<text x="308" y="2470.4" font-size="12.5" fill="#92400e" font-weight="700" text-anchor="middle">SONG SONG – làm cả 2 vùng (3.2 trong khăn và 3.3 ngoài khăn)</text></g>
+<g id="p3-c3">
+<rect x="64" y="2479" width="488" height="380" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+<rect x="64" y="2489" width="5" height="360" rx="2.5" fill="#d97706"/>
+<text x="82" y="2511" font-size="17" fill="#92400e" font-weight="700">3.3 · NGOÀI KHĂN – SẠCH (13 dòng)</text>
+<text x="82" y="2540" font-size="15" fill="#334155">1. Hộp thuốc chống sốc</text>
+<text x="82" y="2565" font-size="15" fill="#334155">2. Máy đo huyết áp, cây đo nhiệt độ</text>
+<text x="82" y="2590" font-size="15" fill="#334155">3. Đồng hồ có kim giây</text>
+<text x="82" y="2615" font-size="15" fill="#334155">4. Dây garrot</text>
+<text x="82" y="2640" font-size="15" fill="#334155">5. Gối kê tay (nếu cần)</text>
+<text x="82" y="2665" font-size="15" fill="#334155">6. Giấy lót tay</text>
+<text x="82" y="2690" font-size="15" fill="#334155">7. Bồn hạt đậu có chứa dung dịch khử khuẩn</text>
+<text x="82" y="2715" font-size="15" fill="#334155">8. Găng tay sạch</text>
+<text x="82" y="2740" font-size="15" fill="#334155">9. Băng keo (ít nhất 3 miếng)</text>
+<text x="82" y="2765" font-size="15" fill="#334155">10. Trụ treo</text>
+<text x="82" y="2790" font-size="15" fill="#334155">11. Chai dung dịch sát khuẩn tay nhanh</text>
+<text x="82" y="2815" font-size="15" fill="#334155">12. Hộp đựng vật sắt nhọn</text>
+<text x="82" y="2840" font-size="15" fill="#334155">13. Túi đựng rác thải y tế, sinh hoạt</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="308" y1="2863" x2="308" y2="2880" stroke="#d97706" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="320" y="2876.4" font-size="12.5" fill="#92400e" font-weight="700">gộp lại → kiểm tra lần 2 &amp; hệ quả</text></g>
+<g id="p3-c4">
+<rect x="64" y="2885" width="488" height="284" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+<rect x="64" y="2895" width="5" height="264" rx="2.5" fill="#d97706"/>
+<text x="82" y="2917" font-size="17" fill="#92400e" font-weight="700">3.4 · KHÔNG LẤY &amp; HỆ QUẢ</text>
+<text x="82" y="2946" font-size="15" fill="#334155">• Vùng &quot;KHÔNG LẤY&quot;: dụng cụ không thuộc bảng kiểm (đồ nhiễu)</text>
+<text x="98" y="2968" font-size="15" fill="#334155">[CHỜ ảnh]</text>
+<text x="82" y="2993" font-size="15" fill="#334155">• Đúng dụng cụ, đúng vùng, đủ số lượng → +1 điểm / dụng cụ</text>
+<text x="82" y="3018" font-size="15" fill="#334155">• Thiếu dụng cụ → bước dùng dụng cụ đó bị CHẶN → quay lại lấy</text>
+<text x="98" y="3040" font-size="15" fill="#334155">(mất điểm)</text>
+<text x="82" y="3065" font-size="15" fill="#334155">• Đặt dụng cụ vô khuẩn sang vùng sạch (hoặc ngược lại) → [HỎI] có</text>
+<text x="98" y="3087" font-size="15" fill="#334155">tính vi phạm vô khuẩn không?</text>
+<text x="82" y="3111" font-size="14" fill="#64748b" font-style="italic">Nối bước: bồn hạt đậu → bước 7 · garrot → bước 10, 14 · găng → bước 9,</text>
+<text x="82" y="3131" font-size="14" fill="#64748b" font-style="italic">18 · băng keo ≥ 3 → bước 17 · bộ dây truyền → bước 5–7, 15 · hộp vật</text>
+<text x="82" y="3151" font-size="14" fill="#64748b" font-style="italic">sắt nhọn + túi rác → bước 23</text>
+</g>
+</g>
+</g>
+<g id="chang-4-ky-thuat-23-buoc">
+<g id="col-p4">
+<rect x="664" y="1982" width="880" height="1348" rx="20" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+<g id="header-p4">
+<rect x="672" y="1990" width="864" height="64" rx="14" fill="#7c3aed"/>
+<text x="1104" y="2029" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">CHẶNG 4 · KỸ THUẬT TRUYỀN MÁU – 23 BƯỚC ĐÚNG TRÌNH TỰ</text>
+</g>
+<g id="p4-c0">
+<rect x="680" y="2070" width="848" height="130" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="680" y="2080" width="5" height="110" rx="2.5" fill="#94a3b8"/>
+<text x="698" y="2102" font-size="17" fill="#334155" font-weight="700">CÁCH CHƠI CHẶNG 4</text>
+<text x="698" y="2131" font-size="15" fill="#334155">Mỗi lượt: chọn bước kế tiếp đúng trong 4–6 hành động (có mồi nhử sai thứ tự + hành động nhiễu)</text>
+<text x="698" y="2156" font-size="15" fill="#334155">★ = mini-game thao tác · ⚠ = ứng viên điểm liệt [ĐX] · [vô khuẩn] = có rủi ro vô khuẩn</text>
+<text x="698" y="2181" font-size="15" fill="#334155">Bước 1 dùng AIDET + 4 thông tin (kiểm tra lần 3 tại giường) · bước 2 dùng baseline Chặng 2</text>
+</g>
+<g id="p4-g1">
+<rect x="680" y="2226" width="848" height="105" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+<rect x="680" y="2236" width="5" height="85" rx="2.5" fill="#7c3aed"/>
+<rect x="1433" y="2237" width="81" height="22" rx="11" fill="#ede9fe"/>
+<text x="1473.5" y="2252.5" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">BƯỚC 1–2</text>
+<text x="698" y="2258" font-size="17" fill="#5b21b6" font-weight="700">NHÓM 4.1 · KIỂM TRA &amp; SINH HIỆU TẠI GIƯỜNG</text>
+<text x="698" y="2287" font-size="15" fill="#334155">1. Chào hỏi, xác định đúng người bệnh, báo và giải thích việc sắp làm ★ ⚠ (AIDET + 4 thông tin – kiểm tra lần 3)</text>
+<text x="698" y="2312" font-size="15" fill="#334155">2. Đo huyết áp, đếm mạch, đo nhiệt độ, cho người bệnh tiểu tiện (nếu được) ★ (dùng baseline Chặng 2)</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1104" y1="2335" x2="1104" y2="2352" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1116" y="2348.4" font-size="12.5" fill="#5b21b6" font-weight="700">đủ bước 1–2 → chuẩn bị túi máu &amp; dây truyền</text></g>
+<g id="p4-g2">
+<rect x="680" y="2357" width="848" height="205" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+<rect x="680" y="2367" width="5" height="185" rx="2.5" fill="#7c3aed"/>
+<rect x="1433" y="2368" width="81" height="22" rx="11" fill="#ede9fe"/>
+<text x="1473.5" y="2383.5" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">BƯỚC 3–8</text>
+<text x="698" y="2389" font-size="17" fill="#5b21b6" font-weight="700">NHÓM 4.2 · CHUẨN BỊ TÚI MÁU &amp; DÂY TRUYỀN</text>
+<text x="698" y="2418" font-size="15" fill="#334155">3. Để lộ vùng tiêm, xác định vị trí tiêm truyền (lưu ý chọn tĩnh mạch to, rõ, ít di động) ★</text>
+<text x="698" y="2443" font-size="15" fill="#334155">4. Lắc đều túi máu nhẹ nhàng ★</text>
+<text x="698" y="2468" font-size="15" fill="#334155">5. Cắm dây truyền máu vào túi máu ★ [vô khuẩn]</text>
+<text x="698" y="2493" font-size="15" fill="#334155">6. Treo túi máu lên trụ, cho máu vào ½ hoặc 2/3 bầu đếm giọt ★</text>
+<text x="698" y="2518" font-size="15" fill="#334155">7. Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn ★ ⚠ [vô khuẩn]</text>
+<text x="698" y="2543" font-size="15" fill="#334155">8. Lót giấy và đặt gối kê tay dưới vùng tiêm (nếu cần) ★</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1104" y1="2566" x2="1104" y2="2583" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1116" y="2579.4" font-size="12.5" fill="#5b21b6" font-weight="700">đủ bước 3–8 → đưa kim, cố định, bắt đầu truyền</text></g>
+<g id="p4-g3">
+<rect x="680" y="2588" width="848" height="327" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+<rect x="680" y="2598" width="5" height="307" rx="2.5" fill="#7c3aed"/>
+<rect x="1426" y="2599" width="88" height="22" rx="11" fill="#ede9fe"/>
+<text x="1470" y="2614.5" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">BƯỚC 9–18</text>
+<text x="698" y="2620" font-size="17" fill="#5b21b6" font-weight="700">NHÓM 4.3 · ĐƯA KIM – CỐ ĐỊNH – BẮT ĐẦU TRUYỀN</text>
+<text x="698" y="2649" font-size="15" fill="#334155">9. Sát khuẩn tay. Mang găng sạch ★ ⚠ [vô khuẩn]</text>
+<text x="698" y="2674" font-size="15" fill="#334155">10. Buộc garrot cách nơi tiêm 10–15 cm ★</text>
+<text x="698" y="2699" font-size="15" fill="#334155">11. Sát khuẩn vùng tiêm rộng 5 cm ★ ⚠ [vô khuẩn]</text>
+<text x="698" y="2724" font-size="15" fill="#334155">12. Dùng bơm tiêm gắn kim truyền máu vào ★ [vô khuẩn]</text>
+<text x="698" y="2749" font-size="15" fill="#334155">13. Căng da, để mặt vát kim lên trên, đâm kim qua da góc 30–40°, hạ góc tiêm xuống, luồn kim vào tĩnh mạch 2/3 chiều</text>
+<text x="716" y="2771" font-size="15" fill="#334155">dài kim ★ ⚠</text>
+<text x="698" y="2796" font-size="15" fill="#334155">14. Lùi nòng, kiểm tra có máu, tháo garrot ★</text>
+<text x="698" y="2821" font-size="15" fill="#334155">15. Tháo bơm tiêm, lắp dây truyền máu vào kim an toàn ★ ⚠ [vô khuẩn]</text>
+<text x="698" y="2846" font-size="15" fill="#334155">16. Mở khóa cho máu chảy vào với tốc độ chậm ★</text>
+<text x="698" y="2871" font-size="15" fill="#334155">17. Cố định đốc kim, che thân kim bằng gạc vô khuẩn (băng keo cá nhân), cố định dây truyền an toàn ★ [vô khuẩn]</text>
+<text x="698" y="2896" font-size="15" fill="#334155">18. Tháo găng tay ★</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1104" y1="2919" x2="1104" y2="2936" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1116" y="2932.4" font-size="12.5" fill="#5b21b6" font-weight="700">kim đã cố định an toàn → theo dõi</text></g>
+<g id="p4-g4">
+<rect x="680" y="2941" width="848" height="172" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+<rect x="680" y="2951" width="5" height="152" rx="2.5" fill="#7c3aed"/>
+<rect x="1418.9" y="2952" width="95.1" height="22" rx="11" fill="#ede9fe"/>
+<text x="1466.5" y="2967.5" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">BƯỚC 19–20</text>
+<text x="698" y="2973" font-size="17" fill="#5b21b6" font-weight="700">NHÓM 4.4 · THEO DÕI &amp; ĐIỀU CHỈNH</text>
+<text x="698" y="3002" font-size="15" fill="#334155">19. Làm phản ứng sinh vật (Oehlecker): – Chảy theo y lệnh khoảng 20 ml máu; – Chảy chậm lại 8–10 giọt/phút trong 5</text>
+<text x="716" y="3024" font-size="15" fill="#334155">phút; (2 dòng này lặp 2 lần trong PDF – [HỎI]) Hoặc theo dõi tri giác, dấu sinh hiệu, dấu hiệu bất thường trong 15 phút</text>
+<text x="716" y="3046" font-size="15" fill="#334155">đầu ★ ⚠</text>
+<text x="698" y="3071" font-size="15" fill="#334155">20. Điều chỉnh giọt theo y lệnh ★</text>
+<text x="698" y="3095" font-size="14" fill="#64748b" font-style="italic">Đồng hồ mô phỏng + tua nhanh · [CHỜ] tình huống bất thường (phản ứng truyền máu) &amp; giá trị y lệnh giọt/phút mẫu</text>
+</g>
+<g class="mui-ten-noi-bo">
+<line x1="1104" y1="3117" x2="1104" y2="3134" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-col)"/>
+<text x="1116" y="3130.4" font-size="12.5" fill="#5b21b6" font-weight="700">theo dõi xong → hoàn tất, ghi hồ sơ</text></g>
+<g id="p4-g5">
+<rect x="680" y="3139" width="848" height="173" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+<rect x="680" y="3149" width="5" height="153" rx="2.5" fill="#7c3aed"/>
+<rect x="1418.9" y="3150" width="95.1" height="22" rx="11" fill="#ede9fe"/>
+<text x="1466.5" y="3165.5" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">BƯỚC 21–23</text>
+<text x="698" y="3171" font-size="17" fill="#5b21b6" font-weight="700">NHÓM 4.5 · HOÀN TẤT &amp; GHI HỒ SƠ</text>
+<text x="698" y="3200" font-size="15" fill="#334155">21. Dặn dò người bệnh những điều cần thiết (nếu được) ★</text>
+<text x="698" y="3225" font-size="15" fill="#334155">22. Báo cho người bệnh biết việc đã xong, giúp người bệnh tiện nghi ★</text>
+<text x="698" y="3250" font-size="15" fill="#334155">23. Thu dọn dụng cụ, rửa tay, ghi hồ sơ ★ ⚠ [đề xuất]</text>
+<text x="698" y="3274" font-size="14" fill="#64748b" font-style="italic">Bước 23: phân loại rác (vật sắc nhọn → hộp vật sắt nhọn; rác y tế/sinh hoạt đúng túi) + rửa tay + điền phiếu theo dõi từ số liệu đã</text>
+<text x="698" y="3294" font-size="14" fill="#64748b" font-style="italic">đo</text>
+</g>
+</g>
+</g>
+<g id="chang-5-ket-qua-diem">
+<g id="col-p5">
+<rect x="664" y="3426" width="512" height="996" rx="20" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<g id="header-p5">
+<rect x="672" y="3434" width="496" height="64" rx="14" fill="#dc2626"/>
+<text x="920" y="3473" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">CHẶNG 5 · KẾT QUẢ, ĐIỂM &amp; VÔ KHUẨN</text>
+</g>
+<g id="p5-c1">
+<rect x="680" y="3514" width="480" height="155" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+<rect x="680" y="3524" width="5" height="135" rx="2.5" fill="#dc2626"/>
+<text x="698" y="3546" font-size="17" fill="#991b1b" font-weight="700">5.1 · CÁCH TÍNH ĐIỂM</text>
+<text x="698" y="3575" font-size="15" fill="#334155">• Mỗi mục/bước làm đúng: +1 điểm</text>
+<text x="698" y="3600" font-size="15" fill="#334155">• Điểm liệt (critical): sai HOẶC bỏ sót → RỚT</text>
+<text x="698" y="3625" font-size="15" fill="#334155">• Vi phạm vô khuẩn mức critical → RỚT + ghi rõ hành vi</text>
+<text x="698" y="3650" font-size="15" fill="#334155">• Ngưỡng đạt đề xuất: 80% [ĐX]</text>
+</g>
+<g id="p5-c2">
+<rect x="680" y="3695" width="480" height="130" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+<rect x="680" y="3705" width="5" height="110" rx="2.5" fill="#dc2626"/>
+<text x="698" y="3727" font-size="17" fill="#991b1b" font-weight="700">5.2 · BA TRẠNG THÁI</text>
+<text x="698" y="3756" font-size="15" fill="#0f172a" font-weight="700">ĐẠT: không rớt + điểm ≥ ngưỡng</text>
+<text x="698" y="3781" font-size="15" fill="#0f172a" font-weight="700">CHƯA ĐẠT: không rớt nhưng điểm &lt; ngưỡng</text>
+<text x="698" y="3806" font-size="15" fill="#0f172a" font-weight="700">RỚT: có ≥ 1 lỗi điểm liệt HOẶC ≥ 1 vi phạm vô khuẩn</text>
+</g>
+<g id="p5-c3">
+<rect x="680" y="3851" width="480" height="105" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+<rect x="680" y="3861" width="5" height="85" rx="2.5" fill="#dc2626"/>
+<text x="698" y="3883" font-size="17" fill="#991b1b" font-weight="700">5.3 · HAI CHẾ ĐỘ</text>
+<text x="698" y="3912" font-size="15" fill="#334155">• Luyện tập: hiện nhãn ⚠ điểm liệt, có gợi ý, quay lại checkpoint</text>
+<text x="698" y="3937" font-size="15" fill="#334155">• Kiểm tra: ẩn nhãn điểm liệt, không gợi ý, 1 lượt</text>
+</g>
+<g id="p5-c4">
+<rect x="680" y="3982" width="480" height="102" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+<rect x="680" y="3992" width="5" height="82" rx="2.5" fill="#dc2626"/>
+<text x="698" y="4014" font-size="17" fill="#991b1b" font-weight="700">5.4 · PHIẾU KẾT QUẢ &amp; REFLECTION</text>
+<text x="698" y="4043" font-size="15" fill="#334155">Điểm theo chặng · danh sách lỗi · điểm liệt · vi phạm vô khuẩn ·</text>
+<text x="698" y="4065" font-size="15" fill="#334155">bước bị chặn do thiếu dụng cụ · gợi ý ôn tập · 2–3 câu reflection</text>
+</g>
+<g id="p5-c5">
+<rect x="680" y="4110" width="480" height="294" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+<rect x="680" y="4120" width="5" height="274" rx="2.5" fill="#dc2626"/>
+<text x="698" y="4142" font-size="17" fill="#991b1b" font-weight="700">5.5 · ỨNG VIÊN VI PHẠM VÔ KHUẨN [ĐX – chờ chốt]</text>
+<text x="698" y="4171" font-size="15" fill="#334155">• Không sát khuẩn tay trước khi mang găng / mang găng trước rồi</text>
+<text x="714" y="4193" font-size="15" fill="#334155">mới sát khuẩn tay (bước 9)</text>
+<text x="698" y="4218" font-size="15" fill="#334155">• Không rửa tay, không mang khẩu trang khi soạn mâm (BK-1 bước</text>
+<text x="714" y="4240" font-size="15" fill="#334155">3)</text>
+<text x="698" y="4265" font-size="15" fill="#334155">• Đầu dây/đầu nối chạm bề mặt ngoài, để hở khi đuổi khí (bước 7)</text>
+<text x="698" y="4290" font-size="15" fill="#334155">• Tay/đầu nối chạm thân kim (bước 5, 12, 15)</text>
+<text x="698" y="4315" font-size="15" fill="#334155">• Sát khuẩn vùng tiêm &lt; 5 cm, xoay ngược, chạm lại vùng vừa sát</text>
+<text x="714" y="4337" font-size="15" fill="#334155">khuẩn (bước 11)</text>
+<text x="698" y="4362" font-size="15" fill="#334155">• Gạc che kim không vô khuẩn (bước 17)</text>
+<text x="698" y="4386" font-size="14" fill="#64748b" font-style="italic">Xử lý: báo lỗi → đánh dấu phiếu → RỚT → làm lại từ checkpoint</text>
+</g>
+</g>
+</g>
+<g id="ghi-chu">
+<rect x="48" y="3426" width="520" height="697" rx="20" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<g id="ghi-chu-noi-dung">
+<rect x="64" y="3434" width="488" height="681" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="64" y="3444" width="5" height="661" rx="2.5" fill="#475569"/>
+<text x="82" y="3466" font-size="17" fill="#1e293b" font-weight="700">GHI CHÚ · KÝ HIỆU · CÁCH SỬA FILE</text>
+<text x="82" y="3495" font-size="15" fill="#0f172a" font-weight="700">Ký hiệu trong sơ đồ</text>
+<text x="82" y="3520" font-size="15" fill="#334155">⚠ = ứng viên ĐIỂM LIỆT: làm sai hoặc bỏ sót → RỚT [ĐX – chờ</text>
+<text x="82" y="3542" font-size="15" fill="#334155">chốt]</text>
+<text x="82" y="3567" font-size="15" fill="#334155">★ = mini-game thao tác khi chơi · [vô khuẩn] = bước có rủi ro vô</text>
+<text x="82" y="3589" font-size="15" fill="#334155">khuẩn, vi phạm → RỚT</text>
+<text x="82" y="3614" font-size="15" fill="#334155">Hai thẻ nối nhau bằng chữ &quot;SONG SONG&quot; (không có mũi tên) = 2</text>
+<text x="82" y="3636" font-size="15" fill="#334155">nhánh song song, phải làm cả hai · thẻ viền nét đứt = chưa chốt</text>
+<text x="82" y="3658" font-size="15" fill="#334155">[HỎI] / [CHỜ]</text>
+<text x="82" y="3683" font-size="15" fill="#334155">Mũi tên lớn nối các chặng = trình tự chơi · mũi tên nhỏ trong chặng</text>
+<text x="82" y="3705" font-size="15" fill="#334155">= trình tự thao tác</text>
+<text x="82" y="3730" font-size="15" fill="#0f172a" font-weight="700">Nhãn nguồn</text>
+<text x="82" y="3755" font-size="15" fill="#334155">[PDF] = trích bảng kiểm BK TRUYỀN MÁU -2026 · [BVHV] = theo</text>
+<text x="82" y="3777" font-size="15" fill="#334155">hướng dẫn BV Hùng Vương (5 đúng, AIDET)</text>
+<text x="82" y="3802" font-size="15" fill="#334155">[ĐX] = thiết kế đề xuất của nhóm, chờ chuyên gia điều dưỡng chốt ·</text>
+<text x="82" y="3824" font-size="15" fill="#334155">[HỎI] = cần chị xác nhận · [CHỜ] = đang chờ ảnh / dữ liệu</text>
+<text x="82" y="3849" font-size="15" fill="#0f172a" font-weight="700">Cách xem &amp; sửa</text>
+<text x="82" y="3874" font-size="15" fill="#334155">Xem: mở bằng trình duyệt (Edge/Chrome) rồi phóng to. Sửa kéo</text>
+<text x="82" y="3896" font-size="15" fill="#334155">thả: mở bằng Inkscape / Illustrator / Figma.</text>
+<text x="82" y="3921" font-size="15" fill="#334155">Sửa chữ: mở file .svg bằng Notepad / VS Code, tìm dòng &lt;text</text>
+<text x="82" y="3943" font-size="15" fill="#334155">…&gt;chữ cần sửa&lt;/text&gt; và gõ lại. Mỗi thẻ là một khối &lt;g</text>
+<text x="82" y="3965" font-size="15" fill="#334155">id=&quot;p1-c1&quot;&gt; … &lt;/g&gt;. Giữ nguyên các dấu ngoặc và dấu &quot; bao</text>
+<text x="82" y="3987" font-size="15" fill="#334155">quanh.</text>
+<text x="82" y="4011" font-size="14" fill="#64748b" font-style="italic">Hoặc sửa trong tools/content_a.mjs &amp; tools/content_b.mjs rồi chạy lại:</text>
+<text x="82" y="4031" font-size="14" fill="#64748b" font-style="italic">node tools/gen_truyenmau_flow_svg.mjs</text>
+<text x="82" y="4054.5" font-size="14.5" fill="#b91c1c" font-weight="700">Lưu ý: dữ liệu ca bệnh là hư cấu; đây là sản phẩm học tập, không</text>
+<text x="82" y="4075.5" font-size="14.5" fill="#b91c1c" font-weight="700">dùng cho quyết định lâm sàng; nội dung cần chuyên gia điều</text>
+<text x="82" y="4096.5" font-size="14.5" fill="#b91c1c" font-weight="700">dưỡng thẩm định.</text>
+</g>
+
+</g>
+<g id="lien-ket-giua-cac-chang">
+<path d="M 712 226 L 800 226" fill="none" stroke="#64748b" stroke-width="2.6" marker-end="url(#arr-big)"/>
+<text x="756" y="216" font-size="12.5" fill="#475569" font-weight="700" text-anchor="middle">xong Chặng 1</text><path d="M 1014 1666 L 1014 1918 Q 1014 1934 998 1934 L 324 1934 Q 308 1934 308 1950 L 308 1978" fill="none" stroke="#64748b" stroke-width="2.6" marker-end="url(#arr-big)"/>
+<text x="661" y="1922" font-size="13" fill="#334155" font-weight="700" text-anchor="middle">Sang Chặng 3 · mang baseline sinh hiệu (dùng để so sánh ở bước 19)</text><path d="M 572 2022 L 660 2022" fill="none" stroke="#64748b" stroke-width="2.6" marker-end="url(#arr-big)"/>
+<text x="616" y="2012" font-size="12.5" fill="#475569" font-weight="700" text-anchor="middle">đủ dụng cụ</text><path d="M 1104 3334 L 1104 3422" fill="none" stroke="#64748b" stroke-width="2.6" marker-end="url(#arr-big)"/>
+<text x="1116" y="3382.5" font-size="13" fill="#334155" font-weight="700">Tổng kết hành trình → tính điểm, xếp trạng thái</text></g>
+<g id="chan-trang">
+<text x="800" y="4452" font-size="12" fill="#94a3b8" text-anchor="middle">NPSim v0.3 · Sơ đồ phân nhánh Bảng kiểm Truyền máu · tệp NPSim_BK_TruyenMau_Flow_v0.3.svg · sinh tự động bởi tools/gen_truyenmau_flow_svg.mjs</text>
+</g>
+</svg>
