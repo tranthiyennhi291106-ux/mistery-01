@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NPSim · Truyền máu an toàn</title>
+  <meta name="description" content="Thực hành 4 chặng điều dưỡng qua một ca truyền máu hư cấu, xem điểm và gợi ý ôn tập của bạn.">
+  <link rel="icon" href="art/icon.svg">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="simulation/tokens.css">
+  <link rel="stylesheet" href="simulation/styles.css">
+  <link rel="stylesheet" href="crayon.css">
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="crayon" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency=".052" numOctaves="3" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="crayon-soft" x="-3%" y="-4%" width="106%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency=".037" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <g id="puff" stroke-linejoin="round">
+        <path d="M10 61C-4 58 1 36 23 38 23 20 39 12 54 20 65-8 114-1 116 25 134 13 157 28 153 43 175 40 186 62 161 62Z" fill="#fffef3" stroke="#669dc7" stroke-width="3"/>
+        <path d="M18 54h56m11-1h16m-71-9h15" stroke="#cae7ec" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="pennant" stroke="#3b3555" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M12 7v50"/><path d="M13 10c14-10 24 9 42 1l-9 14 7 12c-19 8-26-10-40 0Z" fill="currentColor"/>
+        <path d="m20 15 11 1" fill="none" stroke="#fff8df" stroke-width="3"/>
+      </g>
+      <g id="next" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13q13-2 32-1M27 4l10 8-10 9"/></g>
+      <g id="patient" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M4 59c1-17 9-24 28-24s27 7 28 24Z" fill="#94d6c5"/><path d="M23 35v8l9 10 9-11v-8" fill="#ffcb99"/>
+        <path d="M12 24C6 18 5 37 15 35q15 22 34-1c8 1 9-13 3-11C53-2 12-3 12 24Z" fill="#ffdbb6"/>
+        <path d="M13 26q-6-8 0-15c5-11 13-6 17-9 8-3 13 2 16 5q12 2 5 18l-5-9q-10 5-21-1l-8 2Z" fill="#514862"/>
+        <path d="M24 25v2m15-2v2m-11 7q4 3 8 0M20 45l11 12 13-12" fill="none"/>
+      </g>
+      <g id="bag" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M26 8V4h13v4m-9 46v5q0 4 6 3h6" fill="none"/>
+        <rect x="13" y="9" width="38" height="45" rx="6" fill="#fffdf1"/>
+        <path d="M17 24q7-4 15-1t15-2v24q0 6-6 5H23q-6 0-6-4Z" stroke="none" fill="#ed6056"/>
+        <path d="M25 15h14"/><path d="M32 29v11m-6-5h12" stroke="#fffdf1" stroke-width="4"/>
+      </g>
+      <!-- Cross-hatched hills, railway and fields. Common drawing for both crops. -->
+      <pattern id="wax" width="17" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+        <path d="M1 1v12m6 1L6 0m4 6v7m4 1L15 0" stroke="#fffad5" stroke-width="2" opacity=".34"/>
+        <path d="M4 3v12m8-15v9" stroke="#2b5753" opacity=".19"/>
+      </pattern>
+      <pattern id="rice" width="26" height="19" patternUnits="userSpaceOnUse">
+        <path d="m1 4 3 7 3-9m6 8 3 6 3-9m3-5-1 4" fill="none" stroke="#bd862b" stroke-width="2.6" opacity=".55"/>
+        <path d="m8 13 2 4m8-15-1 3" stroke="#fff2a1" stroke-width="3"/>
+      </pattern>
+      <g id="cedar" stroke="#395252" stroke-linejoin="round" stroke-width="2.6">
+        <path d="M0 0v-33" stroke-width="6"/><path d="M-13-13q8-44 13-58 9 24 14 58Z" fill="#447766"/>
+        <path d="M-10-16 0-60l-2 39" fill="#78ab65" stroke="none"/><path d="M0-10v-15l5-8M0-20l-5-5" fill="none"/>
+      </g>
+      <g id="tree" stroke="#424353" stroke-linejoin="round" stroke-width="3">
+        <path d="M-3 0v-39h7L3 0" fill="#be7d50"/>
+        <path d="M-1-22c-24 4-32-12-25-25-7-6 1-20 8-20-3-18 29-34 37-7 12 0 15 14 10 24 9 19-15 32-30 28Z" fill="#76ae53"/>
+        <path d="M-23-42q-5-15 12-22-1-20 20-17m-27 46 5-7" stroke="#b5d966" fill="none" stroke-width="6"/>
+        <path d="M0-9v-36m0 13L-11-43m11 7 15-17" fill="none"/>
+      </g>
+      <g id="cottage" stroke="#413c53" stroke-width="3" stroke-linejoin="round">
+        <path fill="#fff4d0" d="M2 0v-44l26-28 34 28V0Z"/><path fill="#ebbe8f" d="M58-43h59V0H58Z"/>
+        <path fill="#d5553f" d="M-9-39 22-77l71-1 35 40H54L23-70-4-37Z"/>
+        <path d="m37-71 22 25m-8-24 21 23m-6-24 21 24m-6-24 21 23" fill="none" stroke="#fc9c66" stroke-width="4"/>
+        <path d="M10-28h17v17H10zm62 0h30v16H72ZM22-53h6v6h-6Z" fill="#9ac4cd"/>
+        <path d="M19-26v15m66-17v16m9-16v16M0-2h120"/>
+        <path d="M34-30h16V0H34z" fill="#a46646"/>
+      </g>
+      <g id="flower" stroke-linecap="round">
+        <path d="M0 0q0-22-4-44M-2-10l11-16m-10 8-11-12" fill="none" stroke="#326753" stroke-width="4"/>
+        <path d="M-5-38c-6 12-17-2-9-6-11-7 1-17 7-11 2-12 17-4 12 3 13-3 11 12 3 12 3 6-9 11-13 2Z" fill="currentColor" stroke="#664457" stroke-width="1.6"/>
+        <circle cx="-4" cy="-46" r="4" fill="#ffb935"/>
+      </g>
+      <g id="bouquet">
+        <path d="M0 0q10-32 35-49L27-7q21-26 39-30L41 0m34 0Q78-33 98-49L91-7l30-25-8 32" fill="#417b51"/>
+        <use href="#flower" transform="translate(23 1) rotate(-10) scale(1.22)" color="#fff8d5"/>
+        <use href="#flower" transform="translate(50 5) rotate(14) scale(.8)" color="#f8745d"/>
+        <use href="#flower" transform="translate(81 0) scale(1.46)" color="#ff9982"/>
+        <use href="#flower" transform="translate(103 10) rotate(27)" color="#fff8d5"/>
+        <path d="M23-3 10-20m26 14 3-18m80 13 6-11m-63 9-3-6" stroke="#c9df5d" stroke-width="5"/>
+      </g>
+      <g id="carriage" stroke="#3e3c52" stroke-width="2.5" stroke-linejoin="round">
+        <path fill="#635977" d="M7-10h104V0H7z"/><rect x="2" y="-35" width="116" height="30" rx="6" fill="#fff6cf"/>
+        <path d="M3-14h114v7L5-6Z" fill="#eb5f44" stroke-width="1.6"/>
+        <path d="M6-34h107m-98-4h30m24 0h28" stroke-width="4"/>
+        <path d="M8-29h10v12H8zm18 2h14v9H26zm20 0h12v9H46zm18 0h12v9H64zm19 0h12v9H83zm19-2h10v12h-10z" fill="#558ba4" stroke-width="1.6"/>
+      </g>
+      <g id="village" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Snowcap and hazy ridges -->
+        <path d="M213 185Q391 109 466 13l23 1 13-4 20 5 20-1q69 95 276 171" fill="#86b9d2" stroke="#506e91" stroke-width="3.4"/>
+        <path d="M282 170 463 31l-33 45 39-16-66 81 88-100-21 87 49-85 21 77 5-51 97 91 63 18" fill="#649cc1" opacity=".7"/>
+        <path d="M388 92q47-43 78-79l23 1 13-4 20 5 20-1q25 36 90 81l-63-29 6 18-38-29-3 26-20-38-17 26-4-21-47 53 19-40-33 24 4-17Z" fill="#fffced" stroke="#607da0" stroke-width="2.2"/>
+        <path d="M0 86q58-43 98-17l61 29q64-51 107-21c77 62 139 66 207 63q109 4 179-51 33-32 87-14l70-49v190H0" fill="#7fbabb" stroke="#4f8693" stroke-width="3"/>
+        <path d="M0 85q58-43 98-17l61 29q64-51 107-21c77 62 139 66 207 63q109 4 179-51 33-32 87-14l70-49v190H0" fill="url(#wax)"/>
+        <path d="M-7 48c66 7 141 68 228 65 130-8 137 71 318 45C633 121 715 87 811 74v157H-7Z" fill="#85be74" stroke="#416a5a" stroke-width="3"/>
+        <path d="M-5 76q81 23 145 52c42 23 95-3 143 10s99 41 168 30q101 0 175-35l190-43v84L-5 217Z" fill="url(#wax)"/>
+        <g transform="translate(4 156) scale(.65)"><use href="#cedar"/><use href="#cedar" x="24" y="-13"/><use href="#cedar" x="44"/><use href="#cottage" x="72" y="3"/><use href="#tree" x="212"/><use href="#cedar" x="257"/><use href="#cedar" x="280" y="-5"/><use href="#cottage" x="302" y="8"/><use href="#tree" x="433"/><use href="#cedar" x="491" y="17"/></g>
+        <path d="M-7 157q75-12 121 1 96-9 138 1c55-9 99 15 174 15q225-55 389-41v85H-7Z" fill="#589969" stroke="#416654" stroke-width="3"/>
+        <path d="M-4 186h811v35H-4Z" fill="#d5bc95" stroke="#524858" stroke-width="3"/>
+        <path d="M-4 186h811m-812 8h810" fill="none" stroke="#484555" stroke-width="4"/>
+        <path d="M0 201h800" stroke="#806754" stroke-width="8" stroke-dasharray="23 8"/>
+        <g class="train"><use href="#carriage"/><use href="#carriage" x="119"/></g>
+        <path d="M-2 91q91 44 179 31 106 33 219 4 97 25 199-4 90 23 209-29M0 104q86 39 177 28 95 34 219 4 111 25 199-4 96 23 205-26" fill="none" stroke="#443b57" stroke-width="1.9"/>
+        <path d="M177 190v-76m-9 8h18m210 69v-74m-10 9h19m190 62v-75m-10 9h19" fill="none" stroke="#4b4554" stroke-width="4.4"/>
+        <path d="M-8 202q55-11 161-4l72 9q107-4 215-4c183-18 257-35 370-15v240H-8Z" fill="#b8d663" stroke="#46634d" stroke-width="3"/>
+        <path d="M0 218q232-4 377-2l-86 24L0 250M504 240l296-21v-27Q623 193 487 212" fill="#87b755"/>
+        <path d="m14 235 322-9m72 17 340-22M233 252l531-17" stroke="#f8ed92" stroke-width="5"/>
+        <use href="#cedar" x="767" y="198"/><use href="#tree" x="702" y="211"/>
+        <use href="#cedar" transform="translate(662 215) scale(1.6)"/><use href="#cedar" transform="translate(636 215) scale(1.2)"/>
+        <use href="#cottage" transform="translate(497 218) scale(1.12)"/>
+        <use href="#tree" transform="translate(461 221) scale(1.16)"/>
+        <path d="M-8 229c126 18 268-3 414 19q205-9 402-23v203H-8Z" fill="#f4cc55" stroke="#716446" stroke-width="3.4"/>
+        <path d="M0 236q162 15 406 19l396-22v189H0Z" fill="url(#rice)"/>
+        <path d="M-5 265q175-10 404 6m78 16 327-30M-5 310q275-19 437 7m52 17 322-34" fill="none" stroke="#fff192" stroke-width="7"/>
+        <path d="M531 219c-4 33-178 25-178 54 0 20 95 34 80 46-31 27-160 18-249 96l356 4c165-113-127-123-131-146-3-14 134-23 135-54" fill="#ffe5ad" stroke="#a16e44" stroke-width="3.3"/>
+        <path d="M527 224c-18 24-140 26-151 45m12 16c30 13 93 20 77 46-14 23-98 29-157 75" fill="none" stroke="#f1b96c" stroke-width="6" stroke-dasharray="25 13 8 20"/>
+        <path d="M-6 260q36 1 114 28 86 25 172 23 39-7 110 22-77 9-170 86H-6Z" fill="#91bd51" stroke="#4b654c" stroke-width="3.3"/>
+        <path d="M813 282q-74-17-168 15-45 17-124 14 132 38 2 110h290Z" fill="#88b755" stroke="#4b654c" stroke-width="3.3"/>
+        <path d="M-5 296q186 37 340 46L200 414H-5m570 0q57-44-8-89l254-43v132" fill="url(#wax)"/>
+        <g fill="#e7b076" stroke="#594552" stroke-width="3.4"><path d="M238 317v-63l7-6 7 7v64Zm60 3v-58l7-7 6 7v58Zm56 3v-54l6-6 6 7v55Z"/><path d="m226 263 154 17-2 11-152-15Z"/></g>
+        <use href="#tree" transform="translate(5 290) scale(1.62)"/>
+        <path d="M-5 354q87-27 135 7 70-20 125 9l-54 59H-5m810-97q-20-24-65-7-22-8-44 22-97-3-121 64h230Z" fill="#548b4a"/>
+        <g class="blossoms"><use href="#bouquet" transform="translate(-9 417) scale(1.27)"/><use href="#bouquet" transform="translate(148 416) scale(.77)"/><use href="#bouquet" transform="translate(804 412) scale(-1.25 1.25)"/><use href="#bouquet" transform="translate(653 414) scale(-.73 .73)"/></g>
+      </g>
+    </defs>
+  </svg>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <main class="stage briefing" id="stage">
+    <section class="scene" id="scene" aria-label="Khung cảnh miền quê Nhật Bản">
+      <div class="scene-sky" aria-hidden="true"></div>
+      <div class="scene-dusk" aria-hidden="true"></div>
+      <div class="brand-badge entity" data-entity="brand">
+        <img src="art/icon.svg" width="38" height="38" alt=""><b>NPSim</b><span>Truyền máu</span>
+      </div>
+      <div class="title-block entity" data-entity="title">
+        <span class="eyebrow">Mô phỏng điều dưỡng</span>
+        <h1>Truyền máu <span class="scribble">an toàn</span><br>từ nhận định đến kết quả</h1>
+        <p class="lead">Bạn là điều dưỡng <b>Ngô Thị D</b>, phụ trách ca truyền máu cho ông <b>Trịnh Văn B</b>.</p>
+      </div>
+      <div class="sun-wrap entity" data-entity="sun">
+        <button type="button" class="sun-btn" id="sunBtn" aria-label="Chuyển sang ánh chiều" aria-pressed="false" title="Đổi ánh sáng ngày và chiều">
+          <svg viewBox="0 0 110 110" aria-hidden="true" stroke-linecap="round" stroke="#d78b28" stroke-width="3.5">
+            <g class="sun-rays" stroke-width="5"><path d="M55 4v10m0 82v10M4 55h10m82 0h10M19 19l7 7m58 58 7 7M19 91l7-7m58-58 7-7"/><path d="M35 9l3 6M9 35l6 3m80 34 6 3m-26 26-3-6M9 75l6-3m80-34 6-3M35 101l3-6M75 9l-3 6" stroke-width="3.4"/></g>
+            <circle class="disc" cx="55" cy="55" r="32" fill="#ffda56"/><path d="M31 48q2-11 15-16" stroke="#fff2ae" stroke-width="6" fill="none"/>
+            <path d="M44 54v3m22-3v3m-15 5q4 5 8 0" stroke="#74432b" fill="none"/>
+          </svg>
+        </button>
+      </div>
+      <div class="clouds" aria-hidden="true">
+        <svg class="cloud c1 entity" data-entity="cloud1" viewBox="0 0 180 70"><use href="#puff"/></svg>
+        <svg class="cloud c2 entity" data-entity="cloud2" viewBox="0 0 180 70"><use href="#puff"/></svg>
+        <svg class="cloud c3 entity" data-entity="cloud3" viewBox="0 0 180 70"><use href="#puff"/></svg>
+      </div>
+      <svg class="landscape tall-landscape" viewBox="0 0 800 410" preserveAspectRatio="none" aria-hidden="true"><use href="#village"/></svg>
+      <svg class="landscape wide-landscape" viewBox="0 0 1500 200" preserveAspectRatio="none" aria-hidden="true" stroke-linejoin="round">
+        <path d="M435 155Q620 110 749 32l24 2 20-4 24 4q126 97 338 123" fill="#86b9d2" stroke="#57779a" stroke-width="3"/>
+        <path d="m677 74 72-42 24 2 20-4 24 4 66 45-54-19 9 15-38-23-3 15-14-17-17 15 2-14-56 29 18-22Z" fill="#fffdf1" stroke="#607da0" stroke-width="2"/>
+        <path d="M-10 98q143 6 231 36 213 7 357-43 121-25 212 22 80-45 171-38 92-51 219 31 146-73 330-35v136H-10Z" fill="#8fc5af" stroke="#568576" stroke-width="3"/>
+        <path d="M-5 110q145 42 321 36c315 0 265-60 428-28q55 12 139-20 111-35 228 18 288-65 399-18v108H-5" fill="#9aca70" stroke="#537b5d" stroke-width="3"/>
+        <path d="M0 112q145 42 321 36c315 0 265-60 428-28q55 12 139-20 111-35 228 18 288-65 399-18v108H0" fill="url(#wax)"/>
+        <g transform="translate(610 143) scale(.72)">
+          <path d="M-250 2h1500v10H-250" fill="#b5876b" stroke="#494352" stroke-width="5"/>
+          <g class="train"><use href="#carriage" y="-185"/><use href="#carriage" x="119" y="-185"/></g>
+        </g>
+        <path d="M0 140q135-22 240 9 112 12 334 2 412 4 580-32 169-23 356 13v72H0Z" fill="#f6ce60" stroke="#70633e" stroke-width="3"/>
+        <path d="M0 148q135-22 240 9 112 12 334 2 412 4 580-32 169-23 356 13v72H0Z" fill="url(#rice)"/>
+        <path d="M20 153q329 40 816 12m-430 25 733-36" fill="none" stroke="#fff2a1" stroke-width="6"/>
+        <path d="M1510 143q-119-22-269-6-167 42-404 45L523 207h987ZM-10 151q222 36 419 57H-10Z" fill="#93ba54" stroke="#537253" stroke-width="3"/>
+        <use href="#tree" transform="translate(5 161) scale(1.24)"/>
+        <use href="#cedar" transform="translate(563 152) scale(.67)"/><use href="#cedar" transform="translate(580 153) scale(.85)"/>
+        <use href="#cottage" transform="translate(914 155) scale(.85)"/><use href="#tree" x="1045" y="146"/>
+        <use href="#cedar" transform="translate(1081 146) scale(1.24)"/><use href="#cedar" x="1109" y="150"/>
+        <use href="#cottage" transform="translate(1310 133) scale(.57)"/><use href="#tree" transform="translate(1434 151) scale(.82)"/>
+        <path d="M948 154q-6 15-124 18t-210 35h207q-13-17 62-24t83-29" fill="#ffe6af" stroke="#ac7048" stroke-width="3"/>
+        <g class="blossoms"><use href="#bouquet" transform="translate(180 208) scale(.7)"/><use href="#bouquet" transform="translate(1416 211) scale(.8)"/></g>
+      </svg>
+      <div class="signpost entity" data-entity="flags" role="group" aria-label="Quy tắc cờ">
+        <svg class="plank" viewBox="0 0 132 124" preserveAspectRatio="none" aria-hidden="true" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round">
+          <path d="m56 52 20 1-2 67H58Z" fill="#bf8256"/><path d="m64 81 1 26m4-38v20" stroke="#946047"/>
+          <path d="M4 10 123 3l4 19-4 10 6 3-3 35L6 75l-3-20 6-6-6-2Z" fill="#eab978"/>
+          <path d="m7 14 112-7 2 13m-111 35 1 12 104-4" stroke="#ffda95" fill="none"/>
+          <path d="M9 69l92-4m-49-48 36-2m-59 8 11-1" stroke="#ce945c" stroke-width="2"/><path d="M13 25h1m102 29h1" stroke-width="5"/>
+        </svg>
+        <button type="button" class="flag-btn is-yellow" aria-label="Cờ vàng" title="Cờ vàng" data-tip="Cờ vàng trừ 1 điểm. Bạn được sửa một lần, điểm đã trừ vẫn giữ nguyên."><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg></button>
+        <button type="button" class="flag-btn is-red" aria-label="Cờ đỏ" title="Cờ đỏ" data-tip="Cờ đỏ không trừ điểm. Chỉ một cờ đỏ cũng khiến kết quả cuối lượt là RỚT."><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg></button>
+      </div>
+      <div class="mascot-wrap entity" data-entity="mascot">
+        <div class="bubble" id="bubble" role="status"></div>
+        <button type="button" class="mascot-btn" id="dropBtn" aria-label="Giọt máu, bấm để xem mẹo an toàn" title="Bấm để xem mẹo an toàn">
+          <svg viewBox="0 0 190 190" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5">
+            <ellipse cx="93" cy="174" rx="66" ry="8" fill="#51452f" opacity=".19" stroke="none"/>
+            <g class="drop-body">
+              <path d="M78 147l-6 19m40-20 6 21" fill="none" stroke-width="7"/>
+              <path fill="#fffbea" d="M76 161q6 14-4 14l-24-1c-2-16 20-17 28-13zm37 0q-4 12 6 13l25-1c-3-15-22-18-31-12z"/>
+              <path d="M47 106q-20 2-25 20" fill="none" stroke-width="13"/><path d="M47 106q-20 2-25 20" fill="none" stroke="#ff6555" stroke-width="6"/>
+              <path d="M30 122c-5-10-20-4-19 6 0 14 18 18 22 5 8-3 3-13-3-11z" fill="#fffbea" stroke-width="3.6"/>
+              <path fill="#f75349" d="M92 12q3-4 7 1c14 25 53 54 53 94 0 31-25 54-58 54-34 0-58-24-58-55 0-33 31-61 56-94z"/>
+              <path d="M41 111c10 40 78 53 102-19q5-14-3-26c48 87-72 132-99 45" fill="#c83242" opacity=".68" stroke="none"/>
+              <path d="M48 88q3-12 18-31m7-9 3-3" stroke="#ffceb5" stroke-width="7" fill="none"/>
+              <g transform="rotate(13 120 52)" stroke-width="3.5"><rect width="48" height="19" x="96" y="41" rx="8" fill="#ffcf61"/><rect x="111" y="42" width="17" height="16" rx="3" fill="#ffecaa" stroke="none"/><path d="M103 51h1m32 0h1"/></g>
+              <g class="wave"><path d="M143 114q16 7 21-18" fill="none" stroke-width="14"/><path d="M143 114q16 7 21-18" fill="none" stroke="#ff6555" stroke-width="6"/>
+                <path d="M155 99c-11-5-11-17-2-15 3-16 26-15 25 2-1 13-11 19-23 13z" fill="#fffbea" stroke-width="3.8"/>
+              </g>
+              <g fill="#ffac91" stroke="none"><ellipse cx="61" cy="116" rx="10" ry="6"/><ellipse cx="128" cy="115" rx="10" ry="6"/></g>
+              <path d="M84 119q10 9 21-1c0 18-18 18-21 1z" stroke-width="3.4" fill="#66324a"/>
+              <path d="M89 128q6-5 12-1" fill="none" stroke="#ff937a" stroke-width="3"/>
+              <g class="eyes" fill="currentColor" stroke="none"><ellipse cx="73" cy="100" rx="7" ry="9"/><ellipse cx="115" cy="99" rx="7" ry="9"/><g fill="#fffcec"><circle cx="75" cy="97" r="2.7"/><circle cx="117" cy="96" r="2.7"/></g></g>
+            </g>
+          </svg>
+        </button>
+      </div>
+      <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+    <section class="info" id="info" aria-label="Thông tin ca bệnh">
+      <div class="compact-body">
+        <div class="case-header">
+          <span class="kicker">Thông tin nhanh</span>
+          <svg class="paperclip" viewBox="0 0 66 68" aria-hidden="true">
+            <path d="M9 54 43 12a10 10 0 0 1 16 13L32 58a15 15 0 0 1-23-20L32 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            <path d="M9 54 43 12a10 10 0 0 1 16 13L32 58a15 15 0 0 1-23-20L32 9" fill="none" stroke="#8ed4cf" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <ul class="quick-chips">
+          <li><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></svg>4 chặng</li>
+          <li><svg viewBox="0 0 24 24"><path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>54 điểm</li>
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>15–25 phút</li>
+        </ul>
+        <div class="facts-short">
+          <p class="short-fact"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#patient"/></svg><span><b>Trịnh Văn B</b> · Nam, sinh năm 1984<br>Phòng D.401 · Giường 3 · BN-0003</span></p>
+          <p class="short-fact"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bag"/></svg><span><b>Y lệnh</b> · Hồng cầu khối nhóm A<br>250 ml · 09:00 · 20 giọt/phút</span></p>
+        </div>
+        <ol class="route-mini" aria-label="Hành trình bốn chặng">
+          <li class="home-ch"><b>1</b>Nhận định</li>
+          <li class="home-ch"><b>2</b>Sinh hiệu</li>
+          <li class="home-ch"><b>3</b>Soạn mâm</li>
+          <li class="home-ch"><b>4</b>Kỹ thuật</li>
+        </ol>
+        <button type="button" class="btn-crayon" id="startBtn" aria-controls="detailBody" aria-expanded="false">Bắt đầu Chặng 1 <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
+        <p class="tiny">Ca bệnh hư cấu, chỉ dùng để học tập. Mô phỏng không thay thế thực hành lâm sàng có giám sát.</p>
+      </div>
+
+      <div class="detail-body" id="detailBody" inert>
+        <div class="detail-scroll">
+          <div class="detail-bar">
+            <button type="button" class="btn-close" id="closeBtn" aria-label="Quay lại trang mở đầu"><svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg> Quay lại</button>
+            <button type="button" class="btn-crayon" id="goBtn" data-action="start">Vào Chặng 1 <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+          <div class="detail-grid">
+            <div class="case-notes">
+              <article class="record">
+                <h2>Hồ sơ người bệnh</h2>
+                <div class="record-line"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#patient"/></svg>
+                  <p><strong>Trịnh Văn B</strong> · Nam · 12/03/1984<br>BN-0003 · Phòng D.401 · Giường 3</p>
+                </div>
+                <dl>
+                  <div><dt>Thể trạng</dt><dd>42 tuổi · 50 kg · 170 cm</dd></div>
+                  <div><dt>Nhập viện</dt><dd>Nôn ra máu, xuất huyết tiêu hóa</dd></div>
+                  <div><dt>Tiền sử</dt><dd>Tăng huyết áp. Chưa ghi nhận dị ứng.</dd></div>
+                  <div><dt>Nghề nghiệp</dt><dd>Làm ruộng</dd></div>
+                  <div><dt>Địa chỉ</dt><dd>Thôn 2, xã Bình An, huyện Sơn Hà, tỉnh Hưng An</dd></div>
+                  <div><dt>Điều dưỡng</dt><dd>Ngô Thị D</dd></div>
+                </dl>
+              </article>
+              <article class="order-note">
+                <h2>Y lệnh giả định</h2>
+                <div class="record-line"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bag"/></svg><p>Truyền tĩnh mạch <b>250 ml hồng cầu khối nhóm A (Rh D+)</b> lúc 09:00 ngày 25/12/2026.</p></div>
+                <p>20 giọt/phút trong khoảng 4 giờ. Theo dõi sát 15 phút đầu, sau đó theo dõi định kỳ.</p>
+                <p>BS. Lê Minh K · Túi HC-0001 · Hạn dùng 31/12/2026</p>
+              </article>
+            </div>
+            <div class="journey">
+              <h2>Hành trình của bạn</h2>
+              <ol class="d-route" id="route"></ol>
+              <article class="rules">
+                <h2>Cờ và cách tính điểm</h2>
+                <div class="flag-legend">
+                  <p class="legend-item"><svg class="is-yellow" viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg><span><b>Cờ vàng</b> trừ 1 điểm. Bạn được sửa một lần, kể cả khi sửa đúng vẫn mất điểm.</span></p>
+                  <p class="legend-item"><svg class="is-red" viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg><span><b>Cờ đỏ</b> không trừ điểm và không được sửa. Một cờ đỏ là đủ để bị <b>RỚT</b>.</span></p>
+                </div>
+                <p>Bắt đầu với 54 điểm. Mỗi dụng cụ thiếu khi chốt mâm mất 1 điểm, lấy đủ sẽ được cộng lại. Để <b>ĐẠT</b>, bạn cần ít nhất <b>80%</b> tổng điểm và không có cờ đỏ.</p>
+              </article>
+            </div>
+          </div>
+          <details class="more"><summary>Về ca mô phỏng và số liệu [ĐX]</summary>
+            <p>Tên, địa chỉ và mã hồ sơ đều hư cấu. Các giá trị sinh hiệu, ngưỡng kỹ thuật, tốc độ truyền, thang điểm và ngưỡng đạt là đề xuất đang chờ thẩm định. Bản v0.4 có 20 mã cờ vàng và 19 mã cờ đỏ.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="app" class="app-shell" data-ui inert>
+    <header id="topbar" class="topbar" aria-label="Điều hướng luyện tập"></header>
+    <main id="view" class="view" tabindex="-1"></main>
+    <footer id="disclaimer" class="disclaimer"></footer>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+  <noscript>Hãy bật JavaScript để mở hồ sơ và thực hành ca mô phỏng.</noscript>
+  <script src="simulation/engine.js"></script>
+  <script src="simulation/content.js"></script>
+  <script src="simulation/ui.js"></script>
+  <script src="simulation/steps-a.js"></script>
+  <script src="simulation/steps-b.js"></script>
+  <script src="simulation/steps-m2.js"></script>
+  <script src="simulation/steps-m3a.js"></script>
+  <script src="simulation/steps-m3b.js"></script>
+  <script src="crayon.js"></script>
+  <script src="simulation/app.js"></script>
+</body>
+</html>

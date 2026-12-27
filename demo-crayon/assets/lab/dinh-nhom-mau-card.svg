@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-labelledby="cardTitle cardDesc" font-family="'Be Vietnam Pro','Segoe UI',system-ui,Arial,sans-serif">
+  <title id="cardTitle">Card thử nhóm máu ABO mô phỏng – Trịnh Văn B – 1984</title>
+  <desc id="cardDesc">Card hư cấu gồm 3 giếng Anti-A, Anti-B và Control. Giếng Anti-A có các cụm ngưng kết; giếng Anti-B và Control đồng nhất, không ngưng kết. Nhãn ghi Trịnh Văn B, năm sinh 1984, nam, BN-0003, ngày 25/12/2026, điều dưỡng Ngô Thị D.</desc>
+
+  <defs>
+    <!-- Máu trong giếng: đỏ sẫm ở viền, sáng nhẹ ở tim -->
+    <radialGradient id="wellBlood" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#c5304a"/>
+      <stop offset="62%" stop-color="#b0213a"/>
+      <stop offset="100%" stop-color="#86162b"/>
+    </radialGradient>
+    <radialGradient id="wellRim" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e9e5db"/>
+    </radialGradient>
+    <clipPath id="clipA"><circle cx="170" cy="176" r="78"/></clipPath>
+    <clipPath id="clipB"><circle cx="400" cy="176" r="78"/></clipPath>
+    <clipPath id="clipC"><circle cx="630" cy="176" r="78"/></clipPath>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#15222d" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- Tờ card -->
+  <rect x="8" y="8" width="784" height="464" rx="16" fill="#fdfcf8" stroke="#d9d5cb" stroke-width="2" filter="url(#cardShadow)"/>
+  <!-- Vạch đầu phiếu -->
+  <rect x="8" y="8" width="784" height="44" rx="16" fill="#f3efe6"/>
+  <rect x="8" y="36" width="784" height="16" fill="#f3efe6"/>
+  <line x1="8" y1="52" x2="792" y2="52" stroke="#d9d5cb" stroke-width="1.5"/>
+  <text x="32" y="36" font-size="15" font-weight="700" fill="#15222d" letter-spacing="0.06em">PHIẾU THỬ NHÓM MÁU ABO TẠI GIƯỜNG</text>
+  <g transform="translate(596,16)">
+    <rect x="0" y="0" width="172" height="22" rx="11" fill="#fbe7eb" stroke="#b0213a" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="86" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86162b" letter-spacing="0.08em">MÔ PHỎNG · HƯ CẤU</text>
+  </g>
+
+  <!-- ============ GIẾNG Anti-A (có ngưng kết) ============ -->
+  <g>
+    <circle cx="170" cy="176" r="88" fill="url(#wellRim)" stroke="#c9c4b6" stroke-width="2"/>
+    <circle cx="170" cy="176" r="78" fill="url(#wellBlood)"/>
+    <g clip-path="url(#clipA)">
+      <!-- Cụm ngưng kết: mảng sẫm bám trong giếng -->
+      <g fill="#6d1424" opacity="0.92">
+        <path d="M104 150 q10-16 26-10 q14 5 8 19 q-7 13-22 9 q-16-4-12-18Z"/>
+        <path d="M150 126 q18-9 30 3 q9 11-3 21 q-14 10-26-1 q-11-11-1-23Z"/>
+        <path d="M196 138 q15-5 22 8 q6 13-8 18 q-15 5-21-8 q-5-12 7-18Z"/>
+        <path d="M118 190 q12-12 26-4 q12 8 3 21 q-10 13-24 4 q-12-9-5-21Z"/>
+        <path d="M164 168 q16-8 26 5 q8 11-5 19 q-14 8-22-7 q-7-11 1-17Z"/>
+        <path d="M208 176 q12-2 14 10 q2 12-11 13 q-13 1-13-11 q0-10 10-12Z"/>
+        <path d="M132 226 q11-8 20 2 q7 9-3 16 q-11 6-18-4 q-5-8 1-14Z"/>
+        <path d="M178 214 q10-7 18 2 q6 9-4 15 q-11 5-17-4 q-4-8 3-13Z"/>
+        <path d="M218 212 q9-2 11 7 q1 9-9 9 q-10 0-9-8 q0-6 7-8Z"/>
+        <circle cx="146" cy="156" r="6"/>
+        <circle cx="190" cy="112" r="5"/>
+        <circle cx="228" cy="158" r="4.5"/>
+        <circle cx="106" cy="182" r="4.5"/>
+        <circle cx="156" cy="206" r="5.5"/>
+        <circle cx="206" cy="238" r="4"/>
+        <circle cx="112" cy="134" r="4"/>
+        <circle cx="200" cy="196" r="4"/>
+      </g>
+      <!-- Điểm sáng nhỏ giữa các cụm -->
+      <g fill="#e79aa8" opacity="0.85">
+        <circle cx="139" cy="176" r="3.5"/>
+        <circle cx="182" cy="150" r="3.5"/>
+        <circle cx="218" cy="190" r="3"/>
+        <circle cx="148" cy="204" r="3"/>
+        <circle cx="196" cy="222" r="3.2"/>
+        <circle cx="118" cy="210" r="3"/>
+        <circle cx="176" cy="120" r="2.8"/>
+        <circle cx="228" cy="216" r="2.5"/>
+      </g>
+    </g>
+    <circle cx="170" cy="176" r="78" fill="none" stroke="#86162b" stroke-width="1.5" opacity="0.55"/>
+    <path d="M118 128 a62 62 0 0 1 52-24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+  </g>
+  <text x="170" y="292" text-anchor="middle" font-size="19" font-weight="700" fill="#15222d">Anti-A</text>
+
+  <!-- ============ GIẾNG Anti-B (không ngưng kết) ============ -->
+  <g>
+    <circle cx="400" cy="176" r="88" fill="url(#wellRim)" stroke="#c9c4b6" stroke-width="2"/>
+    <circle cx="400" cy="176" r="78" fill="url(#wellBlood)"/>
+    <g clip-path="url(#clipB)">
+      <ellipse cx="380" cy="152" rx="34" ry="22" fill="#d4546a" opacity="0.35" transform="rotate(-18 380 152)"/>
+      <ellipse cx="378" cy="148" rx="18" ry="11" fill="#f2b3bd" opacity="0.38" transform="rotate(-18 378 148)"/>
+    </g>
+    <circle cx="400" cy="176" r="78" fill="none" stroke="#86162b" stroke-width="1.5" opacity="0.55"/>
+    <path d="M348 128 a62 62 0 0 1 52-24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+  </g>
+  <text x="400" y="292" text-anchor="middle" font-size="19" font-weight="700" fill="#15222d">Anti-B</text>
+
+  <!-- ============ GIẾNG Control (không ngưng kết) ============ -->
+  <g>
+    <circle cx="630" cy="176" r="88" fill="url(#wellRim)" stroke="#c9c4b6" stroke-width="2"/>
+    <circle cx="630" cy="176" r="78" fill="url(#wellBlood)"/>
+    <g clip-path="url(#clipC)">
+      <ellipse cx="610" cy="152" rx="34" ry="22" fill="#d4546a" opacity="0.35" transform="rotate(-18 610 152)"/>
+      <ellipse cx="608" cy="148" rx="18" ry="11" fill="#f2b3bd" opacity="0.38" transform="rotate(-18 608 148)"/>
+    </g>
+    <circle cx="630" cy="176" r="78" fill="none" stroke="#86162b" stroke-width="1.5" opacity="0.55"/>
+    <path d="M578 128 a62 62 0 0 1 52-24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+  </g>
+  <text x="630" y="292" text-anchor="middle" font-size="19" font-weight="700" fill="#15222d">Control</text>
+
+  <!-- ============ NHÃN THÔNG TIN NGƯỜI BỆNH (hư cấu) ============ -->
+  <g>
+    <rect x="32" y="322" width="736" height="128" rx="10" fill="#faf8f2" stroke="#b7b3a7" stroke-width="1.5"/>
+    <line x1="32" y1="366" x2="768" y2="366" stroke="#d9d5cb" stroke-width="1"/>
+    <line x1="32" y1="410" x2="768" y2="410" stroke="#d9d5cb" stroke-width="1"/>
+    <line x1="420" y1="322" x2="420" y2="450" stroke="#d9d5cb" stroke-width="1"/>
+    <line x1="596" y1="322" x2="596" y2="450" stroke="#d9d5cb" stroke-width="1"/>
+
+    <text x="46" y="339" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">HỌ VÀ TÊN</text>
+    <text x="46" y="358" font-size="19" font-weight="700" fill="#15222d">Trịnh Văn B</text>
+
+    <text x="434" y="339" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">NĂM SINH</text>
+    <text x="434" y="358" font-size="19" font-weight="700" fill="#15222d" font-family="'IBM Plex Mono',Consolas,monospace">1984</text>
+
+    <text x="610" y="339" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">MÃ NGƯỜI BỆNH</text>
+    <text x="610" y="358" font-size="18" font-weight="600" fill="#15222d" font-family="'IBM Plex Mono',Consolas,monospace">BN-0003</text>
+
+    <text x="46" y="383" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">GIỚI TÍNH</text>
+    <text x="46" y="402" font-size="16" font-weight="600" fill="#15222d">Nam</text>
+
+    <text x="434" y="383" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">PHÒNG / GIƯỜNG</text>
+    <text x="434" y="402" font-size="16" font-weight="600" fill="#15222d" font-family="'IBM Plex Mono',Consolas,monospace">D.401 / 3</text>
+
+    <text x="610" y="383" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">NGÀY THỬ</text>
+    <text x="610" y="402" font-size="16" font-weight="600" fill="#15222d" font-family="'IBM Plex Mono',Consolas,monospace">25/12/2026</text>
+
+    <text x="46" y="427" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">NGƯỜI THỰC HIỆN</text>
+    <text x="46" y="446" font-size="16" font-weight="600" fill="#15222d">Điều dưỡng Ngô Thị D</text>
+
+    <text x="434" y="427" font-size="10.5" font-weight="700" fill="#6b7780" letter-spacing="0.08em">PHƯƠNG PHÁP</text>
+    <text x="434" y="446" font-size="15" fill="#15222d">Hồng cầu – huyết thanh mẫu tại giường</text>
+  </g>
+
+  <!-- Ghi chú hư cấu chân card -->
+  <text x="400" y="466" text-anchor="middle" font-size="10.5" fill="#6b7780">Card mô phỏng phục vụ học tập · Nhân vật, mã người bệnh và kết quả đều hư cấu</text>
+</svg>

@@ -1,0 +1,153 @@
+/* ==========================================================================
+   NPSim – Design Tokens v0.1
+   Hướng thiết kế: "Sổ điều dưỡng sống" (Living Nursing Chart)
+   Tài liệu: NPSim_DesignDirection_v0.1.md
+   Quy ước: mọi màu/khoảng cách/cỡ chữ trong UI phải lấy từ token dưới đây.
+            Không hard-code giá trị rời trong component.
+   ========================================================================== */
+
+:root {
+  /* ---------- 1. Màu nền & mực (Paper & Ink) ---------- */
+  --paper: #f3efe6;            /* nền toàn app – giấy hồ sơ ấm */
+  --paper-deep: #eae4d7;       /* nền vùng chìm, rãnh, thanh dưới */
+  --surface: #ffffff;          /* thẻ, tài liệu, panel */
+  --surface-2: #faf8f2;        /* nền phụ trong panel, hàng kẻ */
+  --ink: #15222d;              /* chữ chính, nét viền chính */
+  --ink-2: #47555f;            /* chữ phụ, mô tả */
+  --ink-3: #6b7780;            /* chú thích, metadata (dùng hạn chế) */
+  --line: #d9d5cb;             /* viền mặc định */
+  --line-strong: #b7b3a7;      /* viền nhấn, rãnh kéo-thả */
+
+  /* ---------- 2. Thương hiệu & hành động chính (Brand) ---------- */
+  --brand: #0c6b68;            /* teal áo scrub – nút chính, tiến độ, link */
+  --brand-strong: #084f4d;     /* hover, active, tiêu đề nhấn */
+  --brand-tint: #e0f0ee;       /* nền nhấn nhẹ */
+  --brand-soft: #f0f7f6;       /* nền vùng chọn */
+  --on-brand: #ffffff;
+
+  /* ---------- 3. Máu & nguy hiểm (Blood / Critical) ---------- */
+  /* CHỈ dùng cho: chế phẩm máu, lỗi điểm liệt, vi phạm vô khuẩn, trạng thái RỚT */
+  --blood: #b0213a;
+  --blood-strong: #86162b;
+  --blood-tint: #fbe7eb;
+  --blood-wash: #fdf3f5;
+  --on-blood: #ffffff;
+
+  /* ---------- 4. Đúng / Hoàn tất (Success) ---------- */
+  --ok: #1d7a3f;
+  --ok-strong: #146030;
+  --ok-tint: #e1f2e6;
+
+  /* ---------- 5. Cảnh báo / Chưa đạt / Chờ (Warning) ---------- */
+  --warn: #a35a06;
+  --warn-strong: #7c4304;
+  --warn-tint: #fbefd8;
+
+  /* ---------- 6. Tài liệu / Tra cứu (Document / Info) ---------- */
+  --info: #2a5b9c;
+  --info-tint: #e6eef8;
+
+  /* ---------- 7. Nguồn bằng chứng (Evidence sources) ---------- */
+  /* Mỗi nguồn bằng chứng có 1 "tab màu" riêng – luôn đi kèm tên nguồn */
+  --ev-chart: #2a5b9c;         /* Hồ sơ bệnh án – xanh dương */
+  --ev-sheet: #0c6b68;         /* Phiếu truyền máu – teal */
+  --ev-order: #8a5a12;         /* Y lệnh – nâu vàng */
+  --ev-bag: #b0213a;           /* Nhãn túi máu – đỏ máu */
+  --ev-lab: #6d3fa6;           /* Kết quả xét nghiệm – tím */
+  --ev-patient: #47555f;       /* Lời bệnh nhân – xám mực */
+  --ev-tint: #faf8f2;
+
+  /* ---------- 8. Tương tác & trạng thái ---------- */
+  --focus-ring: #0c6b68;
+  --focus-ring-on-dark: #ffffff;
+  --overlay: rgba(21, 34, 45, 0.55);
+  --shadow-color: 21 34 45;
+
+  /* ---------- 9. Typography ---------- */
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+
+  --text-caption: 0.875rem;    /* 14px – tag, eyebrow, metadata (dùng hạn chế) */
+  --text-body: 1rem;           /* 16px – nội dung tối thiểu */
+  --text-lead: 1.125rem;       /* 18px – đoạn dẫn, mô tả quan trọng */
+  --text-h3: 1.25rem;          /* 20px – tiêu đề bước / thẻ lớn */
+  --text-h2: 1.5rem;           /* 24px – tiêu đề vùng */
+  --text-h1: 2rem;             /* 32px – tiêu đề màn hình */
+  --text-display: 2.75rem;     /* 44px – chỉ dùng ở màn mở đầu / kết quả */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  --tracking-tight: -0.01em;
+  --tracking-wide: 0.08em;
+
+  /* ---------- 10. Khoảng cách (thang 4px) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- 11. Bo góc ---------- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;           /* thẻ, panel mặc định */
+  --radius-lg: 20px;           /* khung lớn, vùng mô phỏng */
+  --radius-pill: 999px;
+
+  /* ---------- 12. Đổ bóng (kiểu giấy xếp lớp, không loè) ---------- */
+  --shadow-paper: 0 1px 0 rgba(var(--shadow-color) / 0.06), 0 1px 3px rgba(var(--shadow-color) / 0.08);
+  --shadow-card: 0 1px 0 rgba(var(--shadow-color) / 0.05), 0 6px 16px -6px rgba(var(--shadow-color) / 0.14);
+  --shadow-lifted: 0 2px 0 rgba(var(--shadow-color) / 0.05), 0 14px 32px -10px rgba(var(--shadow-color) / 0.24);
+  --shadow-stamp: 0 2px 0 rgba(var(--shadow-color) / 0.12);
+
+  /* ---------- 13. Chuyển động ---------- */
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-clock: 700ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ---------- 14. Bố cục & lớp ---------- */
+  --shell-topbar-h: 56px;
+  --shell-disclaimer-h: 32px;
+  --shell-max-w: 1440px;
+  --hit-target-min: 44px;      /* vùng bấm tối thiểu */
+  --border-w: 1px;
+  --border-w-strong: 2px;
+
+  --z-base: 1;
+  --z-sticky: 10;
+  --z-topbar: 20;
+  --z-toast: 40;
+  --z-banner: 50;
+  --z-modal: 60;
+  --z-tooltip: 70;
+}
+
+/* Người dùng bật "giảm chuyển động" trong hệ điều hành → tắt animation */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-clock: 0ms;
+  }
+}
