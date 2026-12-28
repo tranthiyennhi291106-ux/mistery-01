@@ -239,16 +239,15 @@
           else cls += ' is-current';
         } else cls += ' is-todo';
       }
-      return '<span class="' + cls + '" title="' + esc(p.name) + '"><span class="dot">' + dot + '</span><span class="sp-label">' + esc(p.name) + '</span></span>';
+      return '<span class="' + cls + '" title="' + esc(p.name) + '"' + (cls.includes('is-current') ? ' aria-current="step"' : '') + '><span class="dot">' + dot + '</span><span class="sp-label">' + esc(p.name) + '</span></span>';
     }).join(sep);
 
     var scoreShown = scr === 'briefing' ? 0 : cur;
     var scoreLabel = scr === 'result' ? 'Điểm: ' : (scr === 'briefing' ? 'Điểm tạm: ' : 'Điểm tạm: ');
     topbarEl.innerHTML =
-      '<div class="brand"><div class="brand-logo" aria-hidden="true">NP</div><div class="brand-name">NPSim <span class="brand-sub">· Truyền máu</span></div></div>' +
+      '<div class="brand"><img src="art/icon.svg" width="36" height="36" alt=""><div class="brand-name">NPSim</div></div>' +
       '<nav class="stepper" aria-label="Tiến độ 5 chặng">' + pills + '</nav>' +
       '<div class="topbar-right">' +
-        '<span class="tpl-chip" title="Chế độ chơi của MVP: Luyện tập (có gợi ý, được làm lại)">Luyện tập</span>' +
         '<button type="button" class="score-pill" data-action="open-score" title="Xem cách tính điểm" aria-label="' + scoreLabel + scoreShown + ' trên ' + state.maxPoints + '">' + scoreLabel + '<b>' + scoreShown + '/' + state.maxPoints + '</b></button>' +
         '<button type="button" class="flag-counter ' + (ev.yellowCount ? 'is-yellow' : 'is-zero') + '" data-action="open-flags" aria-label="Cờ vàng: ' + ev.yellowCount + '" title="Cờ vàng: ' + ev.yellowCount + ' · lỗi trừ điểm">' + U.FLAG_SVG + '<span>' + ev.yellowCount + '</span></button>' +
         '<button type="button" class="flag-counter ' + (ev.redCount ? 'is-red' : 'is-zero') + '" data-action="open-flags" aria-label="Cờ đỏ: ' + ev.redCount + '" title="Cờ đỏ: ' + ev.redCount + ' · lỗi điểm liệt">' + U.FLAG_SVG + '<span>' + ev.redCount + '</span></button>' +
@@ -271,7 +270,7 @@
     }).join('');
     return '<div class="intro-wrap">' +
       '<section class="sheet intro-main">' +
-        '<div class="eyebrow">Chặng ' + (state.challengeIndex + 1) + ' / 5 · ' + esc(ch.title) + '</div>' +
+        '<div class="eyebrow">Chặng ' + (state.challengeIndex + 1) + ' / 4 · ' + esc(ch.title) + '</div>' +
         '<h1>' + esc(b.heading) + '</h1>' +
         '<p class="briefing-intro">' + esc(b.intro) + '</p>' +
         '<div class="facts">' + facts + '</div>' +
@@ -322,11 +321,11 @@
       var flags = state.flags.filter(function (f) { return f.stepId === s.id; });
       var hasRed = flags.some(function (f) { return f.kind === 'red'; });
       var hasYellow = flags.some(function (f) { return f.kind === 'yellow'; });
-      var done = i < state.stepIndex || !!state.completed[s.id];
+      var done = i !== state.stepIndex && (i < state.stepIndex || !!state.completed[s.id]);
       var cls = 'rail-item' + (done ? ' is-done' : (i === state.stepIndex ? ' is-current' : '')) + (hasRed ? ' has-red' : (hasYellow ? ' has-yellow' : ''));
       var mark = hasRed ? '<span class="rail-mark red"></span>' : (hasYellow ? '<span class="rail-mark yellow"></span>' : '');
       var inner = done ? '✓' : String(s.order);
-      return '<span class="' + cls + '" title="Bước ' + s.order + ': ' + esc(s.title) + '">' + inner + mark + '</span>' +
+      return '<span class="' + cls + '"' + (i === state.stepIndex ? ' aria-current="step"' : '') + ' title="Bước ' + s.order + ': ' + esc(s.title) + '">' + inner + mark + '</span>' +
         (i < list.length - 1 ? '<span class="rail-line' + (i < state.stepIndex - 1 ? ' is-done' : '') + '"></span>' : '');
     }).join('');
     var returnBanner = '';
@@ -337,10 +336,11 @@
         (backStep ? backStep.order + ' (' + backStep.id + ')' : '') + '.</div>';
     }
     return '<div class="step-wrap" data-step="' + esc(step.id) + '">' +
-      '<div class="step-rail" aria-label="Tiến độ ' + list.length + ' bước ' + esc(ch.title) + '">' + rail + '<span class="rail-caption">Bước ' + step.order + '/' + list.length + ' · ' + esc(ch.title) + '</span></div>' +
+      '<div class="chapter-progress"><div class="eyebrow">Chặng ' + (state.challengeIndex + 1) + ' · Bước ' + step.order + '/' + list.length + '</div>' +
+      '<div class="step-rail" role="group" aria-label="Tiến độ ' + list.length + ' bước ' + esc(ch.title) + '">' + rail + '</div></div>' +
       returnBanner +
       '<header class="step-head">' +
-        '<div><div class="eyebrow">Chặng ' + (state.challengeIndex + 1) + ' · Bước ' + step.order + ' / ' + list.length + '</div><h1>' + esc(step.title) + '</h1><p class="step-goal">' + esc(step.goal) + '</p></div>' +
+        '<div><h1>' + esc(step.title) + '</h1><p class="step-goal">' + esc(step.goal) + '</p></div>' +
         '<div class="step-head-side"><span class="ref-chip" title="Nguồn nội dung">' + esc(step.sourceRef) + '</span></div>' +
       '</header>' +
       '<div class="step-body">' + body + '</div>' +
@@ -376,10 +376,10 @@
       nextInfo = '<div class="summary-next"><div class="eyebrow">Bước cuối</div><b>Chặng 5 – Kết quả</b><p>' + esc(content.result.intro) + '</p></div>';
     }
     var doneCount = Object.keys(state.completed).filter(function (id) { return E.phaseOfStepId(id) === ch.phaseId; }).length;
-    return '<div class="summary">' +
+    return '<div class="summary"><h1>Hoàn thành chặng ' + (state.challengeIndex + 1) + '</h1>' +
       '<div class="sheet result-card">' +
         '<div class="stamp-wrap">' +
-          '<div class="eyebrow">Chặng ' + (state.challengeIndex + 1) + ' / 4 · ' + esc(ch.title) + ' · Tạm tính</div>' +
+          '<div class="eyebrow">' + esc(ch.title) + ' · Tạm tính</div>' +
           '<div class="stamp ' + (isRot ? 'is-rot' : 'is-dat') + '"><span class="st-word">' + (isRot ? '✗ RỚT' : '✓ ĐẠT') + '</span><span class="st-sub">Tạm tính · ' + esc(ch.phaseId) + '</span></div>' +
           '<p class="stamp-reason">' + (isRot
             ? (b.red > 0 ? 'Có ' + b.red + ' cờ đỏ trong chặng → tạm tính RỚT.' : 'Tỉ lệ điểm riêng chặng ' + pctText(b.percent) + '% dưới ngưỡng ' + Math.round(state.threshold * 100) + '%.') 
@@ -507,13 +507,20 @@
             '<button type="button" class="btn btn-primary" data-action="result-restart">' + esc(r.restartLabel) + '</button>' +
             '<button type="button" class="btn btn-secondary" data-action="result-home">' + esc(r.homeLabel) + '</button>' +
           '</div>' +
-          '<span class="small muted">Sổ học tập trên máy: đã lưu ' + journalCount + ' lượt gần nhất (chỉ điểm & cờ, không dữ liệu cá nhân).</span>' +
+          '<button type="button" class="btn btn-ghost" data-action="open-journal" aria-haspopup="dialog">Sổ học tập · ' + journalCount + ' lượt</button>' +
         '</div>' +
       '</div>' +
     '</div>';
   }
 
   // ------------------------------------------------------------------ render
+  function centerCurrentStep() {
+    var current = viewEl.querySelector('.rail-item[aria-current]');
+    if (!current) return;
+    var rail = current.parentElement;
+    rail.scrollLeft = current.offsetLeft - (rail.clientWidth - current.offsetWidth) / 2;
+  }
+
   function render() {
     renderTopbar();
     var scr = state.screen;
@@ -528,13 +535,21 @@
     else inner = resultHtml();
     var active = document.activeElement;
     var actionIndex = viewEl.contains(active) ? Array.from(viewEl.querySelectorAll('[data-action]')).indexOf(active) : -1;
+    var shelf = viewEl.querySelector('.tray-shelf');
+    var shelfScroll = key === lastKey && shelf ? shelf.scrollTop : 0;
     viewEl.innerHTML = '<div class="view-inner">' + inner + '</div>';
+    centerCurrentStep();
+    if (shelfScroll) {
+      var newShelf = viewEl.querySelector('.tray-shelf');
+      if (newShelf) newShelf.scrollTop = shelfScroll;
+    }
     if (key === lastKey && actionIndex >= 0 && !U.isModalOpen()) {
       var next = viewEl.querySelectorAll('[data-action]')[actionIndex];
       if (next && next.dataset.action === active.dataset.action && !next.disabled) next.focus({ preventScroll: true });
     }
     viewEl.scrollTop = keepScroll;
     if (key !== lastKey) {
+      if (scr !== 'step') document.getElementById('toast-root').replaceChildren();
       viewEl.firstElementChild.classList.add('arriving');
       window.Crayon.showScreen(scr);
       if (scr !== 'briefing') viewEl.focus({ preventScroll: true });
@@ -543,6 +558,25 @@
   }
 
   // ------------------------------------------------------------------ shell modals
+  function openJournal() {
+    var records = E.readJournal(JOURNAL_KEY).filter(function (r) { return r && typeof r === 'object'; });
+    var rows = records.map(function (record) {
+      var date = new Date(record.at);
+      var label = isNaN(date) ? 'Lượt đã lưu' : date.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+      var passed = record.status === 'DAT';
+      return '<li><div><b>' + esc(label) + '</b><p>' + esc(record.yellow) + ' cờ vàng · ' + esc(record.red) + ' cờ đỏ</p></div>' +
+        '<strong>' + esc(record.score) + '/' + esc(record.maxPoints) + '</strong>' +
+        '<span class="mini-stamp ' + (passed ? 'is-dat">ĐẠT' : 'is-rot">RỚT') + '</span></li>';
+    }).join('');
+    U.openModal({
+      title: 'Sổ học tập',
+      bodyHtml: rows ? '<ol class="journal-list">' + rows + '</ol>' :
+        '<p>Bạn chưa hoàn thành lượt nào. Sau khi xem kết quả ở chặng 5, bạn có thể quay lại đây để xem điểm và số cờ.</p>',
+      note: 'Sổ lưu tối đa 10 lượt gần nhất trong trình duyệt này, không lưu thông tin người bệnh.',
+      buttons: [{ label: 'Đóng', variant: 'btn-secondary' }]
+    });
+  }
+
   function openFlagsModal() {
     var ev = E.evaluate(state, content);
     var body;
@@ -612,6 +646,7 @@
   }
 
   function handleShellAction(action) {
+    if (action === 'open-journal') { openJournal(); return true; }
     if (action === 'open-flags') { openFlagsModal(); return true; }
     if (action === 'open-score') { openScoreModal(); return true; }
     if (action === 'open-help') { openHelpModal(); return true; }
@@ -662,6 +697,7 @@
   function init() {
     topbarEl = document.getElementById('topbar');
     viewEl = document.getElementById('view');
+    window.addEventListener('resize', centerCurrentStep);
     disclaimerEl = document.getElementById('disclaimer');
     disclaimerEl.textContent = 'NPSim v0.4 · Ca bệnh hư cấu, số liệu [ĐX] chờ thẩm định. Không thay thế thực hành lâm sàng có giám sát.';
 

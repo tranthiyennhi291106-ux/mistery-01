@@ -1,0 +1,115 @@
+/* NPSim · giao diện điện thoại cho demo-crayon (nạp sau practice.css).
+   Chỉ chỉnh vùng chạm, safe-area và bố cục màn chơi trên màn nhỏ.
+   Không đụng entity / keyframes / transition của crayon.css để giữ nguyên morph. */
+
+@media (max-width: 700px) {
+  /* Vùng chạm ≥ 44px (hiện rail 24px, nút topbar 38px, btn 42px, btn-sm 36px) */
+  #app .topbar-right button,
+  #app .topbar-right .score-pill { height: 44px; min-width: 44px; }
+  .view .btn, .modal .btn { min-height: 46px; }
+  .view .verdict-btn, .view .mcq-opt, .view .mcq-opt.is-multi,
+  .view .bin-btn, .view .seg-btn, .view .t2-btn, .view .hyg-card, .view .branch-card,
+  .view .tm-task, .view .pad-card, .view .comfort-card, .view .id3-card { min-height: 46px; }
+  .view .tray-item { min-height: 60px; }
+  .view .tray-zone { min-height: 52px; }
+  .view .arm-spot { width: 44px; height: 44px; }
+
+  /* Dải bước cuộn ngang thay vì 24px xuống dòng */
+  .view .step-rail { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 7px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .view .step-rail::-webkit-scrollbar { display: none; }
+  .view .rail-item { width: 44px; height: 44px; flex: 0 0 auto; font-size: 14px; }
+  .view .rail-item .rail-mark { top: 0; right: 0; width: 16px; height: 16px; }
+
+  /* Tránh iOS tự phóng to khi focus ô nhập */
+  .view input, .view select, .field input, .field select, .modal input { font-size: 16px; }
+
+  /* Kệ dụng cụ cuộn trong vùng riêng, không kéo theo trang */
+  .view .tray-shelf { max-height: 40dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+  /* Modal gần full màn hình, nút xếp dọc cho dễ bấm */
+  .modal-backdrop { padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; }
+  .modal { width: 100%; max-height: 92dvh; padding: 16px; border-radius: 18px 18px 14px 14px; }
+  .modal.is-wide, .modal.is-zoom { width: 100%; }
+  .modal.is-zoom .zoom-img { max-height: calc(92dvh - 150px); }
+  .modal-foot { flex-direction: column-reverse; }
+  .modal-foot .btn { width: 100%; }
+
+  /* Safe-area + chữ dễ đọc trên màn hẹp */
+  .view {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  #app .disclaimer { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .view .step-goal { font-size: 15px; line-height: 1.5; }
+  .view .sim-q { font-size: 16px; }
+  .view .panel-title { align-items: baseline; }
+  .view .panel-title:has(.num) { align-items: flex-start; }
+  .view .ord-item { align-items: stretch; flex-direction: column; }
+  .view .verdict-btn { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+  .view .step-body .doc-table { display: block; }
+  .step-body .doc-table thead { display: block; position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .step-body .doc-table tbody { display: block; }
+  .step-body .doc-table tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    margin-top: 9px; padding: 10px; border-radius: 12px; background: var(--surface-2);
+  }
+  .step-body .doc-table tbody tr.is-done { background: var(--ok-tint); }
+  .step-body .doc-table tbody tr.is-skipped { background: var(--blood-tint); }
+  .step-body .doc-table td { border: none; padding: 0; align-self: center; }
+  .step-body .doc-table td.dt-label { width: auto; color: var(--ink); }
+  .step-body .doc-table td:last-child { grid-column: 2; grid-row: 1; text-align: right; white-space: normal; }
+  .step-body .doc-table td .btn { padding: 6px 9px; font-size: 13px; }
+  .step-body .doc-table .dt-val { align-self: start; font-size: 13px; }
+  .step-body .doc-table .dt-val::before { display: block; color: var(--ink-3); font-size: 11px; font-weight: 600; }
+  [data-step="P1-04"] .dt-val:nth-child(2)::before { content: 'Hồ sơ bệnh án'; }
+  [data-step="P1-04"] .dt-val:nth-child(3)::before { content: 'Phiếu truyền máu'; }
+  [data-step="P1-05"] .dt-val:nth-child(2)::before { content: 'Nhãn túi máu'; }
+  [data-step="P1-05"] .dt-val:nth-child(3)::before { content: 'Hồ sơ / y lệnh'; }
+  .vitals-table .dt-val:nth-child(2)::before { content: 'Ngưỡng [ĐX]'; }
+  .vitals-table .dt-val:nth-child(3)::before { content: 'Kết quả đo'; }
+  .view .vitals-table .cr-mark { white-space: normal; }
+  .toast-root .toast { font-size: 13px; border-radius: 16px; }
+  .modal .chart-row { flex-wrap: wrap; gap: 3px 12px; }
+  .modal .chart-row .k { flex: 0 1 auto; }
+  .journal-list li { padding: 8px; gap: 6px; font-size: 13px; }
+  .journal-list p { font-size: 12px; }
+}
+
+@media (max-width: 480px) {
+  /* 360–420px: bỏ logo để topbar còn chỗ cho điểm, 2 bộ đếm cờ và 2 nút trợ giúp/tạm dừng */
+  #app .topbar .brand { display: none; }
+  #app .topbar-right { width: 100%; justify-content: space-between; margin: 0; gap: 6px; }
+  #app .topbar .score-pill { font-size: 12px; }
+  .view { padding-top: 10px; }
+  .view .step-head h1 { font-size: 22px; }
+  .view .sheet, .view .result-hero { padding: 12px; }
+}
+
+/* Tai thỏ / thanh điều hướng khi xoay ngang điện thoại */
+@media (pointer: coarse) {
+  #app .topbar {
+    height: auto; flex: 0 0 auto;
+    min-height: calc(var(--shell-topbar-h) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .view {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Trang mở đầu: chữ và nút không dính tai thỏ / mép màn hình */
+@media (max-width: 900px) {
+  .compact-body {
+    padding-left: max(5.5vw, env(safe-area-inset-left, 0px));
+    padding-right: max(5.5vw, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (pointer: coarse) {
+  #app button, #app summary, .modal button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}

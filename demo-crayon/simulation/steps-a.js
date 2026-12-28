@@ -35,11 +35,12 @@
         '</div>';
       return '<div class="sheet single-panel stack">' +
         '<div class="stack" style="gap:6px">' +
-          '<div class="eyebrow">Tình huống</div>' +
-          '<p>Bạn bước vào phòng <b>D.401</b>, ông <b>Trịnh Văn B</b> đang tỉnh táo chờ truyền máu. <b>Việc đầu tiên</b> bạn làm trước khi giao tiếp với người bệnh là gì?</p>' +
+          '<div class="eyebrow">Tình huống · Phòng D.401</div>' +
+          '<p>Bạn bước vào phòng. Ông <b>Trịnh Văn B</b> đang tỉnh táo, chờ truyền máu.</p>' +
+          '<p><b>Bạn làm gì đầu tiên trước khi giao tiếp với người bệnh?</b></p>' +
         '</div>' +
         cards + flagHtml +
-        '<p class="small muted">Gợi ý của bước: ' + esc(step.hint) + '</p>' +
+        '<details class="first-hint"><summary>Gợi ý của bước</summary><p>' + esc(step.hint) + '</p></details>' +
       '</div>';
     },
     action: function (action, el, ctx) {

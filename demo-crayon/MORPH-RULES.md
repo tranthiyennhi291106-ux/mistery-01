@@ -1,47 +1,30 @@
-# Demo Crayon — Rule bố cục & chuyển động Morph (v1)
+# Demo Crayon · Sổ thực hành NPSim
 
-Áp dụng **chỉ cho `demo-crayon/`**. CSS (`crayon.css`) là nguồn chạy; tài liệu này là rule chốt để thêm/sửa entity không phá chuyển động.
+Mở [index.html](index.html) bằng trình duyệt. Toàn bộ phông chữ, tranh và dữ liệu nằm trong thư mục này. Có thể chạy qua `file://` hoặc máy chủ tĩnh.
 
-## 1. Rule bố cục
-- **Bên trái = khung cảnh + toàn bộ tiêu đề**: logo, eyebrow, `h1`, tiêu ngữ (`lead`), mặt trời, mây, núi/đồng, bảng cờ, giọt máu. Không đặt chữ tiêu đề nào bên phải.
-- **Bên phải = thông tin ngắn**: kicker, 3 chip, 2 dòng tóm tắt ca, sơ đồ 4 chặng mini, nút `Bắt đầu Chặng 1`, ghi chú nhỏ.
-- **Trạng thái mở** (`stage.is-open`): cảnh trái co giãn ngang thành **banner trên cùng** (cách mép 14px, cao 200px, bo 22px); panel chi tiết phủ toàn màn hình phía dưới banner (`padding-top: 214px`), cuộn bên trong.
+## Bố cục và chuyển động
 
-## 2. Rule entity (đối tượng morph)
-1. Mọi thứ cần "nhảy" phải có `class="entity"` + `data-entity="<tên>"`, là con trực tiếp của `.scene` (trừ mây nằm trong `.clouds` vẫn `position:absolute` theo viewport).
-2. Chỉ định vị bằng `left` + `top` (+ `width` khi đổi cỡ); **không** dùng `right`/`bottom` để tránh nhảy giật khi đổi trạng thái. Đơn vị tự do (`px`, `%`, `vw`, `vh`, `calc()`), trình duyệt tự nội suy.
-3. `.scene` luôn `position:absolute; inset:0` (full viewport); đóng/mở chỉ đổi `clip-path` → mọi toạ độ entity ổn định, không phụ thuộc kích thước khung đang animate.
-4. Chuyển động của entity do CSS lo (`left/top/width` + `font-size` cho tiêu đề), **không** dùng JS FLIP; JS chỉ bật/tắt `stage.is-open`.
+- Bìa dùng một bức tranh phủ toàn màn hình. Tiêu đề nằm trong vùng trời bên trái, điều dưỡng, giọt máu và bảng cờ nằm dưới chân núi. Hồ sơ là một cuốn sổ riêng bên phải. Khi chiều rộng còn 900 px trở xuống, sổ chuyển xuống dưới tranh và cả trang cuộn dọc.
+- Nút **Bắt đầu mô phỏng** mở hồ sơ và y lệnh. Các nút 1–4 mở thẳng danh sách bước tương ứng để xem trước. Cả hai cách đều bắt đầu lượt thực hành từ chặng 1 khi bấm **Vào chặng 1**.
+- Khi thêm lớp tranh chuyển động, dùng `.entity`, `data-entity` và biến `--delay` từ 0 đến 140 ms. Đặt `left`, `top`, `width` cho cả hai trạng thái. Tọa độ được tính theo `.scene`. Dùng `transform` cho hiệu ứng riêng của từng đối tượng.
+- `.stage.is-open` thu tranh thành dải ngang qua `clip-path`. Hai tranh `.tall-landscape` và `.wide-landscape` đổi độ mờ và kích thước theo mép dưới. Thời gian mặc định là 700 ms với `cubic-bezier(.22,1,.36,1)`. Dải ngang cao 200 px trên máy tính và giảm trên màn hình nhỏ theo `--banner-h`.
+- Mặt trời đổi màu khung cảnh, giọt máu đưa ra mẹo, mỗi lá cờ giải thích một quy tắc. Các nút này hoạt động trên bìa và trong dải ngang. Khi bật chế độ giảm chuyển động của hệ thống, giao diện đổi trạng thái ngay.
+- Trong hồ sơ, **Quay lại** hoặc **Esc** đưa tiêu điểm về đúng nút đã mở. Trong lượt thực hành, **Esc** đóng hộp thoại đang mở hoặc tạm dừng ở bước hiện tại.
 
-### Bảng toạ độ (desktop)
-| data-entity | Đóng (bên trái) | Mở (banner) | Ghi chú |
-|---|---|---|---|
-| `brand` | left 28px · top 24px | left 34px · top 26px | giữ nguyên cỡ |
-| `sun` | left 44vw · top 30px · w 100px | left `100vw-128px` · top 34px · w 84px | nút đổi ngày/chiều |
-| `title` | left 5.4vw · top 26vh · w 46vw | left 176px · top 58px · w 48vw | `h1` 58px→28px, `lead` mờ dần |
-| `mascot` | left 6.5vw · top 68vh · w 172px | left 34px · top 92px · w 116px | nút mẹo; bong bóng ẩn khi mở |
-| `cloud1..3` | 8%/27%/33% · top 92/168/36px | 38%/55%/72% · top 16/70/22px | trôi bằng `transform` riêng |
-| `flags` | left 41.5vw · top 69vh | left `100vw-300px` · top 78px | nút cờ vàng/đỏ |
+## Các tệp cần chỉnh
 
-### Cảnh nền
-- `.tall-landscape` (dọc bên trái): mờ + `scaleX(.86)` khi mở.
-- `.wide-landscape` (panorama banner): hiện dần, `scaleX(.55) → 1`, gốc dưới giữa.
-- Vân giấy `.paper-grain` và filter sáp (`#crayon`, `#crayon-soft`) giữ cố định, không animate.
+| Tệp | Nội dung |
+|---|---|
+| [index.html](index.html), [art/](art/) | Bìa, minh họa SVG, hồ sơ, nội dung y lệnh hư cấu |
+| [crayon.css](crayon.css) | Bảng màu, chữ, hai bố cục của bìa, vị trí từng lớp tranh, hiệu ứng mở hồ sơ |
+| [crayon.js](crayon.js) | Chuyển trạng thái bìa, hướng dẫn chơi, xem trước từng chặng từ dữ liệu thực tế |
+| [practice.css](practice.css), [mobile.css](mobile.css) | Màn chơi, điểm, hộp thoại, bảng đối chiếu và vùng chạm trên điện thoại |
+| [simulation/app.js](simulation/app.js) | Điều hướng, lưu lượt, hiển thị điểm, Sổ học tập |
 
-## 3. Rule thời gian & nhịp
-- Token bắt buộc: `--morph-dur: 700ms`, `--morph-ease: cubic-bezier(.22,1,.36,1)`.
-- Stagger theo thứ tự: brand 0 → sun 20 → mascot 30 → title 40 → cloud1 40 → flags 70 → cloud2 90 → cloud3 110ms. Entity mới thêm đặt `--delay` riêng, không vượt 140ms.
-- `clip-path` của `.scene` và hình học `.info` chạy cùng 700ms cùng easing.
-- Chi tiết (`detail-body`) chỉ hiện sau khi bắt đầu mở: `fade-up .5s` trễ `160ms`; đóng thì ẩn ngay để cảnh về chỗ cũ.
-- Chuyển sáng/tối (mặt trời): `0.9s ease` cho `scene-dusk` + filter, không đổi vị trí entity.
+Tiến độ theo tab dùng `npsim.crayon.session.v0.4`. Sổ học tập đọc tối đa 10 lượt gần nhất từ `npsim.crayon.journal.v1`. Hai khóa này độc lập với trò chơi ở thư mục gốc.
 
-## 4. Rule tương tác & trợ năng
-- `#startBtn` mở (`stage.is-open`, `aria-expanded=true`), `#closeBtn` hoặc `Esc` đóng; focus trả về nút mở/đóng tương ứng.
-- Nút trong cảnh (`sunBtn`, `.flag-btn`, `dropBtn`) vẫn bấm được ở cả 2 trạng thái; khi mở, mẹo giọt máu hiện bằng toast (bong bóng bị ẩn).
-- `prefers-reduced-motion: reduce` → tắt toàn bộ animation/transition, đổi trạng thái tức thì.
+## Kiểm tra
 
-## 5. Checklist thêm entity mới
-- [ ] `class="entity"` + `data-entity` + `--delay` (0–140ms).
-- [ ] Có toạ độ `left`/`top` ở cả trạng thái đóng và `.stage.is-open`.
-- [ ] `z-index` nằm đúng lớp: nền 1 · mây 2 · trang trí 4–7 · mascot/flags 6–8 · tiêu đề 9 · brand 10 · viền banner 15.
-- [ ] Trong vùng clip banner (cao 200px, cách mép 14px) khi mở; không đè panel chi tiết (bắt đầu y ≈ 228px).
+Từ thư mục gốc, đặt `NPSIM_BROWSER` trỏ tới trình duyệt Chromium hoặc dùng môi trường kiểm thử ở [README](../README.md). Chạy `node tools/e2e_browser.mjs --crayon` để kiểm tra bìa, 4 chặng và kết quả. Dùng hồ sơ trình duyệt thử nghiệm riêng vì mỗi kịch bản sẽ đặt lại lượt và sổ của phiên bản đang kiểm tra.
+
+Khi sửa giao diện, kiểm tra thêm ở 1280×720 và 390×844, xoay màn hình ở chặng 4 và thử mở hồ sơ bằng bàn phím. Kiểm tra cả trường hợp có cờ, quay về lấy bổ sung dụng cụ và xem lại điểm sau khi tải lại trang.

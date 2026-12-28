@@ -12,6 +12,7 @@ window.Crayon = (() => {
   const toast = byId('toast');
   const bubble = byId('bubble');
   const app = byId('app');
+  const coverTools = stage.querySelector('.cover-tools');
   const content = window.NPSIM_CONTENT;
   const tips = [
     'Vệ sinh tay trước khi tiếp xúc với người bệnh nhé!',
@@ -35,17 +36,26 @@ window.Crayon = (() => {
     timer = setTimeout(dismiss, 4600);
   }
 
-  function showDetail(open) {
+  let opener = start;
+  function showDetail(open, trigger = start, chapterIndex) {
     dismiss();
+    if (open) opener = trigger;
     stage.scrollTop = 0;
     stage.classList.toggle('is-open', open);
     detail.inert = !open;
     compact.inert = open;
+    coverTools.inert = open;
     start.setAttribute('aria-expanded', String(open));
-    if (open) detail.scrollTop = 0;
-    (open ? close : start).focus({ preventScroll: true });
-    if (!open && start.getBoundingClientRect().bottom > stage.clientHeight) {
-      start.scrollIntoView({ block: 'nearest' });
+    if (open) {
+      const stops = route.querySelectorAll('details');
+      stops.forEach((stop, index) => { stop.open = index === chapterIndex; });
+      detail.scrollTop = 0;
+      const selected = stops[chapterIndex]?.querySelector('summary');
+      (selected || close).focus({ preventScroll: true });
+      if (selected) selected.scrollIntoView({ block: 'start' });
+    } else {
+      opener.focus({ preventScroll: true });
+      opener.scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -88,6 +98,26 @@ window.Crayon = (() => {
   const finalNote = document.createElement('p');
   finalNote.textContent = 'Xem điểm từng chặng, các cờ đã ghi, gợi ý ôn tập và ba câu hỏi suy ngẫm. Sổ học tập lưu kết quả một lần cho mỗi lượt.';
   addStop(5, 'Kết quả', 'ĐẠT hoặc RỚT', finalNote);
+
+  stage.querySelectorAll('.home-ch button').forEach((button, index) => {
+    button.setAttribute('aria-label', 'Xem chặng ' + (index + 1) + ' · ' + content.phases[index].name);
+    button.setAttribute('aria-controls', 'detailBody');
+    button.addEventListener('click', () => showDetail(true, button, index));
+  });
+
+  byId('guideBtn').addEventListener('click', () => {
+    dismiss();
+    window.NPSimUI.openModal({
+      title: 'Cách chơi',
+      bodyHtml: '<ol class="guide-list">' +
+        '<li>Đọc hồ sơ người bệnh và y lệnh. Bấm vào số của từng chặng để xem trước các bước.</li>' +
+        '<li>Chọn <b>Vào chặng 1</b> và thực hiện 4 chặng theo thứ tự. Bấm <b>?</b> khi cần gợi ý, hoặc <b>Tạm dừng</b> để nghỉ.</li>' +
+        '<li>Để đạt, bạn cần ít nhất <b>80%</b> trong tổng số <b>54 điểm</b> và không có cờ đỏ. Xem điểm từng chặng ở cuối lượt.</li></ol>' +
+        '<div class="guide-flags">' + stage.querySelector('.flag-legend').innerHTML + '</div>',
+      note: 'Mỗi dụng cụ còn thiếu khi chốt mâm bị trừ 1 điểm. Lấy đủ dụng cụ sẽ được cộng lại điểm.',
+      buttons: [{ label: 'Đã hiểu', variant: 'btn-primary' }]
+    });
+  });
 
   drop.addEventListener('click', () => {
     say(tips[tipIndex++ % tips.length], detail.inert ? bubble : toast);

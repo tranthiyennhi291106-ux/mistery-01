@@ -4,6 +4,7 @@
 //
 // Cách chạy:
 //   node tools/e2e_browser.mjs
+//   node tools/e2e_browser.mjs --crayon   # bìa tương tác và bản demo-crayon
 //     -> tự dò CDP ở http://127.0.0.1:9333; nếu chưa có và đã đặt NPSIM_BROWSER
 //       (đường dẫn brave.exe/chrome.exe/msedge.exe) thì tự mở trình duyệt headless.
 //   $env:NPSIM_BROWSER = "C:\...\brave.exe"; node tools/e2e_browser.mjs
@@ -25,7 +26,8 @@ import { spawn, spawnSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const PAGE_URL = process.env.NPSIM_URL || pathToFileURL(path.join(root, 'index.html')).href;
+const entry = process.argv.includes('--crayon') ? 'demo-crayon/index.html' : 'index.html';
+const PAGE_URL = process.env.NPSIM_URL || pathToFileURL(path.join(root, entry)).href;
 const PORT = process.env.NPSIM_CDP_PORT || '9333';
 const CDP_BASE = process.env.NPSIM_CDP || 'http://127.0.0.1:' + PORT;
 const SHOT_DIR = process.env.NPSIM_SHOTS || path.join(os.tmpdir(), 'npsim-e2e-shots');
@@ -147,8 +149,21 @@ async function setField(field, value) {
 await cdp.send('Page.navigate', { url: PAGE_URL });
 await waitFor('document.readyState === "complete" && typeof NPSIM_CONTENT !== "undefined" && !!document.querySelector(".briefing, .step-wrap, .summary, .result-wrap, .intro-wrap")', 'trang khởi động');
 await sleep(150);
-const SESSION_KEY = await evalJs("'npsim.session.v' + NPSIM_CONTENT.version");
-const JOURNAL_KEY = 'npsim.journal.v1';
+const crayon = await evalJs('!!window.Crayon');
+const prefix = crayon ? 'npsim.crayon.' : 'npsim.';
+const SESSION_KEY = prefix + 'session.v' + await evalJs('NPSIM_CONTENT.version');
+const JOURNAL_KEY = prefix + 'journal.v1';
+
+async function startPractice() {
+  if (crayon) {
+    await click('#startBtn');
+    await waitSel('#stage.is-open #detailBody:not([inert])');
+    await evalJs('Promise.all(document.querySelector("#stage").getAnimations({subtree: true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))).then(() => true)');
+    ok(await evalJs('document.activeElement.id === "closeBtn"'), 'Crayon mở hồ sơ và chuyển tiêu điểm');
+  }
+  await click('[data-action="start"]');
+  if (crayon) await waitSel('.practicing #app:not([inert])');
+}
 const getState = async () => JSON.parse(await evalJs(`sessionStorage.getItem(${JSON.stringify(SESSION_KEY)}) || 'null'`));
 const getJournal = async () => JSON.parse(await evalJs(`localStorage.getItem(${JSON.stringify(JOURNAL_KEY)}) || '[]'`));
 const flag = async (id) => { const s = await getState(); return s && s.flags.find((f) => f.id === id); };
@@ -175,7 +190,7 @@ const waitModal = (sub, timeout) => waitFor('(document.querySelector(".modal-tit
 const closeModalBtn = (n) => click('.modal-foot [data-modal-btn="' + (n == null ? 0 : n) + '"]');
 
 async function reset() {
-  await evalJs('try { sessionStorage.clear(); localStorage.clear(); } catch (e) {} true');
+  await evalJs(`sessionStorage.removeItem(${JSON.stringify(SESSION_KEY)}); localStorage.removeItem(${JSON.stringify(JOURNAL_KEY)}); true`);
   await cdp.send('Page.navigate', { url: PAGE_URL });
   await waitFor('document.readyState === "complete" && !!document.querySelector(".briefing, .step-wrap, .summary, .result-wrap, .intro-wrap")', 'trang tải lại');
   await sleep(120);
@@ -189,6 +204,34 @@ const reload = async () => {
 
 async function noOverflow() {
   return evalJs('document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1');
+}
+
+async function checkCrayonPhone(id) {
+  if (!crayon) return;
+  const resize = async (width, height) => {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await evalJs('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
+  };
+  await resize(390, 844);
+  try {
+    if (id === 'cover') {
+      ok(await evalJs(`['#sunBtn', '#dropBtn', '.is-yellow.flag-btn', '.is-red.flag-btn', '#startBtn'].every(s => {
+        const button = document.querySelector(s);
+        const rect = button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      })`), 'Crayon 390px · các nút trên tranh và nút bắt đầu nhận được thao tác');
+    } else {
+      ok(await evalJs('document.querySelector("#view").scrollWidth <= innerWidth'), 'Crayon 390px · không tràn ngang ở ' + id);
+      ok(await evalJs(`(() => {
+        const current = document.querySelector('.rail-item[aria-current]').getBoundingClientRect();
+        const rail = document.querySelector('.step-rail').getBoundingClientRect();
+        return current.left >= rail.left - 1 && current.right <= rail.right + 1;
+      })()`), 'Crayon 390px · nhìn thấy bước ' + id + ' sau khi đổi kích thước');
+    }
+    await shot('mobile-' + id);
+  } finally {
+    await resize(1280, 720);
+  }
 }
 const scrollBottom = async () => { await evalJs('(() => { const v = document.getElementById("view"); v.scrollTop = v.scrollHeight; })()'); await sleep(80); };
 const scrollTop = async () => { await evalJs('(() => { const v = document.getElementById("view"); v.scrollTop = 0; })()'); await sleep(60); };
@@ -651,8 +694,8 @@ async function runHappy() {
   await reset();
   await waitScreen('briefing');
   ok(await noOverflow(), 'A Briefing không tràn ngang ở 1280px');
-  ok(await evalJs('(() => { const v = document.getElementById("view").getBoundingClientRect(); const c = document.querySelector(\'[data-action="start"]\').getBoundingClientRect(); return c.top >= v.top && c.bottom <= v.bottom; })()'), 'A Nút “Bắt đầu” nằm trọn trong khung nhìn 1280×720');
-  ok(await evalJs('(() => { const v = document.getElementById("view"); return v.scrollHeight <= v.clientHeight + 1; })()'), 'A Toàn bộ briefing vừa khung 1280×720, không có thanh cuộn dọc');
+  ok(await evalJs(`(() => { const v = document.querySelector('#stage, #view').getBoundingClientRect(); const c = document.querySelector('${crayon ? '#startBtn' : '[data-action="start"]'}').getBoundingClientRect(); return c.top >= v.top && c.bottom <= v.bottom; })()`), 'A Nút “Bắt đầu” nằm trọn trong khung nhìn 1280×720');
+  ok(await evalJs('(() => { const v = document.querySelector("#stage, #view"); return v.scrollHeight <= v.clientHeight + 1; })()'), 'A Toàn bộ briefing vừa khung 1280×720, không có thanh cuộn dọc');
   ok((await pill()) === 'Điểm tạm: 0/54', 'A Briefing: điểm tạm 0/54');
   ok((await textOf('.briefing h1')).includes('Truyền máu an toàn'), 'A Briefing: tiêu đề mở đầu đúng v0.4');
   ok((await evalJs('document.querySelectorAll(".home-ch").length')) === 4, 'A Briefing: đủ 4 chặng giới thiệu');
@@ -673,7 +716,18 @@ async function runHappy() {
   ok((await evalJs('document.querySelectorAll(".modal-foot [data-modal-btn]").length')) === 3, 'A Modal tạm dừng đủ 3 nút (làm lại / về mở đầu / tiếp tục)');
   await click('.modal-foot [data-modal-btn="2"]'); await waitGone('.modal'); ok(true, 'A Nút “Tiếp tục” đóng modal Tạm dừng');
 
-  await click('[data-action="start"]');
+  if (crayon) {
+    await checkCrayonPhone('cover');
+    await click('#guideBtn'); await waitModal('Cách chơi'); await pressEscape();
+    await click('.cover-tools [data-action="open-journal"]'); await waitModal('Sổ học tập');
+    ok((await textOf('.modal-body')).includes('chưa hoàn thành'), 'Crayon sổ học tập trống');
+    await pressEscape();
+    await click('.home-ch:last-child button');
+    ok(await evalJs('document.querySelector("#route > li:nth-child(4) details").open'), 'Crayon xem trước chặng 4');
+    await pressEscape();
+    ok(await evalJs('document.activeElement === document.querySelector(".home-ch:last-child button")'), 'Crayon trả tiêu điểm cho mốc vừa mở');
+  }
+  await startPractice();
   await waitStep('P1-01');
   ok((await textOf('.step-head h1')).includes('Vệ sinh tay'), 'A Bắt đầu → P1-01: Vệ sinh tay trước khi giao tiếp');
   ok((await pill()) === 'Điểm tạm: 54/54', 'A Bước đầu (full): điểm tạm 54/54');
@@ -695,6 +749,7 @@ async function runHappy() {
   ok(true, 'A P1-03 xác nhận đúng Trịnh Văn B → P1-04');
 
   // P1-04
+  await checkCrayonPhone('P1-04');
   ok(await noOverflow(), 'A P1-04 không tràn ngang');
   await shot('06-p1-04');
   await waitStep('P1-04');
@@ -805,6 +860,7 @@ async function runHappy() {
   await t07Happy(); await t08Happy(true);
   ok(true, 'A T07–T08 đúng thứ tự, có gối kê tay → T09');
   await t09Happy(); await t10Happy(); await t11Happy(); await t12Happy();
+  await checkCrayonPhone('T13');
   await t13Happy();
   ok(await noOverflow(), 'A T13 không tràn ngang');
   await t14Happy(); await t15Happy(); await t16Happy(); await t17Happy(); await t18Happy();
@@ -867,7 +923,7 @@ async function runMixed() {
   pageErrors.length = 0;
 
   await reset(); await waitScreen('briefing');
-  await click('[data-action="start"]'); await waitStep('P1-01');
+  await startPractice(); await waitStep('P1-01');
 
   // P1-01: Y01 trap -> fix
   await click('[data-action="hygiene"][data-choice="trap"]');
@@ -1129,7 +1185,7 @@ async function runP4Flags() {
   pageErrors.length = 0;
 
   await reset(); await waitScreen('briefing');
-  await click('[data-action="start"]'); await waitStep('P1-01');
+  await startPractice(); await waitStep('P1-01');
   await p1Happy();
   await assertSummary({ tag: 'C P1', phase: 'P1', word: '✓ ĐẠT', score: 8, max: 8, pct: '100%', pill: '54/54', reasonIncludes: ['đạt ngưỡng 80%'] });
   await goNextChapterIntro({ phase: 'P2', steps: 5, max: 4, heading: 'Chặng 2 – Lấy sinh hiệu', first: 'P2-01' });
@@ -1366,6 +1422,11 @@ async function runP4Flags() {
   await waitScreen('briefing');
   ok(await evalJs(`sessionStorage.getItem(${JSON.stringify(SESSION_KEY)})`) === null, 'C Về màn mở đầu từ tạm dừng: xóa phiên');
   ok((await getJournal()).length === 1, 'C Về màn mở đầu: Sổ học tập vẫn giữ');
+  if (crayon) {
+    await click('.cover-tools [data-action="open-journal"]'); await waitModal('Sổ học tập');
+    ok((await textOf('.journal-list')).includes('42/54'), 'Crayon hiển thị lượt đã lưu khi trở về bìa');
+    await pressEscape();
+  }
   ok((await pill()) === 'Điểm tạm: 0/54', 'C Về màn mở đầu: điểm tạm 0/54');
   ok(pageErrors.length === 0, 'C Không có lỗi/truy cảnh báo console trong kịch bản C' + (pageErrors.length ? ': ' + pageErrors.join(' | ') : ''));
 }

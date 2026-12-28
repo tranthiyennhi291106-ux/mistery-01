@@ -6,6 +6,12 @@ Trò chơi mô phỏng Quy trình Điều dưỡng trên web (2D, desktop-first)
 
 > Game chỉ phục vụ học tập với ca hư cấu; không thay thế thực hành lâm sàng có giám sát.
 
+## Demo Crayon · Sổ thực hành
+
+Mở [demo-crayon/index.html](demo-crayon/index.html) trực tiếp trên trình duyệt. Bấm **Bắt đầu mô phỏng** để đọc hồ sơ, sau đó chọn **Vào chặng 1**. Bốn mốc trên bìa cho phép xem trước các bước. **Sổ học tập** hiển thị tối đa 10 lượt gần nhất của riêng bản Crayon trên trình duyệt này.
+
+Xem [hướng dẫn chỉnh giao diện](demo-crayon/MORPH-RULES.md). Để chạy bộ kiểm thử trình duyệt cho demo, dùng lệnh `node tools/e2e_browser.mjs --crayon` với cấu hình Chromium ở phần Kiểm thử bên dưới.
+
 ---
 
 ## ▶ Chơi thử M2/M3 — đủ 4 chặng + Chặng 5 Kết quả — ghim đầu trang

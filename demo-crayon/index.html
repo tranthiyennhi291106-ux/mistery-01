@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b7e7fb">
   <title>NPSim · Truyền máu an toàn</title>
   <meta name="description" content="Thực hành 4 chặng điều dưỡng qua một ca truyền máu hư cấu, xem điểm và gợi ý ôn tập của bạn.">
   <link rel="icon" href="art/icon.svg">
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="simulation/styles.css">
   <link rel="stylesheet" href="crayon.css">
   <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
   <svg class="defs" aria-hidden="true" focusable="false">
@@ -43,6 +45,29 @@
         <rect x="13" y="9" width="38" height="45" rx="6" fill="#fffdf1"/>
         <path d="M17 24q7-4 15-1t15-2v24q0 6-6 5H23q-6 0-6-4Z" stroke="none" fill="#ed6056"/>
         <path d="M25 15h14"/><path d="M32 29v11m-6-5h12" stroke="#fffdf1" stroke-width="4"/>
+      </g>
+      <g id="book" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M3 5q9-3 15 2 7-5 15-2v23q-9-3-15 1-6-4-15-1Z" fill="#f9ca60"/>
+        <path d="M4 3q10-2 14 2 5-4 14-2v21q-9-2-14 2-5-4-14-2Z" fill="#fffdf2"/>
+        <path d="M18 6v19m-10-15 5 1m-5 4 5 1m9-5 5-1m-5 6 5-1" fill="none"/>
+      </g>
+      <g id="heart" fill="none" stroke="#e64542" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25 42C21 35 3 24 4 13 5-1 22 5 24 15 28-3 47 0 46 13 45 25 31 35 25 42Z" stroke-width="4.6"/>
+        <path d="M32 12q3-5 7-3m-30 4q-1 3 4 8" stroke-width="2.3"/>
+      </g>
+      <g id="clinic" stroke="#42405b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-55 0v-67H55V0Z" fill="#ffeabb"/>
+        <path d="M-62-64l9-17 105-1 11 18Z" fill="#ed7054"/>
+        <path d="M-50-74h100m-101 5h106" fill="none" stroke="#ffad6b" stroke-width="3"/>
+        <g fill="#82cbe1" stroke-width="2.5">
+          <path d="M-48-54h20v15h-20zm75 0h20v15H27zm-75 26h20v15h-20zm75 0h20v15H27Z"/>
+          <path d="M-38-54v15m0 11v15m75 0v-15m0-11v-15"/>
+        </g>
+        <path d="M-21 0v-72L0-94l20 22V0Z" fill="#fffbed"/>
+        <path d="m-29-70 29-32 29 31-6 5L0-90l-24 25Z" fill="#ed634e"/>
+        <path d="M0-72v20m-10-10h20" stroke="#e8493d" stroke-width="8" stroke-linecap="square"/>
+        <path d="M-13-33h26V0h-26Z" fill="#8bcfe2"/><path d="M0 0v-31m-55 31h113"/>
+        <path d="M-20-39h40l4 9h-48Z" fill="#f27a57"/>
       </g>
       <!-- Cross-hatched hills, railway and fields. Common drawing for both crops. -->
       <pattern id="wax" width="17" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
@@ -112,7 +137,7 @@
         <path d="m14 235 322-9m72 17 340-22M233 252l531-17" stroke="#f8ed92" stroke-width="5"/>
         <use href="#cedar" x="767" y="198"/><use href="#tree" x="702" y="211"/>
         <use href="#cedar" transform="translate(662 215) scale(1.6)"/><use href="#cedar" transform="translate(636 215) scale(1.2)"/>
-        <use href="#cottage" transform="translate(497 218) scale(1.12)"/>
+        <use href="#clinic" transform="translate(543 218) scale(1.03)"/>
         <use href="#tree" transform="translate(461 221) scale(1.16)"/>
         <path d="M-8 229c126 18 268-3 414 19q205-9 402-23v203H-8Z" fill="#f4cc55" stroke="#716446" stroke-width="3.4"/>
         <path d="M0 236q162 15 406 19l396-22v189H0Z" fill="url(#rice)"/>
@@ -131,16 +156,16 @@
   </svg>
   <div class="paper-grain" aria-hidden="true"></div>
   <main class="stage briefing" id="stage">
-    <section class="scene" id="scene" aria-label="Khung cảnh miền quê Nhật Bản">
+    <section class="scene" id="scene" aria-label="Ca trực dưới chân núi Phú Sĩ">
       <div class="scene-sky" aria-hidden="true"></div>
       <div class="scene-dusk" aria-hidden="true"></div>
       <div class="brand-badge entity" data-entity="brand">
-        <img src="art/icon.svg" width="38" height="38" alt=""><b>NPSim</b><span>Truyền máu</span>
+        <img src="art/icon.svg" width="44" height="44" alt=""><b>NPSim</b>
       </div>
       <div class="title-block entity" data-entity="title">
         <span class="eyebrow">Mô phỏng điều dưỡng</span>
-        <h1>Truyền máu <span class="scribble">an toàn</span><br>từ nhận định đến kết quả</h1>
-        <p class="lead">Bạn là điều dưỡng <b>Ngô Thị D</b>, phụ trách ca truyền máu cho ông <b>Trịnh Văn B</b>.</p>
+        <h1>Truyền máu <span class="scribble">an toàn<svg viewBox="0 0 50 48" aria-hidden="true"><use href="#heart"/></svg></span></h1>
+        <p class="lead">Bạn là điều dưỡng <b>Ngô Thị D</b>, phụ trách<br> ca truyền máu cho ông <b>Trịnh Văn B</b>.</p>
       </div>
       <div class="sun-wrap entity" data-entity="sun">
         <button type="button" class="sun-btn" id="sunBtn" aria-label="Chuyển sang ánh chiều" aria-pressed="false" title="Đổi ánh sáng ngày và chiều">
@@ -156,7 +181,13 @@
         <svg class="cloud c2 entity" data-entity="cloud2" viewBox="0 0 180 70"><use href="#puff"/></svg>
         <svg class="cloud c3 entity" data-entity="cloud3" viewBox="0 0 180 70"><use href="#puff"/></svg>
       </div>
-      <svg class="landscape tall-landscape" viewBox="0 0 800 410" preserveAspectRatio="none" aria-hidden="true"><use href="#village"/></svg>
+      <svg class="birds entity" data-entity="birds" viewBox="0 0 110 50" stroke="#435476" stroke-width="3.2" stroke-linecap="round" fill="none" aria-hidden="true">
+        <path d="M4 15q13-1 20 10Q24 13 39 6m14 31q7-4 15 3 2-10 12-13m-3-17q7-3 13 3 2-7 10-9"/>
+      </svg>
+      <svg class="landscape tall-landscape" viewBox="0 0 1280 410" preserveAspectRatio="none" aria-hidden="true">
+        <use href="#village" transform="translate(1600 0) scale(-1 1)"/>
+        <use href="#village"/>
+      </svg>
       <svg class="landscape wide-landscape" viewBox="0 0 1500 200" preserveAspectRatio="none" aria-hidden="true" stroke-linejoin="round">
         <path d="M435 155Q620 110 749 32l24 2 20-4 24 4q126 97 338 123" fill="#86b9d2" stroke="#57779a" stroke-width="3"/>
         <path d="m677 74 72-42 24 2 20-4 24 4 66 45-54-19 9 15-38-23-3 15-14-17-17 15 2-14-56 29 18-22Z" fill="#fffdf1" stroke="#607da0" stroke-width="2"/>
@@ -173,7 +204,7 @@
         <path d="M1510 143q-119-22-269-6-167 42-404 45L523 207h987ZM-10 151q222 36 419 57H-10Z" fill="#93ba54" stroke="#537253" stroke-width="3"/>
         <use href="#tree" transform="translate(5 161) scale(1.24)"/>
         <use href="#cedar" transform="translate(563 152) scale(.67)"/><use href="#cedar" transform="translate(580 153) scale(.85)"/>
-        <use href="#cottage" transform="translate(914 155) scale(.85)"/><use href="#tree" x="1045" y="146"/>
+        <use href="#clinic" transform="translate(964 155) scale(.85)"/><use href="#tree" x="1045" y="146"/>
         <use href="#cedar" transform="translate(1081 146) scale(1.24)"/><use href="#cedar" x="1109" y="150"/>
         <use href="#cottage" transform="translate(1310 133) scale(.57)"/><use href="#tree" transform="translate(1434 151) scale(.82)"/>
         <path d="M948 154q-6 15-124 18t-210 35h207q-13-17 62-24t83-29" fill="#ffe6af" stroke="#ac7048" stroke-width="3"/>
@@ -189,6 +220,7 @@
         <button type="button" class="flag-btn is-yellow" aria-label="Cờ vàng" title="Cờ vàng" data-tip="Cờ vàng trừ 1 điểm. Bạn được sửa một lần, điểm đã trừ vẫn giữ nguyên."><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg></button>
         <button type="button" class="flag-btn is-red" aria-label="Cờ đỏ" title="Cờ đỏ" data-tip="Cờ đỏ không trừ điểm. Chỉ một cờ đỏ cũng khiến kết quả cuối lượt là RỚT."><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pennant"/></svg></button>
       </div>
+      <img class="nurse entity" data-entity="nurse" src="art/nurse.svg" alt="" draggable="false">
       <div class="mascot-wrap entity" data-entity="mascot">
         <div class="bubble" id="bubble" role="status"></div>
         <button type="button" class="mascot-btn" id="dropBtn" aria-label="Giọt máu, bấm để xem mẹo an toàn" title="Bấm để xem mẹo an toàn">
@@ -216,10 +248,19 @@
       </div>
       <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
+    <nav class="cover-tools" aria-label="Góc học tập">
+      <button type="button" id="guideBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#ffe084" stroke="currentColor" stroke-width="2.4"/><path d="M11.5 12a4.6 4.3 0 1 1 7 3.5Q16 17 16 19m0 4v.1" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        Cách chơi
+      </button>
+      <button type="button" data-action="open-journal" aria-haspopup="dialog"><svg viewBox="0 0 36 32" aria-hidden="true"><use href="#book"/></svg>Sổ học tập</button>
+    </nav>
     <section class="info" id="info" aria-label="Thông tin ca bệnh">
       <div class="compact-body">
+        <div class="notebook">
+        <div class="tape" aria-hidden="true"></div>
         <div class="case-header">
-          <span class="kicker">Thông tin nhanh</span>
+          <h2 class="kicker">Hồ sơ ca bệnh</h2>
           <svg class="paperclip" viewBox="0 0 66 68" aria-hidden="true">
             <path d="M9 54 43 12a10 10 0 0 1 16 13L32 58a15 15 0 0 1-23-20L32 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
             <path d="M9 54 43 12a10 10 0 0 1 16 13L32 58a15 15 0 0 1-23-20L32 9" fill="none" stroke="#8ed4cf" stroke-width="3" stroke-linecap="round"/>
@@ -227,28 +268,29 @@
         </div>
         <ul class="quick-chips">
           <li><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></svg>4 chặng</li>
-          <li><svg viewBox="0 0 24 24"><path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>54 điểm</li>
           <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>15–25 phút</li>
+          <li><svg viewBox="0 0 24 24"><path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>54 điểm</li>
         </ul>
         <div class="facts-short">
-          <p class="short-fact"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#patient"/></svg><span><b>Trịnh Văn B</b> · Nam, sinh năm 1984<br>Phòng D.401 · Giường 3 · BN-0003</span></p>
-          <p class="short-fact"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bag"/></svg><span><b>Y lệnh</b> · Hồng cầu khối nhóm A<br>250 ml · 09:00 · 20 giọt/phút</span></p>
+          <p class="short-fact"><svg viewBox="-9 -8 82 80" aria-hidden="true"><use href="#patient"/></svg><span><b>Trịnh Văn B</b>Nam · Sinh năm 1984 · BN-0003<br>Phòng D.401 · Giường 3</span></p>
+          <p class="short-fact"><svg viewBox="-9 -8 82 80" aria-hidden="true"><use href="#bag"/></svg><span><b>Y lệnh truyền máu</b>250 ml hồng cầu khối nhóm A<br>09:00 · 20 giọt/phút</span></p>
         </div>
         <ol class="route-mini" aria-label="Hành trình bốn chặng">
-          <li class="home-ch"><b>1</b>Nhận định</li>
-          <li class="home-ch"><b>2</b>Sinh hiệu</li>
-          <li class="home-ch"><b>3</b>Soạn mâm</li>
-          <li class="home-ch"><b>4</b>Kỹ thuật</li>
+          <li class="home-ch"><button type="button"><b>1</b>Nhận định</button></li>
+          <li class="home-ch"><button type="button"><b>2</b>Sinh hiệu</button></li>
+          <li class="home-ch"><button type="button"><b>3</b>Soạn mâm</button></li>
+          <li class="home-ch"><button type="button"><b>4</b>Kỹ thuật</button></li>
         </ol>
-        <button type="button" class="btn-crayon" id="startBtn" aria-controls="detailBody" aria-expanded="false">Bắt đầu Chặng 1 <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
-        <p class="tiny">Ca bệnh hư cấu, chỉ dùng để học tập. Mô phỏng không thay thế thực hành lâm sàng có giám sát.</p>
+        <button type="button" class="btn-crayon" id="startBtn" aria-controls="detailBody" aria-expanded="false">Bắt đầu mô phỏng <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
+        <p class="tiny">Ca bệnh hư cấu dành cho học tập. Mô phỏng không thay thế thực hành lâm sàng có giám sát.</p>
+        </div>
       </div>
 
       <div class="detail-body" id="detailBody" inert>
         <div class="detail-scroll">
           <div class="detail-bar">
             <button type="button" class="btn-close" id="closeBtn" aria-label="Quay lại trang mở đầu"><svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg> Quay lại</button>
-            <button type="button" class="btn-crayon" id="goBtn" data-action="start">Vào Chặng 1 <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
+            <button type="button" class="btn-crayon" id="goBtn" data-action="start">Vào chặng 1 <svg viewBox="0 0 42 24" aria-hidden="true"><use href="#next"/></svg></button>
           </div>
           <div class="detail-grid">
             <div class="case-notes">
@@ -274,7 +316,7 @@
               </article>
             </div>
             <div class="journey">
-              <h2>Hành trình của bạn</h2>
+              <h2>Hành trình thực hành</h2>
               <ol class="d-route" id="route"></ol>
               <article class="rules">
                 <h2>Cờ và cách tính điểm</h2>
