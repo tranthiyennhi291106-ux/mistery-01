@@ -4,13 +4,11 @@
   'use strict';
   var U = window.NPSimUI;
   var E = window.NPSimEngine;
+  var MG = window.MG;
   var S = window.NPSimSteps = window.NPSimSteps || {};
   var esc = U.esc;
 
   // ------------------------------------------------------------------ tiện ích
-  function hintHtml(step) {
-    return '<p class="small muted step-hint"><b>Gợi ý:</b> ' + esc(step.hint) + '</p>';
-  }
   function flagOf(state, id) { return E.findFlag(state, id); }
   function isOpen(state, id) { var f = flagOf(state, id); return !!(f && f.status === 'open'); }
   function parseBp(v) {
@@ -21,6 +19,9 @@
   function parseNum(v) {
     var m = String(v == null ? '' : v).replace(/,/g, '.').match(/-?\d+(\.\d+)?/);
     return m ? Number(m[0]) : null;
+  }
+  function normVal(v) {
+    return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '.');
   }
   function stageRail(stages, idx) {
     return '<div class="stage-rail" aria-label="Tiến độ các thao tác">' + stages.map(function (s, i) {
@@ -42,14 +43,14 @@
       var idx = st.idx, stage = step.stages[idx];
       var open = isOpen(state, 'Y05');
       var f = flagOf(state, 'Y05');
-      var opts = stage.options.map(function (o, i) {
-        return '<button type="button" class="mcq-opt" data-action="bp-pick" data-opt="' + esc(o.id) + '">' +
-          '<span class="mcq-key">' + String.fromCharCode(65 + i) + '</span><span>' + esc(o.text) + '</span></button>';
-      }).join('');
+      var choiceHtml = MG.choice(st, 'bp', {
+        options: stage.options.map(function (o, i) { return { id: o.id, label: o.text, letter: String.fromCharCode(65 + i) }; }),
+        action: 'bp-pick', idAttr: 'data-opt', label: stage.label
+      });
       var flagHtml = '';
       if (open) {
         flagHtml = U.flagCard(state, 'Y05', {
-          message: step.feedbackWrong,
+          message: st.flagMsg || step.feedbackWrong,
           note: 'Cơ hội sửa (1 lần): chọn lại đáp án đúng cho thao tác hiện tại. Sai lần nữa hoặc bỏ qua → giữ cờ tới cuối màn (−1 điểm).',
           actionsHtml: '<button type="button" class="btn btn-ghost btn-sm" data-action="bp-skip">Bỏ qua – giữ cờ</button>'
         });
@@ -72,16 +73,23 @@
           '<div class="sim-note">' + esc(idx === 4 ? 'Tiếng Korotkoff đầu tiên ở 110 → tiếng cuối mất ở 70.' : 'Thực hiện đúng kỹ thuật rồi đọc trị số ở bước cuối.') + '</div>' +
           '<div class="pending-chip">GIÁ TRỊ [ĐX] · CHỜ GÓI 2</div>' +
         '</div>';
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           stageRail(step.stages, idx) +
           '<div class="eyebrow">Thao tác ' + (idx + 1) + '/' + step.stages.length + ' · ' + esc(stage.label) + '</div>' +
           '<h2 class="sim-q">' + esc(stage.prompt) + '</h2>' +
-          '<div class="mcq-list" role="group" aria-label="' + esc(stage.label) + '">' + opts + '</div>' +
-          flagHtml + hintHtml(step) +
+          choiceHtml +
+          flagHtml +
         '</div>' +
         readingCard +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Đo huyết áp',
+        guide: 'Thực hiện đúng 5 bước kỹ thuật đo huyết áp: tư thế → quấn băng → ống nghe → bơm/xả → đọc số.',
+        feedback: st.fb,
+        remember: 'Tư thế → quấn băng → ống nghe → bơm/xả → đọc số. Sai kỹ thuật → cờ vàng Y05.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
@@ -89,45 +97,70 @@
       if (typeof st.idx !== 'number') st.idx = 0;
       var last = st.idx >= step.stages.length - 1;
       var stage = step.stages[st.idx];
-      function advance() {
-        if (last) ctx.api.complete(step.feedbackDone);
-        else { st.idx += 1; ctx.api.refresh(); }
-      }
-      if (action === 'bp-pick') {
-        var optId = el.getAttribute('data-opt');
-        var opt = null;
-        stage.options.forEach(function (o) { if (o.id === optId) opt = o; });
-        if (!opt) return true;
-        var f = flagOf(state, 'Y05');
-        if (opt.correct) {
-          if (f && f.status === 'open') {
-            ctx.api.resolveYellow('Y05', 'bp-stage-' + (st.idx + 1));
-            U.toast('Đã sửa cờ vàng Y05 (−1 điểm).', 'warn');
+      var f = flagOf(state, 'Y05');
+      var r = MG.action(action, el, ctx, st, { bp: {} });
+      if (r) {
+        if (r.kind === 'choice') {
+          var opt = null;
+          stage.options.forEach(function (o) { if (o.id === r.item) opt = o; });
+          if (!opt) return true;
+          if (opt.correct) {
+            if (f && f.status === 'open') {
+              ctx.api.resolveYellow('Y05', 'bp-stage-' + (st.idx + 1));
+              U.toast('Đã sửa cờ vàng Y05 (−1 điểm).', 'warn');
+            }
+            MG.reset(st, 'bp');
+            if (last) {
+              ctx.api.complete(step.feedbackDone);
+            } else {
+              st.idx += 1;
+              st.fb = { kind: 'ok', text: 'Đúng thao tác ' + st.idx + '/5 — chuyển sang bước kế.' };
+              ctx.api.refresh();
+            }
+          } else if (!f) {
+            MG.reset(st, 'bp');
+            st.flagMsg = step.feedbackWrong;
+            st.fb = { kind: 'err', text: step.feedbackWrong };
+            ctx.api.issueYellow('Y05');
+            ctx.api.refresh();
+            U.toast('Cờ vàng Y05: kỹ thuật đo huyết áp chưa đúng — bạn có 1 cơ hội sửa.', 'warn');
+          } else if (f.status === 'open') {
+            ctx.api.keepYellow('Y05', 'retry-failed');
+            U.toast('Vẫn chưa đúng — giữ cờ vàng Y05 tới cuối màn (−1 điểm).', 'warn');
+            MG.reset(st, 'bp');
+            if (last) {
+              ctx.api.complete();
+            } else {
+              st.idx += 1;
+              st.fb = { kind: 'warn', text: 'Vẫn chưa đúng — giữ cờ vàng Y05. Chuyển sang thao tác kế.' };
+              ctx.api.refresh();
+            }
+          } else {
+            MG.reset(st, 'bp');
+            if (last) {
+              ctx.api.complete();
+            } else {
+              st.idx += 1;
+              st.fb = { kind: 'warn', text: 'Chưa đúng thao tác — chuyển sang bước kế.' };
+              ctx.api.refresh();
+            }
           }
-          advance();
           return true;
         }
-        if (!f) {
-          ctx.api.issueYellow('Y05');
-          ctx.api.refresh();
-          U.toast('Cờ vàng Y05: kỹ thuật đo huyết áp chưa đúng — bạn có 1 cơ hội sửa.', 'warn');
-          return true;
-        }
-        if (f.status === 'open') {
-          ctx.api.keepYellow('Y05', 'retry-failed');
-          U.toast('Vẫn chưa đúng — giữ cờ vàng Y05 tới cuối màn (−1 điểm).', 'warn');
-          advance();
-          return true;
-        }
-        advance();
         return true;
       }
       if (action === 'bp-skip') {
-        var f2 = flagOf(state, 'Y05');
-        if (f2 && f2.status === 'open') {
+        if (f && f.status === 'open') {
           ctx.api.keepYellow('Y05', 'skip');
           U.toast('Giữ cờ vàng Y05 tới cuối màn (−1 điểm).', 'warn');
-          advance();
+          MG.reset(st, 'bp');
+          if (last) {
+            ctx.api.complete();
+          } else {
+            st.idx += 1;
+            st.fb = { kind: 'warn', text: 'Đã bỏ qua cơ hội sửa — giữ cờ vàng Y05. Chuyển sang thao tác kế.' };
+            ctx.api.refresh();
+          }
         }
         return true;
       }
@@ -144,14 +177,14 @@
       var st = ctx.api.stepState('P2-02');
       var open = isOpen(state, 'Y06');
       var f = flagOf(state, 'Y06');
-      var siteBtns = step.sites.map(function (s) {
-        var on = st.site === s.id;
-        return '<button type="button" class="opt-btn' + (on ? ' is-on' : '') + '" data-action="pulse-site" data-id="' + esc(s.id) + '" aria-pressed="' + on + '">' + esc(s.label) + (on ? ' ✓' : '') + '</button>';
-      }).join('');
+      var siteHtml = MG.spot(st, 'site', {
+        action: 'pulse-site', idAttr: 'data-id',
+        hot: step.sites.map(function (s) { return { id: s.id, label: s.label }; })
+      });
       var flagHtml = '';
       if (open) {
         flagHtml = U.flagCard(state, 'Y06', {
-          message: step.feedbackWrong,
+          message: st.flagMsg || step.feedbackWrong,
           note: 'Cơ hội sửa (1 lần): chọn đúng vị trí và tính đúng mạch trong 1 phút rồi ghi lại. Sai lần nữa hoặc bỏ qua → giữ cờ tới cuối màn (−1 điểm).',
           actionsHtml: '<button type="button" class="btn btn-ghost btn-sm" data-action="pulse-skip">Bỏ qua – giữ cờ</button>'
         });
@@ -159,14 +192,17 @@
         flagHtml = U.flagCard(state, 'Y06', { note: 'Cờ vàng đã ghi nhận – mỗi cờ vàng trừ 1 điểm.' });
       }
       var prompt = step.count.prompt;
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">A · Chọn vị trí đếm mạch</div>' +
-          '<div class="method-row">' + siteBtns + '</div>' +
+          siteHtml +
           '<div class="eyebrow" style="margin-top:4px">B · Đếm mạch trong 30 giây rồi tính mạch/phút</div>' +
           '<div class="sim-inline">' +
             '<div class="clock-face" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#faf8f2" stroke="#15222d" stroke-width="2.4"/><path d="M32 32V16" stroke="#15222d" stroke-width="2.6" stroke-linecap="round"/><path d="M32 32l10 6" stroke="#b0213a" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#15222d"/></svg></div>' +
             '<p class="sim-q" style="margin:0">' + esc(prompt) + '</p>' +
+          '</div>' +
+          '<div class="row wrap">' +
+            '<button type="button" class="btn btn-secondary" data-action="pulse-count">▶ Mô phỏng đếm 30 giây</button>' +
           '</div>' +
           '<div class="field" style="max-width:300px"><label for="f-pulseCount">Mạch trong 1 phút (lần/phút)</label>' +
             '<input id="f-pulseCount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" data-step-input="pulseCount" placeholder="VD: 80" value="' + esc(st.answer || '') + '">' +
@@ -175,16 +211,22 @@
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="pulse-submit">Ghi kết quả →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Đồng hồ kim giây (D08) · mô phỏng</div>' +
           '<div class="pulse-big"><b>43</b><span>nhịp</span></div>' +
           '<div class="pulse-sub">trong <b>' + step.count.seconds + ' giây</b> → mạch 1 phút = 43 × 2</div>' +
-          '<div class="sim-note">Vị trí chuẩn: động mạch quay ở cổ tay, ấn nhẹ bằng 2–3 ngón tay.</div>' +
+          '<div class="sim-note">Thực hiện đếm mạch theo trình tự: chọn vị trí → đếm 30 giây → tính mạch 1 phút.</div>' +
           '<div class="pending-chip">SỐ LIỆU [ĐX] · CHỜ GÓI 2</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Đếm mạch',
+        guide: 'Chọn vị trí đếm mạch, đếm 43 nhịp trong 30 giây rồi tính mạch 1 phút và ghi kết quả.',
+        feedback: st.fb,
+        remember: 'Đếm mạch tại động mạch quay (cổ tay) trong 30 giây rồi nhân 2.',
+        hint: step.hint
+      });
     },
     input: function (field, value, ctx) {
       if (field !== 'pulseCount') return false;
@@ -195,22 +237,30 @@
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P2-02');
-      if (action === 'pulse-site') {
-        var f0 = flagOf(state, 'Y06');
-        if (f0 && f0.status !== 'open' && f0.status !== 'open') { /* vẫn cho đổi trước khi ghi */ }
-        st.site = el.getAttribute('data-id');
+      var f = flagOf(state, 'Y06');
+      var r = MG.action(action, el, ctx, st, { site: {} });
+      if (r) {
+        if (r.kind === 'spot') {
+          var picked = null;
+          step.sites.forEach(function (s) { if (s.id === r.item) picked = s; });
+          st.fb = { kind: 'info', text: 'Đã chọn vị trí: ' + (picked ? picked.label : r.item) + '.' };
+          ctx.api.refresh();
+          return true;
+        }
+        return true;
+      }
+      if (action === 'pulse-count') {
+        st.counted = true;
+        st.fb = { kind: 'info', text: 'Đã mô phỏng đếm 43 nhịp trong 30 giây — tự tính mạch 1 phút và ghi kết quả.' };
         ctx.api.refresh();
         return true;
       }
-      function evaluate() {
-        var site = null;
-        step.sites.forEach(function (s) { if (s.id === st.site) site = s; });
-        var num = parseNum(st.answer);
-        return !!(site && site.correct && num === step.count.expected);
-      }
       if (action === 'pulse-submit') {
-        var f = flagOf(state, 'Y06');
-        if (evaluate()) {
+        var siteId = MG.comp(st, 'site').pick || null;
+        var site = null;
+        step.sites.forEach(function (s) { if (s.id === siteId) site = s; });
+        var num = parseNum(st.answer);
+        if (site && site.correct && num === step.count.expected) {
           if (f && f.status === 'open') {
             ctx.api.resolveYellow('Y06', 'pulse-fixed');
             U.toast('Đã sửa cờ vàng Y06 (−1 điểm).', 'warn');
@@ -218,6 +268,13 @@
           ctx.api.complete(step.feedbackDone);
           return true;
         }
+        var reason;
+        if (!site) reason = 'Chưa chọn vị trí đếm mạch.';
+        else if (!site.correct) reason = 'Vị trí “' + site.label + '” chưa đúng: ' + site.note;
+        else if (num === null) reason = 'Chưa ghi kết quả mạch/phút.';
+        else reason = 'Kết quả ' + st.answer + ' chưa đúng — đếm 43 nhịp trong 30 giây rồi nhân 2.';
+        st.flagMsg = step.feedbackWrong + ' ' + reason;
+        st.fb = { kind: 'err', text: reason };
         if (!f) {
           ctx.api.issueYellow('Y06');
           ctx.api.refresh();
@@ -228,12 +285,13 @@
           ctx.api.keepYellow('Y06', 'retry-failed');
           U.toast('Vẫn chưa đúng — giữ cờ vàng Y06 tới cuối màn (−1 điểm).', 'warn');
           ctx.api.complete();
+          return true;
         }
+        ctx.api.refresh();
         return true;
       }
       if (action === 'pulse-skip') {
-        var f2 = flagOf(state, 'Y06');
-        if (f2 && f2.status === 'open') {
+        if (f && f.status === 'open') {
           ctx.api.keepYellow('Y06', 'skip');
           U.toast('Giữ cờ vàng Y06 tới cuối màn (−1 điểm).', 'warn');
           ctx.api.complete();
@@ -247,19 +305,42 @@
   // =====================================================================
   // P2-03 · Đo nhiệt độ (2 giai đoạn: đặt nhiệt kế → đọc 37,0 °C)
   // =====================================================================
+  function tempChoice(st, stage, action, label) {
+    return MG.choice(st, 'temp', {
+      options: stage.options.map(function (o, i) { return { id: o.id, label: o.text, letter: String.fromCharCode(65 + i) }; }),
+      action: action, idAttr: 'data-opt', label: label
+    });
+  }
+
   S['P2-03'] = {
     render: function (ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P2-03');
-      if (typeof st.idx !== 'number') st.idx = 0;
-      if (st.idx >= step.stages.length) st.idx = step.stages.length - 1;
-      var idx = st.idx, stage = step.stages[idx];
+      if (st.phase !== 'site' && st.phase !== 'hold' && st.phase !== 'read') st.phase = 'site';
+      var phase = st.phase;
+      var phaseIdx = phase === 'site' ? 0 : (phase === 'hold' ? 1 : 2);
       var open = isOpen(state, 'Y07');
       var f = flagOf(state, 'Y07');
-      var opts = stage.options.map(function (o, i) {
-        return '<button type="button" class="mcq-opt" data-action="temp-pick" data-opt="' + esc(o.id) + '">' +
-          '<span class="mcq-key">' + String.fromCharCode(65 + i) + '</span><span>' + esc(o.text) + '</span></button>';
-      }).join('');
+      var stage0 = step.stages[0], stage1 = step.stages[1];
+      var actionHtml;
+      if (phase === 'site') {
+        actionHtml = '<div class="eyebrow">Thao tác 1/3 · ' + esc(stage0.label) + '</div>' +
+          '<h2 class="sim-q">' + esc(stage0.prompt) + '</h2>' +
+          tempChoice(st, stage0, 'temp-pick', 'Cách đặt nhiệt kế');
+      } else if (phase === 'hold') {
+        actionHtml = '<div class="eyebrow">Thao tác 2/3 · Giữ 3–5 phút</div>' +
+          '<h2 class="sim-q">Kẹp sát cánh tay và giữ nhiệt kế đủ 3–5 phút (hoặc đến khi có tiếng bíp) rồi mới đọc số.</h2>' +
+          MG.hold(st, 'warm', {
+            idleLabel: 'Giữ để kẹp nhiệt kế 3–5 phút (mô phỏng)',
+            doneLabel: 'Đã giữ đủ 3–5 phút ✓',
+            duration: 2400, action: 'temp-hold',
+            hint: 'Giữ chuột / chạm hoặc giữ Space, Enter đến khi đủ.'
+          });
+      } else {
+        actionHtml = '<div class="eyebrow">Thao tác 3/3 · ' + esc(stage1.label) + '</div>' +
+          '<h2 class="sim-q">' + esc(stage1.prompt) + '</h2>' +
+          tempChoice(st, stage1, 'temp-pick', 'Kết quả nhiệt độ');
+      }
       var flagHtml = '';
       if (open) {
         flagHtml = U.flagCard(state, 'Y07', {
@@ -270,13 +351,11 @@
       } else if (f) {
         flagHtml = U.flagCard(state, 'Y07', { note: 'Cờ vàng đã ghi nhận – mỗi cờ vàng trừ 1 điểm.' });
       }
-      return '<div class="two-col">' +
+      var rail = stageRail([{ label: 'Đặt nhiệt kế' }, { label: 'Giữ 3–5 phút' }, { label: 'Đọc kết quả' }], phaseIdx);
+      var doneRead = phase === 'read';
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
-          stageRail(step.stages, idx) +
-          '<div class="eyebrow">Thao tác ' + (idx + 1) + '/' + step.stages.length + ' · ' + esc(stage.label) + '</div>' +
-          '<h2 class="sim-q">' + esc(stage.prompt) + '</h2>' +
-          '<div class="mcq-list" role="group" aria-label="' + esc(stage.label) + '">' + opts + '</div>' +
-          flagHtml + hintHtml(step) +
+          rail + actionHtml + flagHtml +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Nhiệt kế điện tử · mô phỏng</div>' +
@@ -284,62 +363,104 @@
             '<svg viewBox="0 0 60 170" class="thermo-svg" role="img" aria-label="Nhiệt kế mô phỏng">' +
               '<rect x="22" y="12" width="16" height="118" rx="8" fill="#faf8f2" stroke="#15222d" stroke-width="2.4"/>' +
               '<circle cx="30" cy="140" r="15" fill="#faf8f2" stroke="#15222d" stroke-width="2.4"/>' +
-              '<rect x="26" y="' + (idx === 1 ? '64' : '102') + '" width="8" height="' + (idx === 1 ? '54' : '20') + '" rx="4" fill="#b0213a"/>' +
+              '<rect x="26" y="' + (doneRead ? '64' : '102') + '" width="8" height="' + (doneRead ? '54' : '20') + '" rx="4" fill="#b0213a"/>' +
               '<circle cx="30" cy="140" r="9" fill="#b0213a"/>' +
               '<path d="M44 48h8M44 66h11M44 84h8M44 102h11" stroke="#6b7780" stroke-width="2" stroke-linecap="round"/>' +
             '</svg>' +
-            '<div class="thermo-readout">' + (idx === 1 ? '<b>37,0</b><span>°C</span>' : '<b>--,-</b><span>°C</span>') + '</div>' +
+            '<div class="thermo-readout">' + (doneRead ? '<b>37,0</b><span>°C</span>' : '<b>--,-</b><span>°C</span>') + '</div>' +
           '</div>' +
-          '<div class="sim-note">' + esc(idx === 1 ? 'Đo ở hõm nách, kẹp sát cánh tay 3–5 phút (hoặc đến tiếng bíp).' : 'Đặt đúng vị trí và giữ đủ thời gian mới đọc kết quả.') + '</div>' +
+          '<div class="sim-note">' + esc(doneRead ? 'Đo ở hõm nách, kẹp sát cánh tay 3–5 phút (hoặc đến tiếng bíp).' : 'Đặt đúng vị trí và giữ đủ thời gian mới đọc kết quả.') + '</div>' +
           '<div class="pending-chip">GIÁ TRỊ [ĐX] · CHỜ GÓI 2</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Đo nhiệt độ',
+        guide: 'Chọn cách đặt nhiệt kế đúng, giữ đủ 3–5 phút rồi đọc kết quả trên màn hình.',
+        feedback: st.fb,
+        remember: 'Đặt ở hõm nách, kẹp sát cánh tay 3–5 phút (hoặc đến tiếng bíp) rồi mới đọc số.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P2-03');
-      if (typeof st.idx !== 'number') st.idx = 0;
-      var last = st.idx >= step.stages.length - 1;
-      var stage = step.stages[st.idx];
-      function advance() {
-        if (last) ctx.api.complete(step.feedbackDone);
-        else { st.idx += 1; ctx.api.refresh(); }
-      }
-      if (action === 'temp-pick') {
-        var optId = el.getAttribute('data-opt');
-        var opt = null;
-        stage.options.forEach(function (o) { if (o.id === optId) opt = o; });
-        if (!opt) return true;
-        var f = flagOf(state, 'Y07');
-        if (opt.correct) {
-          if (f && f.status === 'open') {
-            ctx.api.resolveYellow('Y07', 'temp-stage-' + (st.idx + 1));
-            U.toast('Đã sửa cờ vàng Y07 (−1 điểm).', 'warn');
-          }
-          advance();
-          return true;
-        }
-        if (!f) {
-          ctx.api.issueYellow('Y07');
+      if (st.phase !== 'site' && st.phase !== 'hold' && st.phase !== 'read') st.phase = 'site';
+      var f = flagOf(state, 'Y07');
+      var r = MG.action(action, el, ctx, st, { temp: {}, warm: {} });
+      if (r) {
+        if (r.kind === 'hold') {
+          st.phase = 'read';
+          MG.reset(st, 'temp');
+          st.fb = { kind: 'ok', text: 'Đã kẹp nhiệt kế đủ 3–5 phút — giờ đọc kết quả trên màn hình.' };
           ctx.api.refresh();
-          U.toast('Cờ vàng Y07: kỹ thuật đo nhiệt độ chưa đúng — bạn có 1 cơ hội sửa.', 'warn');
           return true;
         }
-        if (f.status === 'open') {
-          ctx.api.keepYellow('Y07', 'retry-failed');
-          U.toast('Vẫn chưa đúng — giữ cờ vàng Y07 tới cuối màn (−1 điểm).', 'warn');
-          advance();
+        if (r.kind === 'choice') {
+          var where = st.phase;
+          var stage = where === 'site' ? step.stages[0] : step.stages[1];
+          var opt = null;
+          stage.options.forEach(function (o) { if (o.id === r.item) opt = o; });
+          if (!opt) return true;
+          if (opt.correct) {
+            if (f && f.status === 'open') {
+              ctx.api.resolveYellow('Y07', 'temp-' + where);
+              U.toast('Đã sửa cờ vàng Y07 (−1 điểm).', 'warn');
+            }
+            MG.reset(st, 'temp');
+            if (where === 'site') {
+              st.phase = 'hold';
+              st.fb = { kind: 'ok', text: 'Đã đặt nhiệt kế đúng hõm nách — giữ đủ 3–5 phút để có kết quả.' };
+              ctx.api.refresh();
+            } else {
+              ctx.api.complete(step.feedbackDone);
+            }
+            return true;
+          }
+          if (!f) {
+            MG.reset(st, 'temp');
+            st.fb = { kind: 'err', text: step.feedbackWrong };
+            ctx.api.issueYellow('Y07');
+            ctx.api.refresh();
+            U.toast('Cờ vàng Y07: kỹ thuật đo nhiệt độ chưa đúng — bạn có 1 cơ hội sửa.', 'warn');
+            return true;
+          }
+          if (f.status === 'open') {
+            ctx.api.keepYellow('Y07', 'retry-failed');
+            U.toast('Vẫn chưa đúng — giữ cờ vàng Y07 tới cuối màn (−1 điểm).', 'warn');
+            MG.reset(st, 'temp');
+            if (where === 'site') {
+              st.phase = 'read';
+              st.fb = { kind: 'warn', text: 'Vẫn chưa đúng — giữ cờ vàng Y07. Chuyển sang đọc kết quả nhiệt kế.' };
+              ctx.api.refresh();
+            } else {
+              ctx.api.complete();
+            }
+            return true;
+          }
+          MG.reset(st, 'temp');
+          if (where === 'site') {
+            st.phase = 'read';
+            st.fb = { kind: 'warn', text: 'Chưa đúng cách đặt — chuyển sang đọc kết quả nhiệt kế.' };
+            ctx.api.refresh();
+          } else {
+            ctx.api.complete();
+          }
           return true;
         }
-        advance();
         return true;
       }
       if (action === 'temp-skip') {
-        var f2 = flagOf(state, 'Y07');
-        if (f2 && f2.status === 'open') {
+        if (f && f.status === 'open') {
           ctx.api.keepYellow('Y07', 'skip');
           U.toast('Giữ cờ vàng Y07 tới cuối màn (−1 điểm).', 'warn');
-          advance();
+        }
+        MG.reset(st, 'temp');
+        if (st.phase === 'read') {
+          ctx.api.complete(step.feedbackDone);
+        } else {
+          st.phase = 'read';
+          st.fb = { kind: 'warn', text: 'Đã bỏ qua cơ hội sửa — chuyển sang đọc kết quả nhiệt kế.' };
+          ctx.api.refresh();
         }
         return true;
       }
@@ -376,14 +497,13 @@
       } else {
         finish = '<button type="button" class="btn btn-secondary" data-action="void-skip">' + esc(step.skipLabel) + '</button>';
       }
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Mục tùy chọn “nếu được” · 0 điểm · không trừ điểm [ĐX]</div>' +
           '<h2 class="sim-q">' + esc(step.prompt) + '</h2>' +
           '<div class="choice-grid">' + cards + '</div>' +
           respHtml +
           '<div class="row wrap">' + finish + '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Vì sao nên hỏi trước khi truyền máu?</div>' +
@@ -395,12 +515,23 @@
           '<div class="pending-chip">MẶC ĐỊNH [ĐX] · CHỜ GÓI 2/3</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Mục tùy chọn',
+        guide: 'Tùy chọn “nếu được” – 0 điểm, không trừ điểm. Chọn cách hỗ trợ ông B trước khi truyền máu.',
+        feedback: st.fb,
+        remember: 'Hỏi và hỗ trợ đi tiểu trước khi truyền giúp ông B thoải mái, hạn chế ngắt cữ truyền.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var st = ctx.api.stepState('P2-04');
       if (action === 'void-choose') {
         if (st.choice === 'assist') return true;
-        st.choice = el.getAttribute('data-id');
+        var picked = el.getAttribute('data-id');
+        st.choice = picked;
+        st.fb = picked === 'assist'
+          ? { kind: 'ok', text: 'Đã hỗ trợ ông B đi tiểu trước khi truyền máu ✓' }
+          : { kind: 'info', text: 'Ông B nói hơi mắc tiểu — mục tùy chọn, bạn có thể chọn lại cách hỗ trợ hoặc bỏ qua.' };
         ctx.api.refresh();
         return true;
       }
@@ -430,13 +561,6 @@
     if (temp === null || Math.abs(temp - baseline.temperature) > 0.001) invalid.push('temp');
     return invalid;
   }
-  function fmtThresholds(step) {
-    return '<table class="doc-table vitals-table"><thead><tr><th>Chỉ số</th><th>Ngưỡng bình thường [ĐX]</th><th>Kết quả đo</th><th>Kết luận</th></tr></thead><tbody>' +
-      step.thresholds.map(function (t) {
-        return '<tr><td class="dt-label">' + esc(t.label) + '</td><td class="dt-val">' + esc(t.range + ' ' + t.unit) + '</td><td class="dt-val"><b>' + esc(t.measured) + '</b></td><td><span class="cr-mark">✓ Trong ngưỡng</span></td></tr>';
-      }).join('') + '</tbody></table>';
-  }
-
   S['P2-05'] = {
     render: function (ctx) {
       var step = ctx.step, state = ctx.state, content = ctx.content;
@@ -445,7 +569,6 @@
       var open = isOpen(state, 'Y08');
       var f = flagOf(state, 'Y08');
       var invalid = st.invalid || [];
-      var baseline = (content.vitals && content.vitals.baseline) || { systolic: 110, diastolic: 70, pulse: 86, temperature: 37, temperatureText: '37,0' };
       var fields = step.fields.map(function (fd) {
         var err = invalid.indexOf(fd.id) !== -1;
         return '<div class="field' + (err ? ' is-error' : '') + '">' +
@@ -454,32 +577,60 @@
           (err ? '<span class="f-hint">Chưa đúng với giá trị đã đo – xem lại bước 1–3.</span>' : '') +
         '</div>';
       }).join('');
+      var pickHtml = MG.pickItems(st, 'vval', {
+        action: 'vit-place', cols: 3, label: 'Thẻ kết quả đo',
+        items: step.fields.map(function (fd, i) {
+          var th = step.thresholds[i];
+          var used = normVal(st.values[fd.id]) === normVal(th.measured);
+          return { id: fd.id, label: th.measured, sub: used ? '✓ Đã đặt · ' + th.label : fd.unit };
+        })
+      });
+      var rowsHtml = step.fields.map(function (fd, i) {
+        var th = step.thresholds[i];
+        var val = st.values[fd.id] || '';
+        var nv = normVal(val), nm = normVal(th.measured);
+        var concl, cls;
+        if (!nv) { concl = '—'; cls = 'is-muted'; }
+        else if (nv === nm) { concl = '✓ Trong ngưỡng'; cls = ''; }
+        else { concl = 'Chưa khớp'; cls = 'is-bad'; }
+        var cell = MG.targetBtn({
+          key: 'vval', id: fd.id, label: val || 'Chạm để đặt thẻ', action: 'vit-place',
+          ariaLabel: 'Đặt kết quả đo cho ' + th.label
+        });
+        return '<tr>' +
+          '<td class="dt-label">' + esc(th.label) + '</td>' +
+          '<td class="dt-val">' + esc(th.range + ' ' + th.unit) + '</td>' +
+          '<td class="dt-val">' + cell + '</td>' +
+          '<td><span class="cr-mark' + (cls ? ' ' + cls : '') + '" data-vit-concl="' + esc(fd.id) + '">' + concl + '</span></td></tr>';
+      }).join('');
+      var tableHtml = '<table class="doc-table vitals-table"><thead><tr><th>Chỉ số</th><th>Ngưỡng bình thường [ĐX]</th><th>Kết quả đo</th><th>Kết luận</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
       var flagHtml = '';
       if (open) {
         flagHtml = U.flagCard(state, 'Y08', {
-          message: step.feedbackWrong,
+          message: st.flagMsg || step.feedbackWrong,
           note: 'Cơ hội sửa (1 lần): nhập lại đủ 3 giá trị đã đo rồi bấm “So ngưỡng & lưu baseline”. Sai lần nữa hoặc bỏ qua → giữ cờ tới cuối màn (−1 điểm).',
           actionsHtml: '<button type="button" class="btn btn-ghost btn-sm" data-action="vitals-skip">Bỏ qua – giữ cờ</button>'
         });
       } else if (f) {
         flagHtml = U.flagCard(state, 'Y08', { note: 'Cờ vàng đã ghi nhận – mỗi cờ vàng trừ 1 điểm.' });
       }
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">5</span>Phiếu sinh hiệu · ghi giá trị đã đo</div>' +
           '<p class="small muted" style="margin-top:-6px">Đã đo ở bước 1–3 [ĐX]: HA 110/70 mmHg · Mạch 86 lần/phút · Nhiệt độ 37,0 °C. Ghi đủ 3 giá trị vào ô bên dưới.</p>' +
           '<div class="vitals-grid">' + fields + '</div>' +
-          (invalid.length ? '<div class="inline-msg is-warn">⚠ Còn thiếu hoặc chưa đúng: ' + esc(invalid.map(function (k) { var f2 = step.fields.filter(function (x) { return x.id === k; })[0]; return f2 ? f2.label : k; }).join(' · ')) + '.</div>' : '') +
+          (invalid.length ? '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ Còn thiếu hoặc chưa đúng: ' + esc(invalid.map(function (k) { var f2 = step.fields.filter(function (x) { return x.id === k; })[0]; return f2 ? f2.label : k; }).join(' · ')) + '.</div>' : '') +
           flagHtml +
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="vitals-submit">So ngưỡng & lưu baseline →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="stack">' +
           '<div class="sheet stack">' +
             '<div class="panel-title"><span class="num">✓</span>So ngưỡng bình thường [ĐX]</div>' +
-            fmtThresholds(step) +
+            '<div class="eyebrow">Thẻ kết quả đo · chọn thẻ rồi chạm dòng tương ứng</div>' +
+            pickHtml +
+            tableHtml +
             '<div class="inline-msg is-info">' + esc(content.vitals.compareNote) + '</div>' +
           '</div>' +
           '<div class="sheet stack">' +
@@ -489,12 +640,47 @@
           '</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Ghi sinh hiệu',
+        guide: 'Ghi 3 giá trị đã đo vào phiếu, hoặc chọn thẻ kết quả đo rồi chạm vào dòng tương ứng trong bảng ngưỡng — hai cách tự đồng bộ nhau.',
+        feedback: st.fb,
+        remember: 'Đối chiếu đủ 3 giá trị đã đo với ngưỡng bình thường trước khi lưu baseline.',
+        hint: step.hint
+      });
     },
     input: function (field, value, ctx) {
+      if (field.indexOf('mg:') === 0) return false;
+      var step = ctx.step;
       var st = ctx.api.stepState('P2-05');
       st.values = st.values || {};
+      var fd = null, th = null;
+      step.fields.forEach(function (x, i) { if (x.id === field) { fd = x; th = step.thresholds[i]; } });
+      if (!fd) return false;
       st.values[field] = value;
       if (st.invalid && st.invalid.indexOf(field) !== -1) st.invalid = st.invalid.filter(function (x) { return x !== field; });
+      var fieldEl = document.getElementById('f-' + field);
+      if (fieldEl && fieldEl.closest) {
+        var wrap = fieldEl.closest('.field');
+        if (wrap) {
+          wrap.classList.remove('is-error');
+          var fh = wrap.querySelector('.f-hint');
+          if (fh) fh.remove();
+        }
+      }
+      var target = document.querySelector('[data-mg="pick"][data-mg-id="vval"][data-mg-target="' + field + '"] .mg-target-label');
+      if (target) target.textContent = value || 'Chạm để đặt thẻ';
+      var concl = document.querySelector('[data-vit-concl="' + field + '"]');
+      if (concl && th) {
+        var nv = normVal(value), nm = normVal(th.measured);
+        if (!nv) { concl.textContent = '—'; concl.className = 'cr-mark is-muted'; }
+        else if (nv === nm) { concl.textContent = '✓ Trong ngưỡng'; concl.className = 'cr-mark'; }
+        else { concl.textContent = 'Chưa khớp'; concl.className = 'cr-mark is-bad'; }
+      }
+      var card = document.querySelector('.mg-item[data-mg-id="vval"][data-mg-item="' + field + '"] .mg-item-sub');
+      if (card && th) {
+        var used = normVal(value) === normVal(th.measured);
+        card.textContent = used ? '✓ Đã đặt · ' + th.label : fd.unit;
+      }
       return true;
     },
     action: function (action, el, ctx) {
@@ -502,6 +688,37 @@
       var st = ctx.api.stepState('P2-05');
       st.values = st.values || {};
       var f = flagOf(state, 'Y08');
+      var r = MG.action(action, el, ctx, st, { vval: {} });
+      if (r) {
+        if (r.kind === 'pick' && r.mode === 'item') {
+          var card = null;
+          step.fields.forEach(function (fd, i) { if (fd.id === r.item) card = { fd: fd, th: step.thresholds[i] }; });
+          st.fb = { kind: 'info', text: 'Đã chọn thẻ “' + (card ? card.th.measured : r.item) + '” — chạm vào dòng muốn đặt trong bảng ngưỡng.' };
+          ctx.api.refresh();
+          return true;
+        }
+        if (r.kind === 'pick' && r.mode === 'target') {
+          if (!r.item) {
+            st.fb = { kind: 'warn', text: 'Hãy chọn một thẻ kết quả đo ở trên trước.' };
+            ctx.api.refresh();
+            return true;
+          }
+          var cardTh = null, targetTh = null;
+          step.fields.forEach(function (fd, i) {
+            if (fd.id === r.item) cardTh = step.thresholds[i];
+            if (fd.id === r.target) targetTh = step.thresholds[i];
+          });
+          if (cardTh && targetTh) {
+            st.values[r.target] = cardTh.measured;
+            if (st.invalid) st.invalid = st.invalid.filter(function (x) { return x !== r.target; });
+            MG.reset(st, 'vval');
+            st.fb = { kind: 'info', text: 'Đã đặt “' + cardTh.measured + '” vào dòng ' + targetTh.label + ' — có thể sửa bằng cách chọn thẻ khác hoặc gõ trực tiếp vào ô.' };
+            ctx.api.refresh();
+          }
+          return true;
+        }
+        return true;
+      }
       if (action === 'vitals-submit') {
         var baseline = (content.vitals && content.vitals.baseline) || { systolic: 110, diastolic: 70, pulse: 86, temperature: 37 };
         var invalid = vitalsValid(step, st.values, baseline);
@@ -520,6 +737,8 @@
           ctx.api.complete(step.feedbackDone);
           return true;
         }
+        st.flagMsg = step.feedbackWrong;
+        st.fb = { kind: 'err', text: step.feedbackWrong };
         if (!f) {
           ctx.api.issueYellow('Y08');
           ctx.api.refresh();
@@ -530,7 +749,9 @@
           ctx.api.keepYellow('Y08', 'retry-failed');
           U.toast('Vẫn chưa đúng — giữ cờ vàng Y08 tới cuối màn (−1 điểm).', 'warn');
           ctx.api.complete();
+          return true;
         }
+        ctx.api.refresh();
         return true;
       }
       if (action === 'vitals-skip') {
@@ -560,7 +781,7 @@
           '<span class="hyg-text"><b>' + esc(done ? a.doneLabel : a.label) + '</b><span>' + (done ? '✓ Đã thực hiện' : 'Bấm để thực hiện') + '</span></span>' +
         '</button>';
       }).join('');
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Vệ sinh & vô khuẩn trước khi soạn dụng cụ</div>' +
           '<h2 class="sim-q">Thực hiện đủ 2 việc trước khi chạm vào khăn và dụng cụ vô khuẩn:</h2>' +
@@ -568,7 +789,6 @@
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="hyg-enter">' + esc(step.cta) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Nguyên tắc vô khuẩn</div>' +
@@ -580,13 +800,34 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T4/Q8)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Vệ sinh & vô khuẩn',
+        guide: 'Trước khi chạm vào khăn và dụng cụ vô khuẩn: mang khẩu trang và rửa/sát khuẩn tay, rồi bấm “' + step.cta + '”.',
+        feedback: st.fb,
+        remember: 'Bỏ qua một trong hai việc rồi vào soạn mâm → cờ đỏ R08 (vi phạm vô khuẩn).',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P3-01');
       st.done = st.done || { mask: false, handwash: false };
-      if (action === 'hyg-mask') { st.done.mask = true; ctx.api.refresh(); return true; }
-      if (action === 'hyg-handwash') { st.done.handwash = true; ctx.api.refresh(); return true; }
+      if (action === 'hyg-mask') {
+        st.done.mask = true;
+        st.fb = st.done.handwash
+          ? { kind: 'ok', text: 'Đã mang khẩu trang và vệ sinh tay ✓ Có thể vào soạn mâm.' }
+          : { kind: 'info', text: 'Đã mang khẩu trang — còn rửa/sát khuẩn tay trước khi vào soạn mâm.' };
+        ctx.api.refresh();
+        return true;
+      }
+      if (action === 'hyg-handwash') {
+        st.done.handwash = true;
+        st.fb = st.done.mask
+          ? { kind: 'ok', text: 'Đã mang khẩu trang và vệ sinh tay ✓ Có thể vào soạn mâm.' }
+          : { kind: 'info', text: 'Đã rửa/sát khuẩn tay — còn mang khẩu trang trước khi vào soạn mâm.' };
+        ctx.api.refresh();
+        return true;
+      }
       if (action === 'hyg-enter') {
         var missing = step.actions.filter(function (a) { return !st.done[a.id]; });
         if (!missing.length) {
@@ -691,9 +932,9 @@
       : '<span class="tray-carry">Chọn một dụng cụ trên kệ rồi bấm vào vùng muốn xếp.</span>';
     var ctaLabel = isP3 ? (state.returnTo ? (step.returnCta || step.cta) : step.cta) : step.cta;
     var ctaDisabled = !isP3 && missingIds.length > 0;
-    var warnHtml = st.warn ? '<div class="inline-msg is-warn">⚠ ' + esc(st.warn) + '</div>' : '';
+    var warnHtml = st.warn ? '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ ' + esc(st.warn) + '</div>' : '';
     if (isP3 && st.confirmMissing && missingIds.length) {
-      warnHtml = '<div class="inline-msg is-warn">⚠ Còn thiếu <b>' + missingIds.length + '</b> dụng cụ ngoài khăn (' + esc(missingIds.join(', ')) + '). Bấm <b>“' + esc(ctaLabel) + '”</b> lần nữa để vẫn hoàn tất soạn mâm – dụng cụ thiếu bị 0 điểm và có thể chặn bước ở Chặng 4 [ĐX].</div>';
+      warnHtml = '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ Còn thiếu <b>' + missingIds.length + '</b> dụng cụ ngoài khăn (' + esc(missingIds.join(', ')) + '). Bấm <b>“' + esc(ctaLabel) + '”</b> lần nữa để vẫn hoàn tất soạn mâm – dụng cụ thiếu bị 0 điểm và có thể chặn bước ở Chặng 4 [ĐX].</div>';
     }
     var statusText;
     if (!isP3) {
@@ -708,14 +949,13 @@
     var titleNote = isP3
       ? 'Bước 3/3 · Xếp 13 dụng cụ sạch (D06–D18) vào “Ngoài khăn – sạch”. D14 băng keo cần đủ 3 miếng. 6 món đồ nhiễu không thuộc bảng kiểm sẽ tự vào “Không lấy”.'
       : 'Bước 2/3 · Trải khăn sạch và xếp 5 dụng cụ vô khuẩn (D01–D05) vào “Trong khăn – vô khuẩn”.';
-    return '<div class="tray-layout">' +
+    var html = '<div class="tray-layout">' +
       '<div class="sheet stack tray-shelf-panel">' +
         '<div class="panel-title"><span class="num">' + (isP3 ? '3' : '2') + '</span>Kệ dụng cụ · ' + esc(step.title) + '</div>' +
         '<p class="small muted" style="margin-top:-6px">' + esc(titleNote) + '</p>' +
         '<div class="tray-shelf">' + shelfHtml + '</div>' +
         '<div class="tray-carry-row">' + carrying + '</div>' +
         warnHtml +
-        hintHtml(step) +
       '</div>' +
       '<div class="sheet stack tray-mat-panel">' +
         '<div class="panel-title"><span class="num">▦</span>Mâm dụng cụ · 3 vùng</div>' +
@@ -727,6 +967,15 @@
       '<div class="sb-status">' + statusText + '</div>' +
       '<button type="button" class="btn btn-primary" data-action="tray-continue" ' + (ctaDisabled ? 'disabled' : '') + '>' + esc(ctaLabel) + ' →</button>' +
     '</div>';
+    return MG.rhythm(html, {
+      guideTag: 'Soạn mâm dụng cụ',
+      guide: isP3
+        ? 'Bước 3/3 · Xếp 13 dụng cụ sạch (D06–D18) vào “Ngoài khăn – sạch”; D14 băng keo cần đủ 3 miếng. Đồ nhiễu tự vào “Không lấy”.'
+        : 'Bước 2/3 · Trải khăn sạch và xếp 5 dụng cụ vô khuẩn (D01–D05) vào “Trong khăn – vô khuẩn”. Chọn dụng cụ trên kệ rồi chạm vào vùng muốn xếp.',
+      feedback: st.fb,
+      remember: 'Đặt nhầm vùng chỉ bị nhắc nhở, không trừ điểm [ĐX]; đủ dụng cụ mới tính điểm từng dụng cụ.',
+      hint: step.hint
+    });
   }
 
   function trayAction(action, el, ctx) {

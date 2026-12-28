@@ -214,19 +214,26 @@ async function checkCrayonPhone(id) {
   };
   await resize(390, 844);
   try {
+    // Bìa/step có animation chuyển layout khi đổi kích thước: chờ ổn định (tối đa 6s) rồi mới khẳng định.
     if (id === 'cover') {
-      ok(await evalJs(`['#sunBtn', '#dropBtn', '.is-yellow.flag-btn', '.is-red.flag-btn', '#startBtn'].every(s => {
+      await waitFor(`['#sunBtn', '#dropBtn', '.is-yellow.flag-btn', '.is-red.flag-btn', '#startBtn'].every(s => {
         const button = document.querySelector(s);
+        if (!button) return false;
         const rect = button.getBoundingClientRect();
         return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
-      })`), 'Crayon 390px · các nút trên tranh và nút bắt đầu nhận được thao tác');
+      })`, 'Crayon 390px · các nút trên tranh ổn định sau resize');
+      ok(true, 'Crayon 390px · các nút trên tranh và nút bắt đầu nhận được thao tác');
     } else {
-      ok(await evalJs('document.querySelector("#view").scrollWidth <= innerWidth'), 'Crayon 390px · không tràn ngang ở ' + id);
-      ok(await evalJs(`(() => {
-        const current = document.querySelector('.rail-item[aria-current]').getBoundingClientRect();
+      await waitFor('document.querySelector("#view").scrollWidth <= innerWidth', 'Crayon 390px · không tràn ngang ở ' + id);
+      ok(true, 'Crayon 390px · không tràn ngang ở ' + id);
+      await waitFor(`(() => {
+        const item = document.querySelector('.rail-item[aria-current]');
+        if (!item) return false;
+        const current = item.getBoundingClientRect();
         const rail = document.querySelector('.step-rail').getBoundingClientRect();
         return current.left >= rail.left - 1 && current.right <= rail.right + 1;
-      })()`), 'Crayon 390px · nhìn thấy bước ' + id + ' sau khi đổi kích thước');
+      })()`, 'Crayon 390px · nhìn thấy bước ' + id + ' sau khi đổi kích thước');
+      ok(true, 'Crayon 390px · nhìn thấy bước ' + id + ' sau khi đổi kích thước');
     }
     await shot('mobile-' + id);
   } finally {
@@ -285,11 +292,54 @@ async function completeFiveRights(specialFr2) {
   }
 }
 
+// Helper cho kit mini-game (Task 2): sort / match / order / hold
+async function placeSort(key, item, zone) {
+  await click(`.mg-sort-card[data-mg-id="${key}"][data-mg-item="${item}"]`);
+  await click(`.mg-zone-head[data-mg-id="${key}"][data-mg-zone="${zone}"]`);
+}
+async function removeSort(key, item) {
+  await click(`.mg-remove-btn[data-mg-id="${key}"][data-mg-op="remove"][data-mg-item="${item}"]`);
+}
+async function matchPair(key, left, right) {
+  await click(`.mg-match-a[data-mg-id="${key}"][data-mg-item="${left}"]`);
+  await click(`.mg-match-b[data-mg-id="${key}"][data-mg-item="${right}"]`);
+}
+async function orderIds(key) {
+  return evalJs(`Array.from(document.querySelectorAll('.mg-order[data-mg-id="${key}"] .mg-order-card')).map(function (el) { return el.getAttribute('data-mg-item'); })`);
+}
+async function orderKit(key, wanted) {
+  for (let guard = 0; guard < 80; guard++) {
+    const cur = await orderIds(key);
+    if (cur.join(',') === wanted.join(',')) return true;
+    let i = 0;
+    while (i < wanted.length && cur[i] === wanted[i]) i++;
+    const pos = cur.indexOf(wanted[i]);
+    if (i >= wanted.length || pos === -1) throw new Error('Không sắp được thứ tự ' + key + ' (hiện tại: ' + cur.join(',') + ')');
+    await click(`.mg-move-btn[data-mg-id="${key}"][data-mg-op="${pos > i ? 'up' : 'down'}"][data-mg-item="${wanted[i]}"]`);
+    await sleep(10);
+  }
+  throw new Error('Sắp thứ tự ' + key + ' quá số lần cho phép');
+}
+async function sequenceIds(stepId) {
+  return evalJs(`NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === ${JSON.stringify(stepId)}; }).sequence.map(function (s) { return s.id; })`);
+}
+async function holdKit(key) {
+  const sel = `.mg-hold-btn[data-mg-id="${key}"]`;
+  await waitSel(sel);
+  const dur = Number(await evalJs(`document.querySelector(${JSON.stringify(sel)}).getAttribute('data-mg-duration')`)) || 1800;
+  await evalJs(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true })); return true; })()`);
+  await sleep(dur + 350);
+  await evalJs(`(() => { document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true })); return true; })()`);
+  await sleep(60);
+}
+
 // ----------------------------------------------------------------- CHẶNG 1 (dùng lại cho cả 3 kịch bản)
 // -----------------------------------------------------------------
 async function p1Step1Happy() {
   await waitStep('P1-01');
-  await click('[data-action="hygiene"][data-choice="correct"]');
+  await click('[data-action="hygiene"][data-mg-mode="item"][data-mg-item="wash"]');
+  await click('[data-action="hygiene"][data-mg-mode="target"][data-id="hand"]');
+  await click('[data-action="hygiene"][data-mg-mode="target"][data-id="patient"]');
   await waitStep('P1-02');
 }
 async function p1Step2Happy() {
@@ -318,25 +368,31 @@ async function p1Step3HappyChecks(tag) {
   await click(`[data-action="id-confirm"][data-idx="${idx}"]`);
   await waitStep('P1-04');
 }
-async function p1Step4Happy() {
+async function p1Step4Do() {
   await waitStep('P1-04');
   for (const f of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-04"; }).sheetCheck.fields.map(function (f) { return f.id; })')) {
-    await click(`[data-action="doc-sheet"][data-id="${f}"]`);
+    await matchPair('sheet', f, f);
   }
   for (const it of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-04"; }).orderCheck.items.map(function (i) { return { id: i.id, v: i.correctVerdict }; })')) {
-    await click(`[data-action="doc-verdict"][data-id="${it.id}"][data-val="${it.v}"]`);
+    await placeSort('ord', it.id, it.v);
   }
+}
+async function p1Step4Happy() {
+  await p1Step4Do();
   await click('[data-action="doc-submit"]');
   await waitStep('P1-05');
 }
-async function p1Step5Happy() {
+async function p1Step5Do() {
   await waitStep('P1-05');
-  for (const id of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-05"; }).labelChecks.map(function (c) { return c.id; })')) {
-    await click(`[data-action="bag-label"][data-id="${id}"]`);
-  }
   for (const id of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-05"; }).qualityChecks.map(function (c) { return c.id; })')) {
     await click(`[data-action="bag-quality"][data-id="${id}"]`);
   }
+  for (const id of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-05"; }).labelChecks.map(function (c) { return c.id; })')) {
+    await matchPair('label', id, id);
+  }
+}
+async function p1Step5Happy() {
+  await p1Step5Do();
   await click('[data-action="bag-submit"]');
   await waitStep('P1-06');
 }
@@ -351,6 +407,7 @@ async function p1Step6Happy() {
 }
 async function p1Step7Happy() {
   await waitStep('P1-07');
+  await click('[data-action="lab-well"][data-id="A"]');
   await click('[data-action="lab-choose"][data-id="A"]');
   await click('[data-action="lab-submit"]');
   await waitStep('P1-08');
@@ -391,6 +448,10 @@ async function p2Step2Happy() {
 async function p2Step3Happy() {
   await waitStep('P2-03');
   await click('[data-action="temp-pick"][data-opt="axilla"]');
+  await waitSel('.mg-hold-btn[data-mg-id="warm"]');
+  ok((await textOf('.thermo-readout b')) === '--,-', 'P2-03: chưa giữ đủ 3–5 phút → nhiệt kế chưa hiện số');
+  await holdKit('warm');
+  await waitFor('(document.querySelector(".thermo-readout b")?.textContent || "") === "37,0"', 'P2-03 hiện 37,0 °C sau khi giữ');
   ok((await textOf('.thermo-readout b')) === '37,0', 'P2-03: đọc nhiệt độ 37,0 °C [ĐX]');
   await shot('41-p2-03-temp');
   await click('[data-action="temp-pick"][data-opt="37.0"]');
@@ -462,21 +523,27 @@ async function p3Happy() {
 // -----------------------------------------------------------------
 async function t01Happy(checkDecoy) {
   await waitStep('T01');
+  const actions = await evalJs('NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === "T01"; }).actions.map(function (a) { return { id: a.id, required: !!a.required }; })');
+  const decoy = await evalJs('NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === "T01"; }).decoys[0].id');
   if (checkDecoy) {
     const before = (await getState()).flags.length;
-    await click('[data-action="id3-toggle"][data-id="leading"]');
-    await sleep(60);
-    ok((await textOf('.inline-msg.is-warn') || await textOf('.sheet')).includes('dẫn dắt') || (await getState()).flags.length === before, 'T01: câu hỏi dẫn dắt chỉ bị nhắc nhở, không cắm cờ');
+    await placeSort('id3', decoy, 'req');
+    await waitSel('.mg-feedback.is-warn');
+    ok((await textOf('.mg-feedback.is-warn')).length > 0, 'T01: câu hỏi dẫn dắt chỉ bị nhắc nhở, không cắm cờ');
     const s = await getState();
     ok(s.flags.length === before, 'T01: bấm câu dẫn dắt không sinh thêm cờ (vẫn ' + before + ' cờ)');
+    await removeSort('id3', decoy);
   }
-  for (const id of ['greet', 'q-name', 'q-birth', 'q-address', 'q-job', 'wristband', 'explain']) await click(`[data-action="id3-toggle"][data-id="${id}"]`);
+  for (const a of actions) await placeSort('id3', a.id, a.required ? 'req' : 'should');
+  await placeSort('id3', decoy, 'never');
   await click('[data-action="id3-submit"]');
   await waitStep('T02');
 }
 async function t02Happy() {
   await waitStep('T02');
+  for (const id of ['bp', 'pulse', 'temp']) await matchPair('base', id, id);
   await click('[data-action="t2-confirm"]');
+  await click('[data-action="t2-optional"]');
   await click('[data-action="t2-submit"]');
   await waitStep('T03');
 }
@@ -508,7 +575,8 @@ async function t06Happy() {
 async function t07Happy() {
   await waitStep('T07');
   ok(await evalJs('!!document.querySelector(".seq-timeline")'), 'T07: có dòng tiến độ thứ tự thao tác');
-  for (const id of ['open', 'flush', 'close', 'cover']) await click(`[data-action="seq-pick"][data-id="${id}"]`);
+  await orderKit('ord', await sequenceIds('T07'));
+  await click('[data-action="seq-submit"]');
   await waitStep('T08');
 }
 async function t08Happy(withPillow) {
@@ -516,15 +584,15 @@ async function t08Happy(withPillow) {
   const pads = await evalJs('document.querySelectorAll(".pad-card").length');
   if (withPillow) {
     ok(pads === 2, 'T08: có cả giấy lót tay + gối kê tay (D10) → 2 thẻ');
-    await click('[data-action="t8-paper"]');
-    await click('[data-action="t8-submit"]');
   } else {
     ok(pads === 1, 'T08: thiếu D10 trong mâm → chỉ còn thẻ giấy lót tay');
+    ok(await evalJs('!!document.querySelector(".pad-cards.is-single")'), 'T08: khu thẻ co còn 1 thẻ (is-single)');
     ok((await textOf('.inline-msg.is-info')).includes('Chưa có gối kê tay (D10) trong mâm'), 'T08: báo chưa có gối kê tay – mục nếu cần, không chặn bước');
     ok(await evalJs('!document.querySelector(\'[data-action="t8-pillow"]\')'), 'T08: không có nút gối kê tay khi mâm thiếu D10');
-    await click('[data-action="t8-paper"]');
-    await click('[data-action="t8-submit"]');
   }
+  await click('[data-action="t8-paper"]');
+  await click('[data-action="t8-place"][data-id="under-arm"]');
+  await click('[data-action="t8-submit"]');
   await waitStep('T09');
 }
 async function t09Happy() {
@@ -565,27 +633,31 @@ async function t13Happy() {
 }
 async function t14Happy() {
   await waitStep('T14');
-  for (const id of ['retract', 'flash', 'garrot']) await click(`[data-action="seq-pick"][data-id="${id}"]`);
+  await orderKit('ord', await sequenceIds('T14'));
+  await click('[data-action="seq-submit"]');
   await waitStep('T15');
 }
 async function t15Happy() {
   await waitStep('T15');
-  for (const id of ['remove-syringe', 'connect', 'dispose']) await click(`[data-action="seq-pick"][data-id="${id}"]`);
+  await orderKit('ord', await sequenceIds('T15'));
+  await click('[data-action="seq-submit"]');
   await waitStep('T16');
 }
 async function t16Happy() {
   await waitStep('T16');
-  await click('[data-action="rate-pick"][data-id="slow"]');
+  await holdKit('knob');
   await waitStep('T17');
 }
 async function t17Happy() {
   await waitStep('T17');
-  for (const id of ['fix-hub', 'gauze', 'tape']) await click(`[data-action="seq-pick"][data-id="${id}"]`);
+  await orderKit('ord', await sequenceIds('T17'));
+  await click('[data-action="seq-submit"]');
   await waitStep('T18');
 }
 async function t18Happy() {
   await waitStep('T18');
-  await click('[data-action="glove-pick"][data-id="correct"]');
+  await click('[data-action="glove-pick"][data-mg-mode="item"][data-mg-item="correct"]');
+  await click('[data-action="glove-pick"][data-mg-mode="target"][data-mg-target="bin"]');
   await waitStep('T19');
 }
 async function t19Happy() {
@@ -610,22 +682,25 @@ async function t20Happy() {
 }
 async function t21Happy() {
   await waitStep('T21');
-  for (const id of ['report', 'no-adjust', 'protect']) await click(`[data-action="adv-toggle"][data-id="${id}"]`);
+  const opts = await evalJs('NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === "T21"; }).options.map(function (o) { return { id: o.id, zone: o.correct ? "advise" : "avoid" }; })');
+  for (const o of opts) await placeSort('adv', o.id, o.zone);
   await click('[data-action="adv-submit"]');
   await waitStep('T22');
 }
 async function t22Happy() {
   await waitStep('T22');
-  for (const id of ['report', 'comfort']) await click(`[data-action="comf-toggle"][data-id="${id}"]`);
+  const ids = await evalJs('NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === "T22"; }).actions.map(function (a) { return a.id; })');
+  for (const id of ids) {
+    await click(`[data-action="comf-pick"][data-mg-mode="item"][data-mg-item="${id}"]`);
+    await click(`[data-action="comf-pick"][data-mg-mode="target"][data-mg-target="${id}"]`);
+  }
   await click('[data-action="comf-submit"]');
   await waitStep('T23');
 }
 async function t23Happy() {
   await waitStep('T23');
-  await click('[data-action="cl-bin"][data-item="w-needle"][data-bin="sharps"]');
-  await click('[data-action="cl-bin"][data-item="w-syringe"][data-bin="bag"]');
-  await click('[data-action="cl-bin"][data-item="w-gauze"][data-bin="bag"]');
-  await click('[data-action="cl-bin"][data-item="w-vial"][data-bin="bag"]');
+  const wastes = await evalJs('NPSIM_CONTENT.challenge4.steps.find(function (s) { return s.id === "T23"; }).wasteItems.map(function (w) { return { id: w.id, bin: w.correct }; })');
+  for (const w of wastes) await placeSort('waste', w.id, w.bin);
   await click('[data-action="cl-handwash"]');
   await setField('chartBp', '110/70');
   await setField('chartPulse', '86');
@@ -752,9 +827,7 @@ async function runHappy() {
   await checkCrayonPhone('P1-04');
   ok(await noOverflow(), 'A P1-04 không tràn ngang');
   await shot('06-p1-04');
-  await waitStep('P1-04');
-  for (const f of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-04"; }).sheetCheck.fields.map(function (f) { return f.id; })')) await click(`[data-action="doc-sheet"][data-id="${f}"]`);
-  for (const it of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-04"; }).orderCheck.items.map(function (i) { return { id: i.id, v: i.correctVerdict }; })')) await click(`[data-action="doc-verdict"][data-id="${it.id}"][data-val="${it.v}"]`);
+  await p1Step4Do();
   ok((await textOf('.submit-bar')).includes('6/6') && (await textOf('.submit-bar')).includes('4/4'), 'A P1-04: đã đối chiếu 6/6 trường phiếu và 4/4 mục y lệnh');
   await shot('07-p1-04-done');
   await click('[data-action="doc-submit"]');
@@ -764,8 +837,7 @@ async function runHappy() {
   ok(await noOverflow(), 'A P1-05 không tràn ngang');
   ok(await evalJs('(() => { const img = document.querySelector(".bag-figure svg"); return !!img && img.getBoundingClientRect().width > 150; })()'), 'A P1-05: hình vẽ túi máu SVG hiển thị');
   await shot('08-p1-05');
-  for (const id of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-05"; }).labelChecks.map(function (c) { return c.id; })')) await click(`[data-action="bag-label"][data-id="${id}"]`);
-  for (const id of await evalJs('NPSIM_CONTENT.challenge1.steps.find(function (s) { return s.id === "P1-05"; }).qualityChecks.map(function (c) { return c.id; })')) await click(`[data-action="bag-quality"][data-id="${id}"]`);
+  await p1Step5Do();
   { const sb = await textOf('.submit-bar'); ok(sb.includes('Nhãn hòa hợp: 3/3') && sb.includes('Chất lượng túi: 3/3'), 'A P1-05: nhãn hòa hợp 3/3 và chất lượng túi 3/3'); }
   await scrollBottom(); await shot('09-p1-05-bottom'); await scrollTop();
   await reload(); await waitStep('P1-05');
@@ -790,6 +862,7 @@ async function runHappy() {
   ok(await evalJs('(() => { const m = document.querySelector(".modal.is-zoom"); const r = m.getBoundingClientRect(); const b = document.querySelector(".modal.is-zoom .modal-foot .btn").getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight && m.scrollHeight <= m.clientHeight + 1 && b.bottom <= r.bottom; })()'), 'A Modal “Ảnh lớn” vừa trọn khung 1280×720, nút Đóng không bị che');
   await shot('13-p1-07-zoom');
   await click('.modal-foot [data-modal-btn="0"]'); await waitGone('.modal'); ok(true, 'A Nút Đóng đóng modal Ảnh lớn');
+  await click('[data-action="lab-well"][data-id="A"]');
   await click('[data-action="lab-choose"][data-id="A"]');
   ok(!(await evalJs('document.querySelector(\'[data-action="lab-submit"]\').disabled')), 'A P1-07: chọn Nhóm A → mở nút Ghi nhận');
   await click('[data-action="lab-submit"]'); await waitStep('P1-08');
@@ -849,8 +922,9 @@ async function runHappy() {
   { const t = await textOf('.two-col > .sheet'); ok(t.includes('Baseline đã lưu từ Chặng 2 (P2-05)') && t.includes('đã hỗ trợ tiểu tiện'), 'A T02: baseline đã lưu + ghi nhận đã hỗ trợ tiểu tiện'); }
   await click('[data-action="t2-remeasure"]');
   await sleep(40);
-  ok((await textOf('.inline-msg.is-warn')).length > 0, 'A T02: bấm “đo lại” chỉ hiện nhắc nhở, không cắm cờ');
+  ok((await textOf('.mg-feedback.is-warn')).length > 0, 'A T02: bấm “đo lại” chỉ hiện nhắc nhở, không cắm cờ');
   { const s = await getState(); ok(s.flags.length === 0, 'A T02: đo lại không sinh cờ nào'); }
+  for (const id of ['bp', 'pulse', 'temp']) await matchPair('base', id, id);
   await click('[data-action="t2-confirm"]');
   await click('[data-action="t2-optional"]');
   await click('[data-action="t2-submit"]');
@@ -906,6 +980,16 @@ async function runHappy() {
   { const j = await getJournal(); ok(j.length === 1 && j[0].score === 54 && j[0].maxPoints === 54 && j[0].percent === 100 && j[0].status === 'DAT' && j[0].yellow === 0 && j[0].yellowResolved === 0 && j[0].yellowKept === 0 && j[0].red === 0 && j[0].missing === 0 && Array.isArray(j[0].flags) && j[0].flags.length === 0 && j[0].byChallenge.length === 4, 'A Sổ học tập: 1 lượt 54/54 100% ĐẠT, 0 cờ'); }
   await scrollTop(); await shot('22-result-dat-top');
   await scrollBottom(); await shot('23-result-dat-bottom'); await scrollTop();
+  {
+    const rp = await textOf('.result-practice');
+    ok(rp.includes('Thao tác làm tốt') && rp.includes('Mục cần luyện lại'), 'A Result: có 2 khối “Thao tác làm tốt” + “Mục cần luyện lại”');
+    ok((await evalJs('document.querySelectorAll(".result-practice .inline-msg.is-ok").length')) === 1 && (await textOf('.result-practice .inline-msg.is-ok')).includes('✓ Không có mục nào cần luyện lại.'), 'A Result: không có mục cần luyện lại');
+    ok((await evalJs('document.querySelectorAll(".practice-item").length')) === 0 && !(await evalJs('!!document.querySelector(\'[data-action="prac-quick"]\')')), 'A Result: 0 thẻ luyện lại, không có nút Luyện nhanh');
+    ok((await evalJs('document.querySelectorAll(".good-group").length')) === 4, 'A Result: đủ 4 nhóm chặng trong Thao tác làm tốt');
+    ok(rp.includes('Dụng cụ soạn mâm') && rp.includes('Đủ 18/18 dụng cụ'), 'A Result: nhóm P3 ghi nhận thêm “Dụng cụ soạn mâm · Đủ 18/18 dụng cụ”');
+    ok(!rp.includes('P2-04'), 'A Result: không đưa P2-04 vào danh sách luyện');
+    ok(rp.includes('Không cần luyện thêm'), 'A Result: ghi “Không cần luyện thêm”');
+  }
 
   await click('[data-action="result-restart"]');
   await waitStep('P1-01');
@@ -926,7 +1010,7 @@ async function runMixed() {
   await startPractice(); await waitStep('P1-01');
 
   // P1-01: Y01 trap -> fix
-  await click('[data-action="hygiene"][data-choice="trap"]');
+  await click('[data-action="hygiene"][data-id="patient"]');
   await waitSel('.flag-card.is-yellow');
   ok((await textOf('.flag-card')).includes('Cờ vàng Y01'), 'B Y01: bỏ vệ sinh tay → cờ vàng Y01');
   ok((await pill()) === 'Điểm tạm: 53/54', 'B Y01: điểm tạm 53/54');
@@ -1153,6 +1237,87 @@ async function runMixed() {
   await shot('33-b-result-top');
   await scrollBottom(); await shot('34-b-result-bottom'); await scrollTop();
 
+  // Task 5: Kết quả – Thao tác làm tốt / Mục cần luyện lại + vòng luyện ngắn sandbox
+  {
+    const ids = await evalJs('Array.from(document.querySelectorAll(".practice-item[data-practice-id]")).map(function (e) { return e.getAttribute("data-practice-id"); })');
+    ok(ids.join(',') === 'P1-01,P1-02,P1-04,P1-05,P2-01,P2-02,P2-05,P3-01,P3-03,T07', 'B Result: 10 mục cần luyện lại đúng thứ tự (' + ids.join(',') + ')');
+    ok(!ids.includes('P2-04'), 'B Result: không đưa P2-04 vào danh sách luyện');
+    ok((await textOf('[data-action="prac-quick"]')) === 'Luyện nhanh 10 mục cần luyện →', 'B Result: nút “Luyện nhanh 10 mục cần luyện →”');
+    ok((await evalJs('document.querySelectorAll(".practice-item .pi-note.is-yellow").length')) === 5, 'B Result: 5 ghi chú cờ vàng (Y01,Y02,Y05,Y06,Y08)');
+    ok((await evalJs('document.querySelectorAll(".practice-item .pi-note.is-red").length')) === 5, 'B Result: 5 ghi chú cờ đỏ (R03,R04,R05,R06,R08)');
+    ok((await evalJs('document.querySelectorAll(".practice-item .pi-note.is-missing").length')) === 1 && (await textOf('.practice-item[data-practice-id="P3-03"] .pi-note.is-missing')).includes('Thiếu dụng cụ D10') && (await textOf('.practice-item[data-practice-id="P3-03"] .pi-note.is-missing')).includes('vùng Ngoài khăn – sạch'), 'B Result: P3-03 ghi thiếu D10 – Gối kê tay (nếu cần) · vùng Ngoài khăn – sạch');
+    ok((await textOf('.practice-item[data-practice-id="P3-01"] .pi-note.is-red')).includes('Cờ đỏ R08'), 'B Result: P3-01 ghi cờ đỏ R08');
+    ok((await textOf('.practice-item[data-practice-id="T07"] .pi-note.is-blocked')).includes('Bước từng bị chặn do thiếu D12.'), 'B Result: T07 ghi bước từng bị chặn do thiếu D12');
+    const gTitles = await evalJs('Array.from(document.querySelectorAll(".result-practice .good-group .good-ch")).map(function (e) { return e.textContent.trim(); }).join(" | ")');
+    ok((await evalJs('document.querySelectorAll(".result-practice .good-group").length')) === 3 && gTitles.includes('Chặng 1') && gTitles.includes('Chặng 2') && gTitles.includes('Chặng 4') && !gTitles.includes('Chặng 3'), 'B Result: Thao tác làm tốt có 3 nhóm chặng P1/P2/P4 (không có P3) (' + gTitles + ')');
+  }
+  {
+    const rawSession = await evalJs(`sessionStorage.getItem(${JSON.stringify(SESSION_KEY)})`);
+    const rawJournal = await evalJs(`localStorage.getItem(${JSON.stringify(JOURNAL_KEY)})`);
+    const mainPill = await pill();
+    const finishPracP101 = async () => {
+      await waitSel('.practice-wrap[data-practice-step="P1-01"] .step-wrap[data-step="P1-01"]');
+      await click('[data-action="hygiene"][data-mg-mode="item"][data-mg-item="wash"]');
+      await click('[data-action="hygiene"][data-mg-mode="target"][data-id="hand"]');
+      await click('[data-action="hygiene"][data-mg-mode="target"][data-id="patient"]');
+      await waitSel('.practice-done');
+    };
+    await click('[data-action="prac-start"][data-id="P1-01"]');
+    await waitSel('.practice-wrap[data-practice-step="P1-01"] .step-wrap[data-step="P1-01"]');
+    ok((await textOf('.practice-banner')).includes('Đang luyện ngắn · không tính điểm') && (await textOf('.practice-banner')).includes('Không thay đổi điểm, cờ hay Sổ học tập'), 'B Luyện P1-01: banner nêu rõ đang luyện ngắn, không tính điểm');
+    await finishPracP101();
+    ok(await evalJs(`!!document.querySelector('.practice-done [data-action="prac-restart"]') && !!document.querySelector('.practice-done [data-action="prac-next"]') && !!document.querySelector('.practice-done [data-action="prac-exit"]')`), 'B Luyện P1-01: xong hiện “Luyện lại mục này”, “Mục tiếp theo” và “Về Kết quả”');
+    ok(await evalJs(`sessionStorage.getItem(${JSON.stringify(SESSION_KEY)})`) === rawSession, 'B Luyện P1-01: không đổi session học tập chính');
+    ok(await evalJs(`localStorage.getItem(${JSON.stringify(JOURNAL_KEY)})`) === rawJournal, 'B Luyện P1-01: không ghi Sổ học tập');
+    ok((await pill()) === mainPill, 'B Luyện P1-01: điểm/cờ trên topbar giữ nguyên (' + mainPill + ')');
+    await click('[data-action="prac-restart"]');
+    await waitSel('.practice-wrap[data-practice-step="P1-01"] .step-wrap[data-step="P1-01"]');
+    ok(!(await evalJs('!!document.querySelector(".practice-done")')), 'B Luyện P1-01: “Luyện lại mục này” chạy lại từ đầu');
+    await pressEscape();
+    await waitModal('Tạm dừng · Luyện ngắn');
+    ok((await evalJs('document.querySelectorAll(".modal-foot [data-modal-btn]").length')) === 2, 'B Luyện ngắn: Esc mở “Tạm dừng · Luyện ngắn” đúng 2 nút');
+    await click('.modal-foot [data-modal-btn="1"]');
+    await waitGone('.modal');
+    ok(await evalJs('!!document.querySelector(".practice-wrap")'), 'B Luyện ngắn: “Tiếp tục luyện” giữ nguyên trong vòng luyện');
+    await click('[data-action="open-help"]');
+    await waitModal('Trợ giúp · Luyện ngắn');
+    ok((await textOf('.modal-body')).includes('không thay đổi điểm, cờ hay Sổ học tập'), 'B Luyện ngắn: Trợ giúp nêu rõ không đổi điểm/cờ/Sổ');
+    await pressEscape(); await waitGone('.modal');
+    await finishPracP101();
+    ok(await evalJs('!!document.querySelector(".practice-wrap")'), 'B Luyện P1-01: vẫn trong vòng luyện sau khi đóng Trợ giúp');
+    await click('[data-action="prac-exit"]');
+    await waitSel('.result-wrap .result-practice');
+    ok(await evalJs(`!!document.querySelector('.practice-item[data-practice-id="P1-01"].is-done .pi-done') && document.querySelector('.practice-item[data-practice-id="P1-01"] .pi-done').textContent.includes('Đã luyện lại')`), 'B Luyện P1-01: Kết quả đánh dấu “✓ Đã luyện lại”');
+    ok((await textOf('.result-practice')).includes('1/10 mục đã luyện lại trong phiên này'), 'B Luyện P1-01: bộ đếm 1/10 mục đã luyện lại trong phiên');
+    await click('[data-action="prac-quick"]');
+    await waitSel('.practice-wrap[data-practice-step="P1-01"] .step-wrap[data-step="P1-01"]');
+    ok((await textOf('.practice-banner')).includes('Mục 1/10') && (await textOf('.practice-banner')).includes('P1-01'), 'B Luyện nhanh: bắt đầu từ mục 1/10 · P1-01');
+    await finishPracP101();
+    ok((await textOf('.practice-done [data-action="prac-next"]')).includes('P1-02'), 'B Luyện nhanh: nút mục tiếp theo ghi P1-02');
+    await click('[data-action="prac-next"]');
+    await waitSel('.practice-wrap[data-practice-step="P1-02"] .step-wrap[data-step="P1-02"]');
+    await click('.practice-banner [data-action="prac-exit"]');
+    await waitSel('.result-wrap .result-practice');
+    await reload();
+    await waitSel('.result-wrap');
+    ok(!(await evalJs(`!!document.querySelector('.practice-item[data-practice-id="P1-01"].is-done')`)), 'B Luyện ngắn: tải lại trang mất dấu “✓ Đã luyện lại” (chỉ trong RAM)');
+    ok((await textOf('.result-practice')).includes('0/10 mục đã luyện lại trong phiên này'), 'B Luyện ngắn: sau tải lại bộ đếm về 0/10');
+    // Giả lập mâm thiếu D12 (đã từng chặn T07) để kiểm ghi chú chặn trong sandbox
+    await evalJs(`(() => { const s = JSON.parse(sessionStorage.getItem(${JSON.stringify(SESSION_KEY)})); delete s.tray.qty.D12; delete s.tray.collected.D12; sessionStorage.setItem(${JSON.stringify(SESSION_KEY)}, JSON.stringify(s)); return true; })()`);
+    await reload();
+    await waitSel('.result-wrap .result-practice');
+    await click('[data-action="prac-start"][data-id="T07"]');
+    await waitSel('.practice-wrap[data-practice-step="T07"] .practice-blocked-note');
+    ok(await evalJs(`!!document.querySelector('.practice-blocked-note [data-action="prac-open"][data-id="P3-03"]') && !document.querySelector('.step-wrap[data-step="T07"]')`), 'B Luyện T07: sandbox thiếu D12 → nêu bước cần dụng cụ + nút P3-03, không mở step');
+    await click('[data-action="prac-open"][data-id="P3-03"]');
+    await waitSel('.practice-wrap[data-practice-step="P3-03"] .step-wrap[data-step="P3-03"]');
+    ok(true, 'B Luyện T07: bấm “P3-03 · soạn mâm” mở thẳng bước P3-03 trong sandbox');
+    await evalJs(`sessionStorage.setItem(${JSON.stringify(SESSION_KEY)}, ${JSON.stringify(rawSession)}); true`);
+    await reload();
+    await waitSel('.result-wrap .result-practice');
+    ok(await evalJs(`!!document.querySelector('.practice-item[data-practice-id="T07"] .pi-note.is-blocked') && !document.querySelector('.practice-wrap')`), 'B Luyện ngắn: trả lại session gốc → Kết quả hiển thị lại bình thường');
+  }
+
   await click('[data-action="open-flags"]');
   await waitSel('.modal');
   ok((await textOf('.modal-title')).includes('Cờ đã ghi trong lượt (🟡 5 · 🔴 5)'), 'B Modal cờ: tiêu đề (🟡 5 · 🔴 5)');
@@ -1203,10 +1368,11 @@ async function runP4Flags() {
   await waitStep('T02');
   ok((await flag('R09')).status === 'recorded', 'C R09 đã ghi (recorded)');
 
-  // T02: Y09 -> confirm resolves
+  // T02: Y09 -> ghép 3 cặp + confirm resolves
   await click('[data-action="t2-submit"]');
   await waitSel('.flag-card.is-yellow');
   ok((await flag('Y09')).status === 'open', 'C Y09 mở khi chưa xác nhận baseline');
+  for (const id of ['bp', 'pulse', 'temp']) await matchPair('base', id, id);
   await click('[data-action="t2-confirm"]');
   ok((await flag('Y09')).status === 'resolved', 'C Y09 đã sửa bằng xác nhận baseline');
   await click('[data-action="t2-submit"]'); await waitStep('T03');
@@ -1246,8 +1412,8 @@ async function runP4Flags() {
   await waitStep('T07');
   ok((await flag('Y12')).status === 'resolved', 'C Y12 đã sửa ở 60%');
 
-  // T07: R11 flush first
-  await click('[data-action="seq-pick"][data-id="flush"]');
+  // T07: R11 sai thứ tự mặc định
+  await click('[data-action="seq-submit"]');
   await redClose('C', 'R11', ['Thao tác đúng kế tiếp', 'Mở khóa dây truyền']);
   await waitStep('T08');
 
@@ -1258,6 +1424,7 @@ async function runP4Flags() {
   await waitSel('.flag-card.is-yellow');
   ok((await flag('Y13')).status === 'open', 'C Y13 mở khi chưa lót giấy tay');
   await click('[data-action="t8-paper"]');
+  await click('[data-action="t8-place"][data-id="under-arm"]');
   await click('[data-action="t8-submit"]');
   await waitStep('T09');
   ok((await flag('Y13')).status === 'resolved', 'C Y13 đã sửa bằng lót giấy tay');
@@ -1292,25 +1459,26 @@ async function runP4Flags() {
   await redClose('C', 'R15', ['chưa căng da', 'góc đâm kim 15°', 'chưa luồn kim 2/3']);
   await waitStep('T14');
 
-  // T14: Y15 wrong garrot -> correct seq resolves
-  await click('[data-action="seq-pick"][data-id="garrot"]');
-  await sleep(60);
+  // T14: Y15 sai thứ tự mặc định -> sắp lại đúng resolves
+  await click('[data-action="seq-submit"]');
+  await waitSel('.flag-card.is-yellow');
   ok((await flag('Y15')).status === 'open' && (await curStepId()) === 'T14', 'C Y15 mở (sai thứ tự rút máu), vẫn ở T14');
-  ok((await evalJs('document.querySelectorAll(".seq-chip.is-done").length')) === 0, 'C Y15: tiến độ 0 (chưa đúng thao tác nào)');
-  for (const id of ['retract', 'flash', 'garrot']) await click(`[data-action="seq-pick"][data-id="${id}"]`);
+  ok((await textOf('.mg-feedback.is-warn')).length > 0, 'C Y15: báo sai thứ tự trong khung phản hồi');
+  await orderKit('ord', await sequenceIds('T14'));
+  await click('[data-action="seq-submit"]');
   await waitStep('T15');
   ok((await flag('Y15')).status === 'resolved', 'C Y15 đã sửa bằng đúng thứ tự');
 
-  // T15: R16 connect first
-  await click('[data-action="seq-pick"][data-id="connect"]');
-  await redClose('C', 'R16', []);
+  // T15: R16 sai thứ tự mặc định
+  await click('[data-action="seq-submit"]');
+  await redClose('C', 'R16', ['Thao tác đúng kế tiếp', 'Tháo bơm tiêm (giữ kim cố định)']);
   await waitStep('T16');
 
-  // T16: Y16 full -> slow
+  // T16: Y16 full -> giữ nút mở từ từ
   await click('[data-action="rate-pick"][data-id="full"]');
   await waitSel('.flag-card.is-yellow');
   ok((await flag('Y16')).status === 'open', 'C Y16 mở (mở khóa hết cỡ)');
-  await click('[data-action="rate-pick"][data-id="slow"]');
+  await holdKit('knob');
   await waitStep('T17');
   ok((await flag('Y16')).status === 'resolved', 'C Y16 đã sửa bằng mở từ từ');
 
@@ -1320,10 +1488,12 @@ async function runP4Flags() {
   await waitStep('T18');
 
   // T18: Y17 forget -> correct
-  await click('[data-action="glove-pick"][data-id="forget"]');
+  await click('[data-action="glove-pick"][data-mg-mode="item"][data-mg-item="forget"]');
+  await click('[data-action="glove-pick"][data-mg-mode="target"][data-mg-target="bin"]');
   await waitSel('.flag-card.is-yellow');
-  ok((await flag('Y17')).status === 'open', 'C Y17 mở (quên tháo găng)');
-  await click('[data-action="glove-pick"][data-id="correct"]');
+  ok((await flag('Y17')).status === 'open' && (await curStepId()) === 'T18', 'C Y17 mở (quên tháo găng), vẫn ở T18');
+  await click('[data-action="glove-pick"][data-mg-mode="item"][data-mg-item="correct"]');
+  await click('[data-action="glove-pick"][data-mg-mode="target"][data-mg-target="bin"]');
   await waitStep('T19');
   ok((await flag('Y17')).status === 'resolved', 'C Y17 đã sửa');
 
@@ -1341,13 +1511,14 @@ async function runP4Flags() {
   await waitStep('T21');
   ok((await flag('Y18')).status === 'resolved', 'C Y18 đã sửa ở 20 giọt/phút');
 
-  // T21: Y19 report only -> +2 correct
-  await click('[data-action="adv-toggle"][data-id="report"]');
+  // T21: Y19 xếp thiếu -> xếp đủ resolves
+  await placeSort('adv', 'report', 'advise');
   await click('[data-action="adv-submit"]');
   await waitSel('.flag-card.is-yellow');
-  ok((await flag('Y19')).status === 'open', 'C Y19 mở (dặn dò thiếu)');
-  await click('[data-action="adv-toggle"][data-id="no-adjust"]');
-  await click('[data-action="adv-toggle"][data-id="protect"]');
+  ok((await flag('Y19')).status === 'open' && (await curStepId()) === 'T21', 'C Y19 mở (dặn dò thiếu), vẫn ở T21');
+  await placeSort('adv', 'no-adjust', 'advise');
+  await placeSort('adv', 'protect', 'advise');
+  await placeSort('adv', 'ignore-mild', 'avoid');
   await click('[data-action="adv-submit"]');
   await waitStep('T22');
   ok((await flag('Y19')).status === 'resolved', 'C Y19 đã sửa đủ 3 ý');
@@ -1356,8 +1527,10 @@ async function runP4Flags() {
   await click('[data-action="comf-submit"]');
   await waitSel('.flag-card.is-yellow');
   ok((await flag('Y20')).status === 'open', 'C Y20 mở (chưa báo xong/chưa hỗ trợ tiện nghi)');
-  await click('[data-action="comf-toggle"][data-id="report"]');
-  await click('[data-action="comf-toggle"][data-id="comfort"]');
+  for (const id of ['report', 'comfort']) {
+    await click(`[data-action="comf-pick"][data-mg-mode="item"][data-mg-item="${id}"]`);
+    await click(`[data-action="comf-pick"][data-mg-mode="target"][data-mg-target="${id}"]`);
+  }
   await click('[data-action="comf-submit"]');
   await waitStep('T23');
   ok((await flag('Y20')).status === 'resolved', 'C Y20 đã sửa đủ 2 việc');
@@ -1402,6 +1575,16 @@ async function runP4Flags() {
     ok(j[0].byChallenge.map((b) => b.id + ':' + b.score + '/' + b.max + ':' + b.yellow + ':' + b.red).join(',') === 'P1:8/8:0:0,P2:4/4:0:0,P3:19/19:0:0,P4:11/23:12:11', 'C Sổ học tập byChallenge đúng'); }
   await shot('36-c-result-top');
   await scrollBottom(); await shot('37-c-result-bottom'); await scrollTop();
+
+  {
+    const idsC = await evalJs('Array.from(document.querySelectorAll(".practice-item[data-practice-id]")).map(function (e) { return e.getAttribute("data-practice-id"); })');
+    ok(idsC.join(',') === 'T01,T02,T03,T04,T05,T06,T07,T08,T09,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23', 'C Result: 23 mục cần luyện lại đúng thứ tự T01–T23');
+    ok((await textOf('[data-action="prac-quick"]')) === 'Luyện nhanh 23 mục cần luyện →', 'C Result: nút “Luyện nhanh 23 mục cần luyện →”');
+    const gTitlesC = await evalJs('Array.from(document.querySelectorAll(".result-practice .good-group .good-ch")).map(function (e) { return e.textContent.trim(); }).join(" | ")');
+    ok((await evalJs('document.querySelectorAll(".result-practice .good-group").length')) === 3 && gTitlesC.includes('Chặng 1') && gTitlesC.includes('Chặng 2') && gTitlesC.includes('Chặng 3') && !gTitlesC.includes('Chặng 4'), 'C Result: Thao tác làm tốt có 3 nhóm chặng P1/P2/P3 (không có P4) (' + gTitlesC + ')');
+    const exC = await textOf('.result-practice .good-group .is-extra');
+    ok(exC.includes('Dụng cụ soạn mâm') && exC.includes('Đủ 18/18 dụng cụ'), 'C Result: nhóm P3 có “Dụng cụ soạn mâm · Đủ 18/18 dụng cụ” (' + exC + ')');
+  }
 
   await click('[data-action="open-flags"]');
   await waitSel('.modal');

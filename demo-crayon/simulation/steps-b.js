@@ -3,6 +3,7 @@
   'use strict';
   var U = window.NPSimUI;
   var E = window.NPSimEngine;
+  var MG = window.MG;
   var S = window.NPSimSteps = window.NPSimSteps || {};
   var esc = U.esc;
 
@@ -40,37 +41,60 @@
   // =====================================================================
   // BƯỚC 5 – P1-05 · Kiểm tra túi máu và nhãn hòa hợp
   // =====================================================================
+  function listLabel(list, id) {
+    var out = id;
+    (list || []).forEach(function (x) { if (x.id === id) out = x.plain || x.label || id; });
+    return out;
+  }
+  function p1_05Specs(step) {
+    return {
+      label: {
+        left: step.labelChecks.map(function (c) { return { id: c.id, label: c.label, sub: 'Nhãn túi: ' + c.bag, plain: c.label }; }),
+        right: step.labelChecks.map(function (c) { return { id: c.id, label: c.chart }; }),
+        shuffle: true, shuffleSeed: 23,
+        leftLabel: 'Nhãn túi máu', rightLabel: 'Hồ sơ / y lệnh'
+      }
+    };
+  }
+
   S['P1-05'] = {
     render: function (ctx) {
       var step = ctx.step, content = ctx.content;
       var st = ctx.api.stepState('P1-05');
-      st.label = st.label || {}; st.quality = st.quality || {};
+      var specs = p1_05Specs(step);
       var bag = content.caseData.bloodBag;
-      var labelDone = step.labelChecks.filter(function (c) { return st.label[c.id]; }).length;
-      var qualDone = step.qualityChecks.filter(function (c) { return st.quality[c.id]; }).length;
-
-      var labelRows = step.labelChecks.map(function (c) {
-        var done = !!st.label[c.id];
-        return '<tr class="' + (done ? 'is-done' : '') + '"><td class="dt-label">' + esc(c.label) + '</td><td class="dt-val">' + esc(c.bag) + '</td><td class="dt-val">' + esc(c.chart) + '</td>' +
-          '<td style="text-align:right;white-space:nowrap">' + (done ? '<span class="cr-mark">✓ Khớp</span>' : '<button type="button" class="btn btn-secondary btn-sm" data-action="bag-label" data-id="' + c.id + '">Đối chiếu</button>') + '</td></tr>';
-      }).join('');
+      var observeHtml = MG.observe(st, 'qual', {
+        sceneHtml: bagSvg(bag), sceneCls: 'mg-scene bag-scene', action: 'bag-quality', idAttr: 'data-id',
+        legend: 'Chạm từng vùng trên túi để đánh dấu đã soi (bật/tắt). Đủ 3 vùng rồi hoàn tất kiểm tra.',
+        items: [
+          { id: 'khongThung', label: 'Cổng / đường hàn', sub: 'Soi thủng, rò rỉ', x: 50, y: 86 },
+          { id: 'khongVonCuc', label: 'Dịch trong túi', sub: 'Soi vón cục', x: 50, y: 23 },
+          { id: 'khongDoiMau', label: 'Màu dịch', sub: 'Soi đổi màu bất thường', x: 80, y: 72 }
+        ]
+      });
+      var matchHtml = MG.match(st, 'label', specs.label);
+      var links = MG.comp(st, 'label').links || {};
+      var marked = MG.comp(st, 'qual').marked || {};
+      var labelDone = step.labelChecks.filter(function (c) { return links[c.id] === c.id; }).length;
+      var qualDone = step.qualityChecks.filter(function (c) { return !!marked[c.id]; }).length;
 
       var qualRows = step.qualityChecks.map(function (c) {
-        var done = !!st.quality[c.id];
+        var done = !!marked[c.id];
         return '<div class="check-row' + (done ? ' is-done' : '') + '"><span>' + esc(c.label) + '</span>' +
-          (done ? '<span class="cr-mark">✓ Đạt</span>' : '<button type="button" class="btn btn-secondary btn-sm" data-action="bag-quality" data-id="' + c.id + '">Kiểm tra</button>') + '</div>';
+          '<span class="cr-mark"' + (done ? '' : ' style="color:var(--ink-3)"') + '>' + (done ? '✓ Đã soi' : 'Chưa soi') + '</span></div>';
       }).join('');
 
-      return '<div class="two-col is-even">' +
+      var html = '<div class="two-col is-even">' +
         '<div class="sheet bag-figure">' +
           '<div class="eyebrow" style="align-self:flex-start">Túi máu thực tế trước khi nối dây</div>' +
-          bagSvg(bag) +
+          '<div style="width:100%;max-width:290px">' + observeHtml + '</div>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="bag-zoom">' + U.icon('zoom') + ' Soi túi lớn</button>' +
           '<div class="bag-caption">Hình vẽ mô phỏng túi máu hư cấu · Không dùng ảnh thật</div>' +
         '</div>' +
         '<div class="stack">' +
           '<div class="sheet">' +
             '<div class="panel-title"><span class="num">A</span>' + esc(step.labels.labelTitle.replace(/^A\.\s*/, '')) + '</div>' +
-            '<table class="doc-table"><thead><tr><th>Nội dung</th><th>Nhãn túi máu</th><th>Hồ sơ / y lệnh</th><th></th></tr></thead><tbody>' + labelRows + '</tbody></table>' +
+            matchHtml +
           '</div>' +
           '<div class="sheet">' +
             '<div class="panel-title"><span class="num">B</span>' + esc(step.labels.qualityTitle.replace(/^B\.\s*/, '')) + '</div>' +
@@ -82,24 +106,53 @@
         '<div class="sb-status">Nhãn hòa hợp: <b>' + labelDone + '/' + step.labelChecks.length + '</b> · Chất lượng túi: <b>' + qualDone + '/' + step.qualityChecks.length + '</b></div>' +
         '<button type="button" class="btn btn-primary" data-action="bag-submit">' + esc(step.labels.submit) + ' →</button>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Kiểm tra túi máu',
+        guide: 'Soi túi máu trên hình (chạm 3 vùng để đánh dấu), rồi ghép từng mục “Nhãn túi máu” với “Hồ sơ / y lệnh”.',
+        feedback: st.fb,
+        remember: 'Đối chiếu đủ 3 mục nhãn và soi đủ 3 dấu hiệu chất lượng trước khi nối dây.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step;
       var st = ctx.api.stepState('P1-05');
-      st.label = st.label || {}; st.quality = st.quality || {};
-      if (action === 'bag-label') {
-        st.label[el.getAttribute('data-id')] = true;
+      var specs = p1_05Specs(step);
+      var r = MG.action(action, el, ctx, st, { label: specs.label, qual: {} });
+      if (r) {
+        if (r.kind === 'match') {
+          if (r.op === 'select') {
+            st.fb = r.left
+              ? { kind: 'info', text: 'Đã chọn “' + listLabel(specs.label.left, r.left) + '” — chạm ô tương ứng ở cột “Hồ sơ / y lệnh”.' }
+              : { kind: 'info', text: 'Đã bỏ chọn.' };
+          } else if (r.op === 'need-left') {
+            st.fb = { kind: 'warn', text: 'Hãy chọn một mục ở cột “Nhãn túi máu” trước.' };
+          } else if (r.op === 'link') {
+            st.fb = { kind: 'info', text: 'Đã ghép: ' + listLabel(specs.label.left, r.left) + ' ↔ ' + listLabel(specs.label.right, r.right) + '.' };
+          } else if (r.op === 'unlink') {
+            st.fb = { kind: 'info', text: 'Đã bỏ ghép: ' + listLabel(specs.label.left, r.left) + '.' };
+          }
+        } else if (r.kind === 'observe') {
+          var qName = listLabel(step.qualityChecks, r.item);
+          st.fb = { kind: 'info', text: r.marked ? 'Đã đánh dấu đã soi: ' + qName + '.' : 'Đã bỏ đánh dấu: ' + qName + '.' };
+        }
         ctx.api.refresh();
         return true;
       }
-      if (action === 'bag-quality') {
-        st.quality[el.getAttribute('data-id')] = true;
-        ctx.api.refresh();
+      if (action === 'bag-zoom') {
+        var bag = ctx.content.caseData.bloodBag;
+        U.openModal({
+          kind: 'zoom', dismissable: true,
+          bodyHtml: '<div style="max-width:340px;margin:0 auto">' + bagSvg(bag) + '</div>',
+          buttons: [{ label: 'Đóng', variant: 'btn-secondary' }]
+        });
         return true;
       }
       if (action === 'bag-submit') {
-        var missL = step.labelChecks.filter(function (c) { return !st.label[c.id]; });
-        var missQ = step.qualityChecks.filter(function (c) { return !st.quality[c.id]; });
+        var links = MG.comp(st, 'label').links || {};
+        var marked = MG.comp(st, 'qual').marked || {};
+        var missL = step.labelChecks.filter(function (c) { return links[c.id] !== c.id; });
+        var missQ = step.qualityChecks.filter(function (c) { return !marked[c.id]; });
         var flags = [];
         if (missL.length) {
           flags.push(ctx.api.issueRed('R05', {
@@ -198,13 +251,12 @@
         invalidMsg = '<div class="inline-msg is-warn">⚠ Còn thiếu hoặc chưa đúng: ' + esc(invalid.map(function (k) { return LABEL_FIELD_NAMES[k] || k; }).join(' · ')) + '.</div>';
       }
 
-      return '<div class="two-col is-even">' +
+      var html = '<div class="two-col is-even">' +
         '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">6</span>Ghi 4 thông tin bắt buộc lên túi máu</div>' +
           '<div class="form-grid">' + fieldsHtml + '</div>' +
           invalidMsg + flagHtml +
           '<div class="row between">' +
-            '<span class="small muted">' + esc(step.hint) + '</span>' +
             '<button type="button" class="btn btn-primary" data-action="label-submit" ' + (locked ? 'disabled' : '') + '>' + esc(step.labels.submit) + (editing ? ' (lần sửa)' : '') + '</button>' +
           '</div>' +
         '</div>' +
@@ -214,6 +266,13 @@
           '<p class="small muted">Thông tin trên nhãn sẽ được đối chiếu ở cổng an toàn cuối chặng.</p>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Ghi nhãn túi máu',
+        guide: 'Ghi đủ 4 thông tin bắt buộc lên nhãn túi máu: họ tên và năm sinh, giờ truyền máu, số giọt, điều dưỡng thực hiện.',
+        feedback: st.fb,
+        remember: 'Nhãn túi máu cần đủ 4 thông tin: họ tên và năm sinh, giờ truyền, số giọt, điều dưỡng thực hiện.',
+        hint: step.hint
+      });
     },
     input: function (field, value, ctx) {
       var st = ctx.api.stepState('P1-06');
@@ -287,34 +346,62 @@
     render: function (ctx) {
       var step = ctx.step;
       var st = ctx.api.stepState('P1-07');
-      var opts = step.options.map(function (o, i) {
-        var on = st.choice === o.id;
-        return '<button type="button" class="mcq-opt' + (on ? ' is-on' : '') + '" data-action="lab-choose" data-id="' + esc(o.id) + '" aria-pressed="' + on + '">' +
-          '<span class="mcq-key">' + String.fromCharCode(65 + i) + '</span><span>' + esc(o.text) + '</span></button>';
-      }).join('');
-      return '<div class="two-col">' +
+      var observeHtml = MG.observe(st, 'wells', {
+        sceneHtml: '<img src="' + esc(step.image) + '" alt="Card test nhóm máu hư cấu của Trịnh Văn B – 1984: ba giếng Anti-A, Anti-B, Control" width="800" height="480">',
+        sceneCls: 'mg-scene', action: 'lab-well', idAttr: 'data-id', legend: false,
+        items: [
+          { id: 'A', label: 'Anti-A', sub: 'Giếng trái', x: 21.25, y: 36.7 },
+          { id: 'B', label: 'Anti-B', sub: 'Giếng giữa', x: 50, y: 36.7 },
+          { id: 'C', label: 'Control', sub: 'Giếng phải', x: 78.75, y: 36.7 }
+        ]
+      });
+      var choiceHtml = MG.choice(st, 'ans', {
+        options: step.options.map(function (o, i) { return { id: o.id, label: o.text, letter: String.fromCharCode(65 + i) }; }),
+        action: 'lab-choose', idAttr: 'data-id', cols: 2, label: 'Đáp án nhóm máu'
+      });
+      var pick = MG.comp(st, 'ans').pick;
+      var html = '<div class="two-col">' +
         '<div class="stack">' +
           '<div class="lab-frame">' +
-            '<img src="' + esc(step.image) + '" alt="Card test nhóm máu hư cấu của Trịnh Văn B – 1984: ba giếng Anti-A, Anti-B, Control" width="800" height="480">' +
+            observeHtml +
             '<button type="button" class="lab-zoom" data-action="lab-zoom">' + U.icon('zoom') + ' Ảnh lớn</button>' +
           '</div>' +
-          '<div class="lab-tag">Card mô phỏng · dữ liệu hư cấu · bấm “Ảnh lớn” để soi 3 giếng</div>' +
+          '<div class="lab-tag">Card mô phỏng · dữ liệu hư cấu · chạm 3 giếng trên card để đánh dấu ngưng kết · bấm “Ảnh lớn” để soi kỹ</div>' +
         '</div>' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Câu hỏi · chọn 1 đáp án</div>' +
           '<h2 style="font-size:20px;line-height:1.35">' + esc(step.question) + '</h2>' +
-          '<div class="mcq-list" role="group" aria-label="Đáp án nhóm máu">' + opts + '</div>' +
-          '<button type="button" class="btn btn-primary btn-block" data-action="lab-submit" ' + (st.choice ? '' : 'disabled') + '>' + esc(step.labels.submit) + '</button>' +
-          '<p class="small muted">' + esc(step.hint) + '</p>' +
+          choiceHtml +
+          '<button type="button" class="btn btn-primary btn-block" data-action="lab-submit" ' + (pick ? '' : 'disabled') + '>' + esc(step.labels.submit) + '</button>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Đọc test nhóm máu',
+        guide: 'Quan sát card test: chạm các giếng có ngưng kết để đánh dấu (bật/tắt), bấm “Ảnh lớn” nếu cần soi kỹ, rồi chọn kết luận nhóm máu và bấm “' + step.labels.submit + '”.',
+        feedback: st.fb,
+        remember: 'Anti-A (+) → Nhóm A; Anti-B (+) → Nhóm B; cả hai (+) → AB; không ngưng kết → O. Control phải (−).',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step;
       var st = ctx.api.stepState('P1-07');
-      if (action === 'lab-choose') {
-        st.choice = el.getAttribute('data-id');
-        ctx.api.refresh();
+      var wellNames = { A: 'Anti-A', B: 'Anti-B', C: 'Control' };
+      var optText = {};
+      step.options.forEach(function (o) { optText[o.id] = o.text; });
+      var r = MG.action(action, el, ctx, st, { wells: {}, ans: {} });
+      if (r) {
+        if (r.kind === 'observe') {
+          var wName = wellNames[r.item] || r.item;
+          st.fb = { kind: 'info', text: r.marked ? 'Đã đánh dấu giếng ' + wName + '.' : 'Đã bỏ đánh dấu giếng ' + wName + '.' };
+          ctx.api.refresh();
+          return true;
+        }
+        if (r.kind === 'choice') {
+          st.fb = { kind: 'info', text: 'Đã chọn “' + (optText[r.item] || r.item) + '” — bấm “' + step.labels.submit + '” để kiểm tra.' };
+          ctx.api.refresh();
+          return true;
+        }
         return true;
       }
       if (action === 'lab-zoom') {
@@ -326,13 +413,22 @@
         return true;
       }
       if (action === 'lab-submit') {
-        if (!st.choice) return true;
-        if (st.choice === step.correctOptionId) {
+        var pick = MG.comp(st, 'ans').pick;
+        if (!pick) return true;
+        var marked = MG.comp(st, 'wells').marked || {};
+        var markedIds = ['A', 'B', 'C'].filter(function (k) { return !!marked[k]; });
+        if (!markedIds.length) {
+          st.fb = { kind: 'warn', text: 'Hãy chạm giếng có ngưng kết trên card để đánh dấu trước khi xác nhận.' };
+          ctx.api.refresh();
+          return true;
+        }
+        var correctMark = marked.A && !marked.B && !marked.C;
+        if (pick === step.correctOptionId && correctMark) {
           ctx.api.complete('Chính xác: Anti-A (+) → Nhóm A ✓');
           return true;
         }
-        var chosen = st.choice;
-        step.options.forEach(function (o) { if (o.id === st.choice) chosen = o.text; });
+        var chosen = optText[pick] || pick;
+        if (!correctMark) chosen += ' · đánh dấu: ' + markedIds.map(function (k) { return wellNames[k]; }).join(', ');
         var msg = step.redRules.R07.replace('{chosen}', chosen);
         var flag = ctx.api.issueRed('R07', { message: msg });
         ctx.api.refresh();
@@ -423,7 +519,7 @@
       var remaining = fr.rows.filter(function (r) { return !st.confirmed[r.id]; }).map(function (r) { return r.order + '. ' + r.label; });
       var gate = step.safetyGate;
 
-      return '<div class="fr-layout">' +
+      var html = '<div class="fr-layout">' +
         '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">8</span>' + esc(fr.title) + '</div>' +
           '<p class="small muted" style="margin-top:-6px">' + esc(fr.note) + '</p>' +
@@ -448,6 +544,13 @@
         '<div class="sb-status">Đã xác nhận <b>' + confirmedCount + '/' + fr.rows.length + '</b> dòng' + (remaining.length ? ' · Còn thiếu: ' + esc(remaining.join(' · ')) : ' · Phiếu đã đủ 5 dòng') + '</div>' +
         '<button type="button" class="btn btn-primary" data-action="fr-submit" ' + (confirmedCount === fr.rows.length ? '' : 'disabled') + '>' + esc(gate.cta) + ' →</button>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Phiếu “5 đúng”',
+        guide: 'Với mỗi dòng “5 đúng”: chọn dòng, gắn ≥ 2 bằng chứng từ ≥ 2 nguồn khác nhau rồi xác nhận. Đủ 5 dòng mới chốt phiếu.',
+        feedback: st.fb,
+        remember: 'Mỗi dòng “5 đúng” cần ≥ 2 bằng chứng từ ≥ 2 nguồn khác nhau và tự xác nhận.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step;

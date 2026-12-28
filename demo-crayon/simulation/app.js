@@ -12,6 +12,8 @@
   var topbarEl, viewEl, disclaimerEl;
   var state = null;
   var lastKey = '';
+  var practice = null;        // phiên luyện ngắn trong RAM: { items, idx, stepId, step, state, done, msg, gen }
+  var practiceDone = {};      // stepId -> true (chỉ trong RAM, mất khi tải lại)
 
   // ------------------------------------------------------------------ utils
   function chapters() { return [content.challenge1, content.challenge2, content.challenge3, content.challenge4]; }
@@ -34,11 +36,27 @@
   }
   function pctText(v) { return String(v == null ? 0 : v).replace('.', ','); }
 
+  function findStepDef(stepId) {
+    var cs = chapters();
+    for (var ci = 0; ci < cs.length; ci++) {
+      var list = cs[ci].steps || [];
+      for (var si = 0; si < list.length; si++) {
+        if (list[si].id === stepId) return { chapterIndex: ci, chapter: cs[ci], step: list[si], index: si };
+      }
+    }
+    return null;
+  }
+  function stepPoints(step) {
+    if (!step) return 0;
+    return typeof step.points === 'number' ? step.points : (/^P1-/.test(step.id) ? 1 : 0);
+  }
+
   // ------------------------------------------------------------------ state
   function newSession(screen) {
     var s = E.createState(content, { full: true });
     s.screen = screen || 'briefing';
     s.startedAt = new Date().toISOString();
+    s.blockedHistory = [];
     return s;
   }
 
@@ -60,6 +78,13 @@
         stepTitle: step.title,
         missing: missing.map(function (m) { return { id: m.id, text: m.text, need: m.need, have: m.have, optional: !!m.optional }; })
       };
+      var hist = state.blockedHistory || (state.blockedHistory = []);
+      var rec = { stepId: step.id, stepTitle: step.title, missing: state.blocked.missing };
+      var found = false;
+      for (var i = 0; i < hist.length; i++) {
+        if (hist[i].stepId === step.id) { hist[i] = rec; found = true; break; }
+      }
+      if (!found) hist.push(rec);
     }
   }
 
@@ -169,30 +194,37 @@
   function lastStoppedStep() { return { challengeIndex: state.challengeIndex, stepIndex: state.stepIndex }; }
 
   // ------------------------------------------------------------------ red flags
-  function showRed(flag, opts) {
+  function showRedCore(flag, opts) {
     opts = opts || {};
+    var isPractice = !!opts.practice;
     var extraHtml = (flag.extra ? '<div class="inline-msg is-red" style="margin-top:8px"><span><b>Chi tiết:</b>&nbsp;' + esc(flag.extra) + '</span></div>' : '') + (opts.extraHtml || '');
+    var note = 'Cờ đỏ không trừ điểm nhưng được giữ tới cuối màn: chỉ cần ≥ 1 cờ đỏ là RỚT, bất kể điểm số. Bạn không được sửa cờ đỏ.';
+    if (isPractice) note = 'Đang luyện ngắn – không tính điểm: cờ này chỉ ghi trong bản luyện, không ảnh hưởng lượt chính. ' + note;
     U.openModal({
       kind: 'red', ico: '✗',
       title: 'Cờ đỏ ' + flag.id + ' · ' + flag.short,
       bodyHtml: '<p>' + esc(flag.message) + '</p>' + extraHtml,
-      note: 'Cờ đỏ không trừ điểm nhưng được giữ tới cuối màn: chỉ cần ≥ 1 cờ đỏ là RỚT, bất kể điểm số. Bạn không được sửa cờ đỏ.',
+      note: note,
       onClose: opts.onClose,
       buttons: [{ label: 'Đã hiểu – tiếp tục', variant: 'btn-danger' }]
     });
   }
 
-  function showRedSequence(ids, done) {
+  function showRed(flag, opts) { showRedCore(flag, opts); }
+
+  function showRedSequenceFor(st, ids, done, isPractice) {
     var queue = ids.slice();
     function next() {
       if (!queue.length) { if (done) done(); return; }
       var id = queue.shift();
-      var flag = E.findFlag(state, id);
+      var flag = E.findFlag(st, id);
       if (!flag) { next(); return; }
-      showRed(flag, { onClose: next });
+      showRedCore(flag, isPractice ? { practice: true, onClose: next } : { onClose: next });
     }
     next();
   }
+
+  function showRedSequence(ids, done) { showRedSequenceFor(state, ids, done, false); }
 
   // ------------------------------------------------------------------ api cho các bước
   var api = {
@@ -217,6 +249,214 @@
 
   function ctxFor(step) {
     return { state: state, step: step, content: content, api: api };
+  }
+
+  // ------------------------------------------------------------------ luyện ngắn (Chặng 5)
+  function practicePlan(ev) {
+    var cs = chapters();
+    var totalTools = ((content.tray && content.tray.items) || []).filter(function (it) { return !it.distractor; }).length;
+    var good = [];
+    cs.forEach(function (ch, ci) {
+      var doneSteps = (ch.steps || []).filter(function (st) {
+        if (st.id === 'P2-04' || stepPoints(st) <= 0 || !state.completed[st.id]) return false;
+        return !state.flags.some(function (f) { return f.stepId === st.id; });
+      }).map(function (st) { return { code: st.id, title: st.title, order: st.order }; });
+      var extra = [];
+      if (ch.phaseId === 'P3' && state.tray && state.tray.submitted && ev && ev.missingCount === 0) {
+        extra.push({ code: 'P3', title: 'Dụng cụ soạn mâm', text: 'Đủ ' + totalTools + '/' + totalTools + ' dụng cụ' });
+      }
+      if (doneSteps.length || extra.length) {
+        good.push({ chapterIndex: ci, title: 'Chặng ' + (ci + 1) + ' · ' + ch.title, steps: doneSteps, extra: extra });
+      }
+    });
+
+    var map = {};
+    function ensure(stepId) {
+      if (map[stepId]) return map[stepId];
+      var info = findStepDef(stepId);
+      if (!info) return null;
+      map[stepId] = {
+        stepId: stepId, code: stepId, title: info.step.title,
+        chapterIndex: info.chapterIndex, chapterTitle: info.chapter.title,
+        order: info.step.order, index: info.index,
+        notes: [], blockedMissing: null
+      };
+      return map[stepId];
+    }
+    state.flags.forEach(function (f) {
+      if (f.stepId === 'P2-04') return;
+      var it = ensure(f.stepId);
+      if (!it) return;
+      if (f.kind === 'yellow') {
+        it.notes.push({ kind: 'yellow', text: 'Cờ vàng ' + f.id + ' · ' + (f.status === 'resolved' ? 'đã sửa' : 'chưa sửa') });
+      } else {
+        it.notes.push({ kind: 'red', text: 'Cờ đỏ ' + f.id + ' · lỗi điểm liệt, không sửa' });
+      }
+    });
+    ((ev && ev.missingTools) || []).forEach(function (m) {
+      var sid = m.zone === 'trong-khan-vo-khuan' ? 'P3-02' : 'P3-03';
+      var it = ensure(sid);
+      if (!it) return;
+      var zdef = null;
+      ((content.tray && content.tray.zones) || []).forEach(function (z) { if (z.id === m.zone) zdef = z; });
+      it.notes.push({
+        kind: 'missing',
+        text: 'Thiếu dụng cụ ' + m.id + ' – ' + (m.text || '') + ' (cần ' + m.need + ', có ' + m.have + ') · vùng ' + (zdef ? (zdef.label || zdef.id) : (m.zone || ''))
+      });
+    });
+    (state.blockedHistory || []).forEach(function (h) {
+      if (h.stepId === 'P2-04') return;
+      var it = ensure(h.stepId);
+      if (!it) return;
+      var miss = h.missing || [];
+      if (!it.blockedMissing || !it.blockedMissing.length) it.blockedMissing = miss;
+      it.notes.push({
+        kind: 'blocked',
+        text: 'Bước từng bị chặn do thiếu ' + miss.map(function (m) { return m.id; }).join(', ') + '.'
+      });
+    });
+    var items = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return a.chapterIndex - b.chapterIndex || a.index - b.index;
+    });
+    return { good: good, items: items };
+  }
+
+  function itemForStep(stepId) {
+    var info = findStepDef(stepId);
+    if (!info) return null;
+    return {
+      stepId: stepId, code: stepId, title: info.step.title,
+      chapterIndex: info.chapterIndex, chapterTitle: info.chapter.title,
+      order: info.step.order, index: info.index,
+      notes: [], blockedMissing: null
+    };
+  }
+  function ensurePracticeItem(items, stepId) {
+    for (var i = 0; i < items.length; i++) if (items[i].stepId === stepId) return i;
+    var it = itemForStep(stepId);
+    if (!it) return -1;
+    items.push(it);
+    return items.length - 1;
+  }
+  function makeSandbox(stepId) {
+    var info = findStepDef(stepId);
+    if (!info) return null;
+    var sb = E.createState(content, { full: true });
+    sb.screen = 'step';
+    sb.challengeIndex = info.chapterIndex;
+    sb.stepIndex = info.index;
+    sb.vitals = JSON.parse(JSON.stringify(state.vitals || { bp: '', pulse: '', temp: '', saved: false }));
+    if (stepId === 'P3-02' || stepId === 'P3-03') {
+      sb.tray = { collected: {}, qty: {}, discarded: {}, submitted: false };
+    } else {
+      E.ensureTray(state);
+      sb.tray = JSON.parse(JSON.stringify(state.tray));
+    }
+    sb.blocked = null;
+    sb.returnTo = null;
+    sb.recorded = false;
+    sb.blockedHistory = [];
+    return sb;
+  }
+  function currentPracticeItem() {
+    return practice && practice.items[practice.idx] ? practice.items[practice.idx] : null;
+  }
+  function practiceMissingNow() {
+    if (!practice || !practice.step) return [];
+    var item = currentPracticeItem();
+    if (!item || !item.blockedMissing || !item.blockedMissing.length) return [];
+    return E.missingTools(practice.state, content, practice.step);
+  }
+  function practiceApi(sb) {
+    return {
+      stepState: function (id) {
+        if (!sb.steps[id]) sb.steps[id] = {};
+        return sb.steps[id];
+      },
+      refresh: function () { if (practice) render(); },
+      complete: function (msg) {
+        if (!practice || practice.done) return;
+        if (msg) practice.msg = msg;
+        practice.done = true;
+        practice.state.completed[practice.step.id] = true;
+        practiceDone[practice.stepId] = true;
+        render();
+        if (viewEl) viewEl.scrollTop = 0;
+      },
+      issueRed: function (id, opts) { return E.issueFlag(sb, content, id, opts); },
+      issueYellow: function (id, opts) { return E.issueFlag(sb, content, id, opts); },
+      resolveYellow: function (id, via) { return E.resolveYellow(sb, content, id, via); },
+      keepYellow: function (id, via) { return E.keepYellow(sb, content, id, via); },
+      flag: function (id) { return E.findFlag(sb, id); },
+      showRed: function (flag, opts) {
+        var o = {};
+        if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+        o.practice = true;
+        showRedCore(flag, o);
+      },
+      showRedSequence: function (ids, done) { showRedSequenceFor(sb, ids, done, true); }
+    };
+  }
+  function practiceCtx(step) {
+    return { state: practice.state, step: step, content: content, api: practiceApi(practice.state) };
+  }
+  function loadPractice(idx) {
+    var item = practice.items[idx];
+    if (!item) return false;
+    var info = findStepDef(item.stepId);
+    if (!info) return false;
+    practice.idx = idx;
+    practice.stepId = item.stepId;
+    practice.step = info.step;
+    practice.state = makeSandbox(item.stepId);
+    practice.done = false;
+    practice.msg = null;
+    practice.gen += 1;
+    return true;
+  }
+  function beginPractice(items, idx) {
+    if (!items || !items.length) return;
+    practice = { items: items.slice(), idx: 0, stepId: '', step: null, state: null, done: false, msg: null, gen: 0 };
+    if (!loadPractice(idx || 0)) { practice = null; render(); return; }
+    render();
+    if (viewEl) viewEl.scrollTop = 0;
+  }
+  function startPracticeFor(stepId) {
+    var items = practicePlan(E.evaluate(state, content)).items;
+    var idx = ensurePracticeItem(items, stepId);
+    if (idx < 0) return;
+    beginPractice(items, idx);
+  }
+  function startQuickPractice() {
+    var items = practicePlan(E.evaluate(state, content)).items;
+    if (!items.length) return;
+    beginPractice(items, 0);
+  }
+  function practiceOpen(stepId) {
+    if (!practice) { startPracticeFor(stepId); return; }
+    var idx = ensurePracticeItem(practice.items, stepId);
+    if (idx < 0) return;
+    if (!loadPractice(idx)) return;
+    render();
+    if (viewEl) viewEl.scrollTop = 0;
+  }
+  function exitPractice() {
+    practice = null;
+    render();
+    var el = viewEl.querySelector('.result-practice');
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' });
+  }
+  function nextPractice() {
+    if (!practice || practice.idx + 1 >= practice.items.length) return;
+    if (!loadPractice(practice.idx + 1)) return;
+    render();
+    if (viewEl) viewEl.scrollTop = 0;
+  }
+  function restartPractice() {
+    if (!practice) return;
+    if (!loadPractice(practice.idx)) return;
+    render();
+    if (viewEl) viewEl.scrollTop = 0;
   }
 
   // ------------------------------------------------------------------ topbar
@@ -418,9 +658,112 @@
   }
 
   // ------------------------------------------------------------------ result (Chặng 5)
+  function goodListHtml(good) {
+    if (!good.length) return '<div class="inline-msg is-info">Chưa có mục nào đạt trọn vẹn để ghi nhận ở lượt này – xem các mục cần luyện lại bên dưới.</div>';
+    return '<p class="good-note">Bạn đã giữ đúng các mục này – không có cờ và không thiếu dụng cụ.</p>' +
+      '<div class="good-list">' + good.map(function (g) {
+        var rows = g.steps.map(function (st) {
+          return '<li><span class="hl-id">' + esc(st.code) + '</span><span>' + esc(st.title) + '</span></li>';
+        }).join('');
+        rows += (g.extra || []).map(function (x) {
+          return '<li class="is-extra"><span class="hl-id">' + esc(x.code) + '</span><span>' + esc(x.title) + ' · <b>' + esc(x.text) + '</b></span></li>';
+        }).join('');
+        return '<div class="good-group"><div class="good-ch">' + esc(g.title) + '</div><ul class="good-items">' + rows + '</ul></div>';
+      }).join('') + '</div>';
+  }
+
+  function practiceBlockHtml(plan) {
+    var items = plan.items;
+    var doneCount = items.filter(function (it) { return !!practiceDone[it.stepId]; }).length;
+    var list = items.length
+      ? '<ul class="practice-list">' + items.map(function (it) {
+          var done = !!practiceDone[it.stepId];
+          var notes = (it.notes || []).map(function (n) {
+            return '<li class="pi-note is-' + esc(n.kind) + '">' + esc(n.text) + '</li>';
+          }).join('');
+          return '<li class="practice-item' + (done ? ' is-done' : '') + '" data-practice-id="' + esc(it.stepId) + '">' +
+            '<div class="pi-main">' +
+              '<div class="pi-head"><span class="hl-id">' + esc(it.code) + '</span><b>' + esc(it.title) + '</b><span class="pi-ch">Chặng ' + (it.chapterIndex + 1) + '</span></div>' +
+              (notes ? '<ul class="pi-notes">' + notes + '</ul>' : '') +
+            '</div>' +
+            '<div class="pi-actions">' +
+              (done ? '<span class="pi-done">✓ Đã luyện lại</span>' : '') +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="prac-start" data-id="' + esc(it.stepId) + '">Luyện lại</button>' +
+            '</div>' +
+          '</li>';
+        }).join('') + '</ul>'
+      : '<div class="inline-msg is-ok">✓ Không có mục nào cần luyện lại.</div>';
+    return '<section class="sheet stack result-practice" aria-label="Thao tác làm tốt và mục cần luyện lại">' +
+      '<div class="panel-title"><span class="num">✓</span>Thao tác làm tốt</div>' +
+      goodListHtml(plan.good) +
+      '<div class="panel-title" style="margin-top:6px"><span class="num">↺</span>Mục cần luyện lại</div>' +
+      list +
+      '<p class="small muted">Luyện ngắn mở thẳng mini-game của từng mục trong bản chạy riêng: không đổi điểm, cờ hay Sổ học tập của lượt chính; dấu “✓ Đã luyện lại” chỉ có trong phiên xem Kết quả này và mất khi tải lại trang.</p>' +
+      '<div class="row between wrap">' +
+        '<span class="small muted">' + (items.length ? doneCount + '/' + items.length + ' mục đã luyện lại trong phiên này' : 'Không cần luyện thêm') + '</span>' +
+        (items.length ? '<button type="button" class="btn btn-primary" data-action="prac-quick">Luyện nhanh ' + items.length + ' mục cần luyện →</button>' : '') +
+      '</div>' +
+    '</section>';
+  }
+
+  function practiceHtml() {
+    if (!practice || !practice.step) return '';
+    var item = currentPracticeItem();
+    var info = findStepDef(practice.stepId);
+    var total = practice.items.length;
+    var missingNow = practiceMissingNow();
+    var banner = '<div class="practice-banner" role="status">' +
+      '<div class="pb-main">' +
+        '<span class="pb-tag">Đang luyện ngắn · không tính điểm</span>' +
+        '<b>' + esc(item ? item.code + ' · ' + item.title : practice.step.title) + '</b>' +
+        '<span class="small muted">Mục ' + (practice.idx + 1) + '/' + total + ' · Không thay đổi điểm, cờ hay Sổ học tập của lượt chính.</span>' +
+      '</div>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-action="prac-exit">Thoát về Kết quả</button>' +
+    '</div>';
+    var body;
+    if (practice.done) {
+      var nextItem = practice.idx + 1 < total ? practice.items[practice.idx + 1] : null;
+      body = '<div class="sheet practice-done" role="status" aria-live="polite">' +
+        '<div class="practice-done-ico" aria-hidden="true">✓</div>' +
+        '<h2>Đã luyện xong mục ' + esc(practice.stepId) + '</h2>' +
+        '<p>' + esc(practice.msg || 'Bạn đã hoàn tất lượt luyện ngắn cho mục này.') + '</p>' +
+        '<div class="inline-msg is-info">Lượt luyện không thay đổi điểm, cờ hay Sổ học tập của lượt chính. Bấm “Luyện lại mục này” để chạy lại từ đầu.</div>' +
+        '<div class="row wrap">' +
+          '<button type="button" class="btn btn-secondary" data-action="prac-restart">Luyện lại mục này</button>' +
+          (nextItem ? '<button type="button" class="btn btn-primary" data-action="prac-next">Mục tiếp theo: ' + esc(nextItem.code + ' · ' + nextItem.title) + ' →</button>' : '') +
+          '<button type="button" class="btn btn-ghost" data-action="prac-exit">Về Kết quả</button>' +
+        '</div>' +
+      '</div>';
+    } else if (missingNow.length) {
+      body = '<div class="sheet practice-blocked-note" role="status">' +
+        '<div class="panel-title"><span class="num">⛔</span>Bước này cần dụng cụ trong mâm</div>' +
+        '<p>Bản luyện hiện chưa có đủ dụng cụ cho bước <b>' + esc(practice.step.title) + '</b>: ' +
+          esc(missingNow.map(function (m) { return m.id + ' (cần ' + m.need + ', có ' + m.have + ')'; }).join(', ')) + '.</p>' +
+        '<div class="inline-msg is-info">Hãy luyện soạn mâm ở P3-03 trước để có dụng cụ, rồi quay lại Kết quả luyện bước này. Lượt luyện không ảnh hưởng lượt chính.</div>' +
+        '<div class="row wrap"><button type="button" class="btn btn-primary" data-action="prac-open" data-id="P3-03">P3-03 · soạn mâm</button></div>' +
+      '</div>';
+    } else {
+      var def = S[practice.step.id];
+      var ctx = practiceCtx(practice.step);
+      var bodyHtml = def && typeof def.render === 'function'
+        ? def.render(ctx)
+        : '<div class="sheet">Bước này chưa được dựng.</div>';
+      body = '<div class="step-wrap" data-step="' + esc(practice.step.id) + '">' +
+        '<div class="chapter-progress"><div class="eyebrow">Luyện ngắn · ' + esc(info ? info.chapter.title : '') + ' · Bước ' + practice.step.order + '/' + (info ? info.chapter.steps.length : 1) + '</div></div>' +
+        '<header class="step-head">' +
+          '<div><h1>' + esc(practice.step.title) + '</h1><p class="step-goal">' + esc(practice.step.goal) + '</p></div>' +
+          '<div class="step-head-side"><span class="ref-chip" title="Nguồn nội dung">' + esc(practice.step.sourceRef) + '</span></div>' +
+        '</header>' +
+        '<div class="step-body">' + bodyHtml + '</div>' +
+      '</div>';
+    }
+    return '<div class="practice-wrap" data-practice-step="' + esc(practice.stepId) + '">' + banner + body + '</div>';
+  }
+
   function resultHtml() {
     var ev = E.evaluate(state, content);
     var r = content.result;
+    var plan = practicePlan(ev);
     var isDat = ev.status === 'DAT';
     var reasons = ev.reasons.length
       ? ev.reasons.join(' · ') + '.'
@@ -477,6 +820,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
+      practiceBlockHtml(plan) +
       '<div class="result-grid">' +
         '<section class="sheet stack">' +
           '<div class="panel-title"><span class="num">Σ</span>Điểm theo từng chặng</div>' +
@@ -524,11 +868,14 @@
   function render() {
     renderTopbar();
     var scr = state.screen;
-    viewEl.className = 'view view-' + scr;
-    var key = scr + ':' + state.challengeIndex + ':' + state.stepIndex + ':' + (state.blocked ? state.blocked.stepId : '');
+    viewEl.className = 'view view-' + (practice ? 'practice' : scr);
+    var key = practice
+      ? 'practice:' + practice.stepId + ':' + practice.idx + ':' + (practice.done ? 'done' : 'run') + ':' + practice.gen
+      : scr + ':' + state.challengeIndex + ':' + state.stepIndex + ':' + (state.blocked ? state.blocked.stepId : '');
     var keepScroll = key === lastKey ? viewEl.scrollTop : 0;
     var inner;
-    if (scr === 'briefing') inner = '';
+    if (practice) inner = practiceHtml();
+    else if (scr === 'briefing') inner = '';
     else if (scr === 'intro') inner = introHtml();
     else if (scr === 'step') inner = stepHtml();
     else if (scr === 'summary') inner = summaryHtml();
@@ -549,10 +896,10 @@
     }
     viewEl.scrollTop = keepScroll;
     if (key !== lastKey) {
-      if (scr !== 'step') document.getElementById('toast-root').replaceChildren();
+      if (scr !== 'step' && !practice) document.getElementById('toast-root').replaceChildren();
       viewEl.firstElementChild.classList.add('arriving');
       window.Crayon.showScreen(scr);
-      if (scr !== 'briefing') viewEl.focus({ preventScroll: true });
+      if (scr !== 'briefing' || practice) viewEl.focus({ preventScroll: true });
     }
     lastKey = key;
   }
@@ -615,6 +962,20 @@
 
   function openHelpModal() {
     var title = 'Trợ giúp', text = '';
+    if (practice && practice.step) {
+      var pstep = practice.step;
+      var pText = pstep.hint + ' (Nguồn: ' + pstep.sourceRef + ')';
+      var pMiss = practiceMissingNow();
+      if (pMiss.length) {
+        pText = 'Bản luyện đang thiếu dụng cụ trong mâm: ' + pMiss.map(function (m) { return m.id; }).join(', ') + '. Bấm “P3-03 · soạn mâm” để luyện soạn mâm trước.';
+      }
+      pText += ' Đây là lượt luyện ngắn: không thay đổi điểm, cờ hay Sổ học tập của lượt chính.';
+      U.openModal({
+        kind: 'neutral', ico: '?', title: 'Trợ giúp · Luyện ngắn – ' + pstep.title,
+        bodyHtml: '<p>' + esc(pText) + '</p>', buttons: [{ label: 'Đóng', variant: 'btn-secondary' }]
+      });
+      return;
+    }
     if (state.screen === 'step') {
       var step = currentStep(), list = steps();
       title = 'Trợ giúp · Bước ' + step.order + '/' + list.length + ' – ' + step.title;
@@ -634,6 +995,17 @@
   }
 
   function openPauseModal() {
+    if (practice) {
+      U.openModal({
+        kind: 'neutral', ico: '❚❚', title: 'Tạm dừng · Luyện ngắn',
+        bodyHtml: '<p>Bạn đang ở vòng luyện ngắn. Thoát về Kết quả không thay đổi điểm, cờ hay Sổ học tập của lượt chính; dấu “✓ Đã luyện lại” đã đạt được giữ nguyên trong phiên này.</p>',
+        buttons: [
+          { label: 'Thoát về Kết quả', variant: 'btn-secondary', onClick: exitPractice },
+          { label: 'Tiếp tục luyện', variant: 'btn-primary' }
+        ]
+      });
+      return;
+    }
     U.openModal({
       kind: 'neutral', ico: '❚❚', title: 'Tạm dừng',
       bodyHtml: '<p>Tiến độ đang chơi được lưu tạm trên tab này. Chế độ Luyện tập cho phép làm lại từ đầu bất cứ lúc nào.</p>',
@@ -659,6 +1031,12 @@
     var el = e.target.closest ? e.target.closest('[data-action]') : null;
     if (!el || el.disabled) return;
     var action = el.getAttribute('data-action');
+    if (action === 'prac-start') { startPracticeFor(el.getAttribute('data-id')); return; }
+    if (action === 'prac-quick') { startQuickPractice(); return; }
+    if (action === 'prac-exit') { exitPractice(); return; }
+    if (action === 'prac-restart') { restartPractice(); return; }
+    if (action === 'prac-next') { nextPractice(); return; }
+    if (action === 'prac-open') { practiceOpen(el.getAttribute('data-id')); return; }
     if (action === 'start') { startJourney(); return; }
     if (action === 'sum-restart' || action === 'result-restart') { restartJourney(); return; }
     if (action === 'sum-home' || action === 'result-home') { goHome(); return; }
@@ -667,6 +1045,13 @@
     if (action === 'sum-result') { enterResult(); if (viewEl) viewEl.scrollTop = 0; return; }
     if (action === 'go-fix-tools') { goFixTools(); return; }
     if (handleShellAction(action)) return;
+    if (practice) {
+      if (!practice.step || practice.done || practiceMissingNow().length) return;
+      var pstep = practice.step;
+      var pdef = S[pstep.id];
+      if (pdef && typeof pdef.action === 'function') pdef.action(action, el, practiceCtx(pstep));
+      return;
+    }
     if (state.screen === 'step') {
       var step = currentStep();
       var def = S[step.id];
@@ -678,7 +1063,15 @@
     var t = e.target;
     if (!t || !t.getAttribute) return;
     var field = t.getAttribute('data-step-input');
-    if (!field || state.screen !== 'step') return;
+    if (!field) return;
+    if (practice) {
+      if (!practice.step || practice.done || practiceMissingNow().length) return;
+      var pstep = practice.step;
+      var pdef = S[pstep.id];
+      if (pdef && typeof pdef.input === 'function') pdef.input(field, t.value, practiceCtx(pstep));
+      return;
+    }
+    if (state.screen !== 'step') return;
     var step = currentStep();
     var def = S[step.id];
     if (def && typeof def.input === 'function') {
@@ -690,7 +1083,7 @@
   document.addEventListener('change', handleInput);
 
   document.addEventListener('keydown', function (e) {
-    if (!e.defaultPrevented && e.key === 'Escape' && !U.isModalOpen() && state && state.screen === 'step') openPauseModal();
+    if (!e.defaultPrevented && e.key === 'Escape' && !U.isModalOpen() && state && (state.screen === 'step' || practice)) openPauseModal();
   });
 
   // ------------------------------------------------------------------ init
@@ -707,6 +1100,7 @@
       state.steps = state.steps || {};
       state.completed = state.completed || {};
       if (!Array.isArray(state.flags)) state.flags = [];
+      if (!Array.isArray(state.blockedHistory)) state.blockedHistory = [];
       if (typeof state.challengeIndex !== 'number' || state.challengeIndex < 0 || state.challengeIndex > 3) state.challengeIndex = 0;
       if (state.mode !== 'full') {
         state.mode = 'full';

@@ -74,6 +74,14 @@
   .modal .chart-row .k { flex: 0 1 auto; }
   .journal-list li { padding: 8px; gap: 6px; font-size: 13px; }
   .journal-list p { font-size: 12px; }
+
+  /* Chặng 5 – luyện ngắn */
+  .view .good-list { grid-template-columns: 1fr; }
+  .view .practice-item { flex-direction: column; align-items: stretch; }
+  .view .pi-actions { flex-direction: row; align-items: center; justify-content: space-between; }
+  .view .pi-actions .btn { min-height: 46px; }
+  .view .practice-banner { align-items: flex-start; }
+  .view .practice-done .row .btn, .view .practice-blocked-note .btn, .view .result-practice .row.between > .btn { width: 100%; }
 }
 
 @media (max-width: 480px) {

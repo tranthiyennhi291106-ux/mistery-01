@@ -7,22 +7,12 @@
   var U = window.NPSimUI;
   var E = window.NPSimEngine;
   var S = window.NPSimSteps = window.NPSimSteps || {};
+  var MG = window.MG;
   var esc = U.esc;
 
   // ------------------------------------------------------------------ tiện ích
-  function hintHtml(step) {
-    return '<p class="small muted step-hint"><b>Gợi ý:</b> ' + esc(step.hint) + '</p>';
-  }
   function flagOf(state, id) { return E.findFlag(state, id); }
   function isOpen(state, id) { var f = flagOf(state, id); return !!(f && f.status === 'open'); }
-  function parseNum(v) {
-    var m = String(v == null ? '' : v).replace(/,/g, '.').match(/-?\d+(\.\d+)?/);
-    return m ? Number(m[0]) : null;
-  }
-  function parseBp(v) {
-    var m = String(v == null ? '' : v).replace(/,/g, '.').match(/(\d{2,3})\s*[\/\-]\s*(\d{2,3})/);
-    return m ? { systolic: Number(m[1]), diastolic: Number(m[2]) } : null;
-  }
 
   /** Thẻ cờ vàng: đang mở → có nút bỏ qua; đã xử lý → chỉ hiển thị. */
   function yellowCard(state, step, flagId, opts) {
@@ -83,72 +73,52 @@
     return true;
   }
 
-  function redChoice(ctx, step, extra, onDone) {
-    var f = flagOf(ctx.state, step.redId);
-    if (!f) {
-      f = ctx.api.issueRed(step.redId, { message: step.feedbackWrong, extra: extra || step.feedbackWrong });
-    }
-    ctx.api.refresh();
-    var done = onDone || function () { ctx.api.complete(); };
-    ctx.api.showRed(f, {
-      extraHtml: '<div class="small muted" style="margin-top:6px">' + esc(extra || '') + '</div>',
-      onClose: done
-    });
-    return f;
-  }
-
-  /** Nút bấm dạng thẻ chọn (dùng chung cho nhiều bước). */
-  function choiceBtn(action, id, label, selected, opts) {
-    opts = opts || {};
-    var cls = 'mcq-opt' + (selected ? ' is-selected' : '') + (opts.cls ? ' ' + opts.cls : '');
-    return '<button type="button" class="' + cls + '" data-action="' + action + '" data-id="' + esc(id) + '"' +
-      (opts.attr || '') + ' aria-pressed="' + (selected ? 'true' : 'false') + '">' +
-      (opts.key ? '<span class="mcq-key">' + esc(opts.key) + '</span>' : '') +
-      '<span class="mcq-text">' + esc(label) + '</span>' +
-      (opts.right ? '<span class="mcq-mark">' + opts.right + '</span>' : '') +
-      '</button>';
-  }
-
   // =====================================================================
   // T01 · Kiểm tra lần 3 tại giường (định danh + giải thích) – R09
   // =====================================================================
+  function t01Spec(step) {
+    var decoy = (step.decoys || [])[0];
+    var items = step.actions.map(function (a) {
+      return {
+        id: a.id,
+        label: a.label,
+        desc: a.answer ? 'Ông B: “' + a.answer + '”' : (a.required ? '' : 'Mở đầu – tạo tin cậy với người bệnh')
+      };
+    });
+    if (decoy) items.push({ id: decoy.id, label: decoy.label, desc: 'Câu hỏi dạng “… phải không ạ?”' });
+    return {
+      items: items,
+      zones: [
+        { id: 'req', label: 'Bắt buộc', tone: 'ok' },
+        { id: 'should', label: 'Nên làm', tone: 'info' },
+        { id: 'never', label: 'Không làm', tone: 'neutral' }
+      ]
+    };
+  }
+
   S['T01'] = {
     render: function (ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T01');
-      st.done = st.done || {};
-      var decoy = (step.decoys || [])[0];
-      var req = step.actions.filter(function (a) { return a.required; });
-      var doneCount = req.filter(function (a) { return st.done[a.id]; }).length;
-      var cards = step.actions.map(function (a, i) {
-        var on = !!st.done[a.id];
-        return '<button type="button" class="id3-card' + (on ? ' is-done' : '') + '" data-action="id3-toggle" data-id="' + esc(a.id) + '" aria-pressed="' + on + '">' +
-          '<span class="id3-check">' + (on ? '✓' : (i + 1)) + '</span>' +
-          '<span class="id3-main"><b>' + esc(a.label) + '</b>' +
-            (a.required ? '<span class="id3-tag is-req">Bắt buộc</span>' : '<span class="id3-tag">Nên làm</span>') +
-            (a.answer ? '<span class="id3-answer">Ông B: “' + esc(a.answer) + '”</span>' : '') +
-          '</span></button>';
-      }).join('');
-      var decoyHtml = decoy
-        ? '<div class="id3-decoy-wrap"><div class="eyebrow">Thử thách – câu hỏi dẫn dắt</div>' +
-          '<button type="button" class="id3-card is-decoy" data-action="id3-toggle" data-id="' + esc(decoy.id) + '" aria-pressed="false">' +
-          '<span class="id3-check">?</span><span class="id3-main"><b>' + esc(decoy.label) + '</b></span></button></div>'
-        : '';
+      var spec = t01Spec(step);
+      var zone = MG.comp(st, 'id3').zone || {};
+      var placedCount = Object.keys(zone).length;
       var f = flagOf(state, 'R09');
       var flagHtml = f ? U.flagCard(state, 'R09', { note: 'Cờ đỏ đã ghi nhận – không trừ điểm nhưng cuối màn RỚT.' }) : '';
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Kiểm tra lần 3 tại giường · trước khi bắt đầu truyền</div>' +
-          '<h2 class="sim-q">' + esc(step.prompt) + '</h2>' +
-          '<div class="id3-grid">' + cards + '</div>' +
-          decoyHtml +
-          (st.warn ? '<div class="inline-msg is-warn">⚠ ' + esc(st.warn) + '</div>' : '') +
+          '<h2 class="sim-q">' + esc(step.goal) + '</h2>' +
+          MG.sort(st, 'id3', {
+            items: spec.items, zones: spec.zones,
+            poolLabel: 'Các việc cần phân loại khi kiểm tra lần 3',
+            poolDone: 'Đã xếp hết các thẻ việc – bấm xác nhận kiểm tra lần 3.'
+          }) +
           flagHtml +
           '<div class="row between wrap">' +
-            '<span class="small muted">Đã làm <b>' + doneCount + '/' + req.length + '</b> việc bắt buộc</span>' +
+            '<span class="small muted">Đã xếp <b>' + placedCount + '/' + spec.items.length + '</b> thẻ</span>' +
             '<button type="button" class="btn btn-primary" data-action="id3-submit">' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Vì sao kiểm tra lần 3?</div>' +
@@ -160,35 +130,71 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T1/T2)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Kiểm tra lần 3 tại giường',
+        guide: 'Chọn từng thẻ việc ở khu chờ rồi chạm vào vùng phù hợp: Bắt buộc · Nên làm · Không làm.',
+        feedback: st.fb,
+        remember: 'Hỏi đủ 4 thông tin định danh bằng câu hỏi mở, đối chiếu vòng đeo tay và giải thích việc sắp làm trước khi truyền.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T01');
-      st.done = st.done || {};
-      if (action === 'id3-toggle') {
-        var id = el.getAttribute('data-id');
-        var decoy = (step.decoys || []).filter(function (d) { return d.id === id; })[0];
-        if (decoy) {
-          st.warn = decoy.warn;
+      var spec = t01Spec(step);
+      var r = MG.action(action, el, ctx, st, { id3: spec });
+      if (r) {
+        if (r.kind === 'sort') {
+          if (r.op === 'select') {
+            st.fb = r.comp.sel === r.item
+              ? { kind: 'info', text: 'Đã chọn thẻ — chạm vào vùng “Bắt buộc”, “Nên làm” hoặc “Không làm”.' }
+              : { kind: 'info', text: 'Đã bỏ chọn thẻ.' };
+          } else if (r.op === 'need-item') {
+            st.fb = { kind: 'warn', text: 'Chọn một thẻ ở khu chờ trước rồi chạm vào vùng phân loại.' };
+          } else if (r.op === 'place') {
+            var decoy = (step.decoys || [])[0];
+            if (decoy && r.item === decoy.id && r.zone !== 'never') {
+              st.fb = { kind: 'warn', text: decoy.warn };
+            } else {
+              var z = null;
+              spec.zones.forEach(function (x) { if (x.id === r.zone) z = x; });
+              st.fb = { kind: 'info', text: 'Đã xếp thẻ vào vùng “' + (z ? z.label : r.zone) + '”.' };
+            }
+          } else if (r.op === 'remove') {
+            st.fb = { kind: 'info', text: 'Đã bỏ thẻ khỏi vùng – thẻ trở về khu chờ.' };
+          }
           ctx.api.refresh();
           return true;
         }
-        st.done[id] = !st.done[id];
-        st.warn = null;
-        ctx.api.refresh();
         return true;
       }
       if (action === 'id3-submit') {
-        var missing = step.actions.filter(function (a) { return a.required && !st.done[a.id]; });
-        if (!missing.length) {
+        var zone = MG.comp(st, 'id3').zone || {};
+        var zLabels = {};
+        spec.zones.forEach(function (x) { zLabels[x.id] = x.label; });
+        var req = step.actions.filter(function (a) { return a.required; });
+        var greet = step.actions.filter(function (a) { return !a.required; })[0];
+        var decoy2 = (step.decoys || [])[0];
+        var issues = [];
+        req.forEach(function (a) {
+          if (!zone[a.id]) issues.push('chưa phân loại “' + a.label + '”');
+          else if (zone[a.id] !== 'req') issues.push('“' + a.label + '” đang ở vùng “' + (zLabels[zone[a.id]] || zone[a.id]) + '” thay vì “Bắt buộc”');
+        });
+        if (greet && zone[greet.id] && zone[greet.id] !== 'should') issues.push('“' + greet.label + '” đang ở vùng “' + (zLabels[zone[greet.id]] || zone[greet.id]) + '” thay vì “Nên làm”');
+        if (decoy2 && zone[decoy2.id] && zone[decoy2.id] !== 'never') issues.push('“' + decoy2.label + '” không nên dùng – cần ở vùng “Không làm”');
+        if (!issues.length) {
           ctx.api.complete(step.feedbackDone);
           return true;
         }
-        var extra = 'Còn thiếu: ' + missing.map(function (a) { return a.label; }).join('; ') + '.';
+        var extra = 'Chưa đúng: ' + issues.join('; ') + '.';
         var f = flagOf(state, 'R09');
         if (!f) f = ctx.api.issueRed('R09', { message: step.feedbackWrong, extra: extra });
+        else f.extra = extra;
         ctx.api.refresh();
-        ctx.api.showRed(f, { onClose: function () { ctx.api.complete(); } });
+        ctx.api.showRed(f, {
+          extraHtml: '<div class="small muted" style="margin-top:6px">Cần xếp đủ 6 việc bắt buộc vào “Bắt buộc”, lời chào vào “Nên làm” và tránh câu hỏi dẫn dắt.</div>',
+          onClose: function () { ctx.api.complete(); }
+        });
         return true;
       }
       return false;
@@ -198,42 +204,59 @@
   // =====================================================================
   // T02 · Xác nhận lại sinh hiệu baseline Chặng 2 – Y09
   // =====================================================================
+  function t02Spec(ctx) {
+    var b = (ctx.content.vitals && ctx.content.vitals.baseline) || {};
+    return {
+      base: {
+        left: [
+          { id: 'bp', label: 'Huyết áp' },
+          { id: 'pulse', label: 'Mạch' },
+          { id: 'temp', label: 'Nhiệt độ' }
+        ],
+        right: [
+          { id: 'bp', label: (b.bloodPressure || '110/70') + ' mmHg' },
+          { id: 'pulse', label: String(b.pulse != null ? b.pulse : 86) + ' lần/phút' },
+          { id: 'temp', label: (b.temperatureText || '37,0') + ' °C' }
+        ],
+        leftLabel: 'Sinh hiệu',
+        rightLabel: 'Giá trị baseline Chặng 2',
+        shuffle: true, shuffleSeed: 23
+      }
+    };
+  }
+  function t02LinksOk(st) {
+    var links = MG.comp(st, 'base').links || {};
+    return links.bp === 'bp' && links.pulse === 'pulse' && links.temp === 'temp';
+  }
+
   S['T02'] = {
     render: function (ctx) {
-      var step = ctx.step, state = ctx.state, content = ctx.content;
+      var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T02');
-      var b = (content.vitals && content.vitals.baseline) || {};
       var v = state.vitals || {};
-      var rows =
-        '<div class="baseline-grid">' +
-          '<div class="bl-cell"><span>Huyết áp</span><b>' + esc(b.bloodPressure || '110/70') + '</b><em>mmHg</em></div>' +
-          '<div class="bl-cell"><span>Mạch</span><b>' + esc(String(b.pulse || 86)) + '</b><em>lần/phút</em></div>' +
-          '<div class="bl-cell"><span>Nhiệt độ</span><b>' + esc(b.temperatureText || '37,0') + '</b><em>°C</em></div>' +
-        '</div>';
+      var spec = t02Spec(ctx);
       var savedNote = v.saved
         ? '<div class="inline-msg is-ok">✓ Baseline đã lưu từ Chặng 2 (P2-05)' + (v.optionalVoid === 'assist' ? ' · đã hỗ trợ tiểu tiện' : '') + ' – dùng lại để so sánh ở T19.</div>'
         : '<div class="inline-msg is-info">Baseline Chặng 2 [ĐX]: HA 110/70 · mạch 86 · nhiệt 37,0 °C. (Bạn có thể xác nhận lại giá trị này.)</div>';
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 2 · Trước khi bắt đầu truyền máu</div>' +
           '<h2 class="sim-q">' + esc(step.goal) + '</h2>' +
-          rows + savedNote +
+          MG.match(st, 'base', spec.base) +
+          savedNote +
           '<div class="t2-actions">' +
             '<button type="button" class="t2-btn' + (st.confirmed ? ' is-done' : '') + '" data-action="t2-confirm" aria-pressed="' + !!st.confirmed + '">' +
-              '<span class="t2-ico">' + U.icon('shield') + '</span><b>' + esc(step.confirmLabel) + '</b><span>' + (st.confirmed ? '✓ Đã xác nhận' : 'Bấm để xác nhận') + '</span></button>' +
+              '<span class="t2-ico">' + U.icon('shield') + '</span><b>' + esc(step.confirmLabel) + '</b><span>' + (st.confirmed ? '✓ Đã xác nhận' : 'Ghép đủ 3 cặp rồi bấm để xác nhận') + '</span></button>' +
             '<button type="button" class="t2-btn' + (st.optional ? ' is-done' : '') + '" data-action="t2-optional" aria-pressed="' + !!st.optional + '">' +
               '<span class="t2-ico">' + U.icon('hands') + '</span><b>' + esc(step.optionalLabel) + '</b><span>' + (st.optional ? '✓ Đã hỏi & hỗ trợ' : 'Tùy chọn – “nếu được”') + '</span></button>' +
           '</div>' +
           '<div class="t2-decoy-row">' +
             '<button type="button" class="btn btn-ghost btn-sm" data-action="t2-remeasure">' + esc(step.decoyLabel) + '</button>' +
-            '<span class="small muted">' + esc(step.decoyNote) + '</span>' +
           '</div>' +
-          (st.warn ? '<div class="inline-msg is-warn">⚠ ' + esc(st.warn) + '</div>' : '') +
           yellowCard(state, step, 'Y09', { skipAction: 't2-skip' }) +
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="t2-submit">' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Nguyên tắc [ĐX]</div>' +
@@ -246,13 +269,51 @@
           '<div class="pending-chip">BASELINE [ĐX] · CHỜ GÓI 2</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 2 · Sinh hiệu baseline',
+        guide: 'Ghép mỗi sinh hiệu ở cột trái với giá trị baseline Chặng 2 ở cột phải, bấm “' + step.confirmLabel + '”, rồi bấm “' + step.submitLabel + '”.',
+        feedback: st.fb,
+        remember: 'Đã có baseline từ Chặng 2 [ĐX]: chỉ xác nhận lại, không đo lại 3 lần; hỏi tiểu tiện “nếu được”.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T02');
+      var spec = t02Spec(ctx);
+      var r = MG.action(action, el, ctx, st, spec);
+      if (r) {
+        if (r.kind === 'match') {
+          var lLabel = r.item || r.left, rLabel = null;
+          spec.base.left.forEach(function (x) { if (x.id === r.left) lLabel = x.label; });
+          spec.base.right.forEach(function (x) { if (x.id === r.right) rLabel = x.label; });
+          if (r.op === 'select') {
+            st.fb = r.left
+              ? { kind: 'info', text: 'Đã chọn “' + lLabel + '” – chạm vào giá trị tương ứng ở cột phải.' }
+              : { kind: 'info', text: 'Đã bỏ chọn.' };
+          } else if (r.op === 'need-left') {
+            st.fb = { kind: 'warn', text: 'Chọn một sinh hiệu ở cột trái trước rồi chạm giá trị tương ứng ở cột phải.' };
+          } else if (r.op === 'link') {
+            st.confirmed = false;
+            st.fb = { kind: 'info', text: 'Đã ghép ' + lLabel + ' ↔ ' + rLabel + '. Ghép đủ 3 cặp rồi bấm xác nhận.' };
+          } else if (r.op === 'unlink') {
+            st.confirmed = false;
+            st.fb = { kind: 'info', text: 'Đã bỏ ghép ' + lLabel + '.' };
+          }
+          ctx.api.refresh();
+          return true;
+        }
+        return true;
+      }
       if (action === 't2-confirm') {
+        if (!t02LinksOk(st)) {
+          st.confirmed = false;
+          st.fb = { kind: 'warn', text: 'Chưa ghép đúng/đủ 3 cặp sinh hiệu baseline Chặng 2 – hãy ghép lại rồi xác nhận.' };
+          ctx.api.refresh();
+          return true;
+        }
         st.confirmed = true;
-        st.warn = null;
+        st.fb = { kind: 'ok', text: '✓ Đã xác nhận sinh hiệu baseline từ Chặng 2.' };
         if (isOpen(state, 'Y09')) {
           ctx.api.resolveYellow('Y09', 'confirm-fixed');
           U.toast('Đã sửa cờ vàng Y09 (−1 điểm).', 'warn');
@@ -262,19 +323,23 @@
       }
       if (action === 't2-optional') {
         st.optional = !st.optional;
+        st.fb = st.optional
+          ? { kind: 'ok', text: '✓ Đã ghi nhận hỏi & hỗ trợ tiểu tiện (nếu được).' }
+          : { kind: 'info', text: 'Đã bỏ chọn hỗ trợ tiểu tiện – mục “nếu được”, không trừ điểm.' };
         ctx.api.refresh();
         return true;
       }
       if (action === 't2-remeasure') {
-        st.warn = step.decoyNote;
+        st.fb = { kind: 'warn', text: step.decoyNote };
         ctx.api.refresh();
         return true;
       }
       if (action === 't2-submit') {
-        if (st.confirmed) {
+        if (st.confirmed && t02LinksOk(st)) {
           yellowGate(ctx, 'Y09', true, { via: 'confirmed', doneMsg: step.feedbackDone });
           return true;
         }
+        st.fb = { kind: 'warn', text: 'Bạn chưa xác nhận lại sinh hiệu baseline Chặng 2 (ghép đúng 3 cặp rồi bấm xác nhận).' };
         yellowGate(ctx, 'Y09', false, { openToast: 'chưa xác nhận sinh hiệu baseline' });
         return true;
       }
@@ -298,7 +363,7 @@
       var detail = sel
         ? '<div class="spot-detail"><div class="eyebrow">Vị trí đang chọn</div><b>' + esc(sel.label) + '</b><p>' + esc(sel.desc) + '</p></div>'
         : '<div class="spot-detail is-empty"><div class="eyebrow">Vị trí đang chọn</div><p>Bấm vào một điểm trên hình cánh tay để xem đặc điểm tĩnh mạch.</p></div>';
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 3 · Để lộ vùng tiêm & xác định tĩnh mạch</div>' +
           '<div class="arm-map">' +
@@ -314,12 +379,11 @@
             spots +
           '</div>' +
           detail +
-          (st.warn ? '<div class="inline-msg is-warn">⚠ ' + esc(st.warn) + '</div>' : '') +
+          (st.warn ? '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ ' + esc(st.warn) + '</div>' : '') +
           yellowCard(state, step, 'Y10', { skipAction: 't3-skip', skipLabel: 'Bỏ qua – giữ cờ' }) +
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="t3-confirm" ' + (sel ? '' : 'disabled') + '>' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Tiêu chí chọn tĩnh mạch [ĐX]</div>' +
@@ -332,6 +396,13 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T3)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 3 · Chọn tĩnh mạch',
+        guide: 'Chạm từng điểm trên hình cánh tay để xem đặc điểm, chọn tĩnh mạch phù hợp rồi bấm “Chọn vị trí này”.',
+        feedback: st.fb,
+        remember: 'Chọn tĩnh mạch to, rõ, ít di động ở cẳng tay / đầu xương quay; tránh khớp khuỷu, cổ tay, mu tay.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
@@ -368,7 +439,7 @@
       var need = step.gentleNeeded || 3;
       var dots = '';
       for (var i = 0; i < need; i++) dots += '<span class="shake-dot' + (i < st.gentle ? ' is-on' : '') + '">' + (i < st.gentle ? '✓' : (i + 1)) + '</span>';
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 4 · Hòa đều hồng cầu khối trước khi cắm dây</div>' +
           '<div class="shake-stage">' +
@@ -398,7 +469,6 @@
             '<button type="button" class="btn btn-secondary" data-action="t4-hard">' + esc(step.hardLabel) + '</button>' +
             '<button type="button" class="btn btn-ghost" data-action="t4-none">' + esc(step.noneLabel) + '</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Vì sao phải lắc nhẹ?</div>' +
@@ -410,6 +480,13 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T4)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 4 · Lắc đều túi máu',
+        guide: 'Bấm “Lắc nhẹ nhàng túi máu” đủ 3 lần theo đường cong; không lắc mạnh và không treo túi khi chưa lắc.',
+        feedback: st.fb,
+        remember: 'Lắc nhẹ nhàng túi hồng cầu khối 3 lần theo đường cong; lắc mạnh gây vỡ hồng cầu.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
@@ -439,21 +516,25 @@
   // =====================================================================
   // T05 / T11 / T12 · Câu hỏi vô khuẩn (cờ đỏ ngay khi chọn sai)
   // =====================================================================
+  var ASEPTIC_REMEMBER = {
+    T05: 'Cắm đầu dây truyền vào cổng túi, giữ vô khuẩn – không chạm tay vào đầu nối, không thổi vào đầu dây.',
+    T11: 'Sát khuẩn vùng rộng ≥ 5 cm quanh điểm tiêm, xoáy ốc hoặc vuốt từ trong ra ngoài, để khô tự nhiên – không chạm lại, không thổi.',
+    T12: 'Gắn kim vào đốc bơm tiêm, chỉ cầm phần đốc/nắp chụp kim – không chạm thân kim, không đặt thân kim lên bề mặt không vô khuẩn.'
+  };
   function asepticRender(ctx) {
     var step = ctx.step, state = ctx.state;
+    var st = ctx.api.stepState(step.id);
     var f = flagOf(state, step.redId);
-    var opts = step.options.map(function (o, i) {
-      return '<button type="button" class="mcq-opt" data-action="as-choice" data-opt="' + esc(o.id) + '">' +
-        '<span class="mcq-key">' + String.fromCharCode(65 + i) + '</span><span class="mcq-text">' + esc(o.label) + '</span></button>';
-    }).join('');
     var flagHtml = f ? U.flagCard(state, step.redId, { note: 'Cờ đỏ đã ghi nhận – không trừ điểm nhưng cuối màn RỚT.' }) : '';
-    return '<div class="two-col">' +
+    var html = '<div class="two-col">' +
       '<div class="sheet stack">' +
         '<div class="eyebrow">Bước ' + step.order + ' · Thao tác vô khuẩn</div>' +
         '<h2 class="sim-q">' + esc(step.prompt) + '</h2>' +
-        '<div class="mcq-list" role="group" aria-label="' + esc(step.title) + '">' + opts + '</div>' +
+        MG.choice(st, 'pick', {
+          action: 'as-choice', idAttr: 'data-opt', label: step.title,
+          options: step.options.map(function (o, i) { return { id: o.id, label: o.label, letter: String.fromCharCode(65 + i) }; })
+        }) +
         flagHtml +
-        hintHtml(step) +
       '</div>' +
       '<div class="sim-panel">' +
         '<div class="sim-eyebrow">Lỗi điểm liệt – cờ đỏ ' + esc(step.redId) + '</div>' +
@@ -466,13 +547,22 @@
         '<div class="pending-chip">[ĐX] · CHỜ GÓI 3</div>' +
       '</div>' +
     '</div>';
+    return MG.rhythm(html, {
+      guideTag: 'Bước ' + step.order + ' · Vô khuẩn',
+      guide: 'Chọn thao tác đúng. Cân nhắc kỹ trước khi chọn: sai là cờ đỏ ngay, không được sửa.',
+      feedback: st.fb,
+      remember: ASEPTIC_REMEMBER[step.id],
+      hint: step.hint
+    });
   }
   function asepticAction(action, el, ctx) {
-    if (action !== 'as-choice') return false;
     var step = ctx.step, state = ctx.state;
-    var optId = el.getAttribute('data-opt');
+    var st = ctx.api.stepState(step.id);
+    var r = MG.action(action, el, ctx, st, { pick: {} });
+    if (!r) return false;
+    if (r.kind !== 'choice') return true;
     var opt = null;
-    step.options.forEach(function (o) { if (o.id === optId) opt = o; });
+    step.options.forEach(function (o) { if (o.id === r.item) opt = o; });
     if (!opt) return true;
     if (opt.correct) {
       ctx.api.complete(step.feedbackDone);
@@ -481,6 +571,8 @@
     var extra = opt.extra || step.wrongExtra || step.feedbackWrong;
     var f = flagOf(state, step.redId);
     if (!f) f = ctx.api.issueRed(step.redId, { message: step.feedbackWrong, extra: extra });
+    else f.extra = extra;
+    r.comp.pick = null;
     ctx.api.refresh();
     ctx.api.showRed(f, {
       extraHtml: '<div class="small muted" style="margin-top:6px">Bạn chọn: “' + esc(opt.label) + '”.</div>',
@@ -503,7 +595,7 @@
       var pct = st.fillPct;
       var fillH = Math.round(pct * 1.15 * 10) / 10;
       var zoneLabel = pct < step.minPct ? 'Quá ít (< ½)' : (pct > step.maxPct ? 'Quá đầy (> ⅔)' : 'Trong khoảng ½–⅔ ✓');
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 6 · Treo túi máu lên trụ (D15) – điều chỉnh bầu đếm giọt</div>' +
           '<div class="drip-stage">' +
@@ -532,7 +624,6 @@
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="drip-submit">' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Vì sao ½–⅔?</div>' +
@@ -544,6 +635,13 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T5)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 6 · Bầu đếm giọt',
+        guide: 'Kéo thanh (hoặc dùng phím mũi tên) để mức máu trong bầu đếm giọt từ ½ đến ⅔, rồi bấm “Treo túi & kiểm tra bầu đếm giọt”.',
+        feedback: st.fb,
+        remember: 'Mức máu trong bầu đếm giọt từ ½ đến ⅔: đủ ngập đầu dây, đếm giọt chính xác, không lọt khí.',
+        hint: step.hint
+      });
     },
     input: function (field, value, ctx) {
       if (field !== 'fillPct') return false;
@@ -573,148 +671,170 @@
   };
 
   // =====================================================================
-  // procedure-order dùng chung cho T07 (R11), T14 (Y15), T15 (R16), T17 (R18)
+  // T07 · Đuổi khí dây truyền đúng thứ tự – R11 (cờ đỏ)
   // =====================================================================
-  function procedureRender(step, state) {
-    var api = { stepState: function (id) { return (state.steps[id] = state.steps[id] || {}); } };
-    var st = api.stepState(step.id);
-    if (typeof st.progress !== 'number') st.progress = 0;
-    var isRed = step.flagKind === 'red';
-    var flagId = isRed ? step.redId : step.yellowId;
-    var labels = {};
-    step.sequence.forEach(function (s) { labels[s.id] = s.label; });
-    (step.decoys || []).forEach(function (d) { labels[d.id] = d.label; });
-    var timeline = step.sequence.map(function (s, i) {
-      var cls = i < st.progress ? ' is-done' : (i === st.progress ? ' is-current' : '');
-      return '<span class="seq-chip' + cls + '"><span class="sq-n">' + (i < st.progress ? '✓' : (i + 1)) + '</span><span>' + esc(s.label) + '</span></span>' +
-        (i < step.sequence.length - 1 ? '<span class="seq-arrow" aria-hidden="true">→</span>' : '');
-    }).join('');
-    var buttons = step.display.map(function (id) {
-      var idx = -1;
-      step.sequence.forEach(function (s, i) { if (s.id === id) idx = i; });
-      var done = idx !== -1 && idx < st.progress;
-      return '<button type="button" class="mcq-opt' + (done ? ' is-done' : '') + '" data-action="seq-pick" data-id="' + esc(id) + '" ' + (done ? 'disabled' : '') + '>' +
-        '<span class="mcq-text">' + esc(labels[id] || id) + '</span>' + (done ? '<span class="mcq-mark">✓</span>' : '') + '</button>';
-    }).join('');
-    var decoysHtml = (step.decoys || []).map(function (d) {
-      return '<button type="button" class="mcq-opt is-decoy" data-action="seq-pick" data-id="' + esc(d.id) + '"><span class="mcq-text">' + esc(d.label) + '</span></button>';
-    }).join('');
-    var flagHtml = '';
-    if (!isRed) {
-      flagHtml = yellowCard(state, step, flagId, { skipAction: 'seq-skip', skipLabel: step.skipLabel || 'Bỏ qua – giữ cờ' });
-    } else {
-      var f = flagOf(state, flagId);
-      if (f) flagHtml = U.flagCard(state, flagId, { note: 'Cờ đỏ đã ghi nhận – không trừ điểm nhưng cuối màn RỚT.' });
-    }
-    return '<div class="two-col">' +
-      '<div class="sheet stack">' +
-        '<div class="eyebrow">Bước ' + step.order + ' · Thực hiện đúng thứ tự thao tác</div>' +
-        '<h2 class="sim-q">' + esc(step.prompt) + '</h2>' +
-        '<div class="seq-timeline" aria-label="Tiến độ thứ tự thao tác">' + timeline + '</div>' +
-        '<div class="mcq-list" role="group" aria-label="Chọn thao tác kế tiếp">' + buttons + decoysHtml + '</div>' +
-        flagHtml +
-        hintHtml(step) +
-      '</div>' +
-      '<div class="sim-panel">' +
-        '<div class="sim-eyebrow">' + (isRed ? 'Lỗi điểm liệt – cờ đỏ ' + esc(flagId) : 'Lỗi trừ điểm – cờ vàng ' + esc(flagId)) + '</div>' +
-        '<p>' + esc(step.goal) + '</p>' +
-        (isRed
-          ? '<ul class="plain-list"><li>Sai thứ tự hoặc chọn thao tác không vô khuẩn → <b>cờ đỏ ' + esc(flagId) + '</b>.</li><li>Cờ đỏ không trừ điểm nhưng cuối màn RỚT.</li></ul>'
-          : '<ul class="plain-list"><li>Sai thứ tự lần đầu → cờ vàng <b>' + esc(flagId) + '</b> (−1 điểm) và được sửa 1 lần.</li><li>Sai lần nữa hoặc bỏ qua → giữ cờ tới cuối màn.</li></ul>') +
-        '<div class="pending-chip">[ĐX] · CHỜ GÓI 3</div>' +
-      '</div>' +
-    '</div>';
+  /** Dải thứ tự chỉ hiện số vị trí 1..n, không lộ nhãn thao tác. */
+  function sequenceTimeline(sequence) {
+    return '<div class="seq-timeline" aria-label="Thứ tự thao tác cần sắp xếp">' +
+      sequence.map(function (s, i) {
+        return '<span class="seq-chip"><span class="sq-n">' + (i + 1) + '</span></span>' +
+          (i < sequence.length - 1 ? '<span class="seq-arrow" aria-hidden="true">→</span>' : '');
+      }).join('') + '</div>';
   }
-
-  function procedureAction(action, el, ctx) {
-    var step = ctx.step, state = ctx.state;
-    var st = ctx.api.stepState(step.id);
-    if (typeof st.progress !== 'number') st.progress = 0;
-    var isRed = step.flagKind === 'red';
-    var flagId = isRed ? step.redId : step.yellowId;
-    if (action === 'seq-skip') { return isRed ? true : yellowSkip(ctx, flagId); }
-    if (action !== 'seq-pick') return false;
-    var id = el.getAttribute('data-id');
-    var expected = step.sequence[st.progress];
-    var decoy = null;
-    (step.decoys || []).forEach(function (d) { if (d.id === id) decoy = d; });
-    if (!decoy && expected && id === expected.id) {
-      st.progress += 1;
-      if (st.progress >= step.sequence.length) {
-        if (!isRed) {
-          var fy = flagOf(state, flagId);
-          if (fy && fy.status === 'open') {
-            ctx.api.resolveYellow(flagId, 'order-fixed');
-            U.toast('Đã sửa cờ vàng ' + flagId + ' (−1 điểm).', 'warn');
-          }
-        }
-        ctx.api.complete(step.feedbackDone);
-      } else {
-        ctx.api.refresh();
-      }
-      return true;
-    }
-    if (isRed) {
-      var f = flagOf(state, flagId);
-      var extra = (decoy ? 'Bạn chọn: “' + decoy.label + '”. ' : '') + (step.wrongExtra || '');
-      if (!f) f = ctx.api.issueRed(flagId, { message: step.feedbackWrong, extra: extra });
-      ctx.api.refresh();
-      ctx.api.showRed(f, {
-        extraHtml: '<div class="small muted" style="margin-top:6px">Thao tác đúng kế tiếp: “' + esc(expected ? expected.label : '') + '”.</div>',
-        onClose: function () { ctx.api.complete(); }
-      });
-      return true;
-    }
-    // Cờ vàng: chọn sai thao tác kế tiếp
-    var fy2 = flagOf(state, flagId);
-    if (!fy2) {
-      ctx.api.issueYellow(flagId);
-      ctx.api.refresh();
-      U.toast('Cờ vàng ' + flagId + ': thao tác sai thứ tự — bạn có 1 cơ hội sửa.', 'warn');
-      return true;
-    }
-    if (fy2.status === 'open') {
-      ctx.api.keepYellow(flagId, 'retry-failed');
-      U.toast('Vẫn sai thứ tự — giữ cờ vàng ' + flagId + ' tới cuối màn (−1 điểm).', 'warn');
-      ctx.api.complete();
-    }
-    return true;
-  }
-
-  function procedureStep(id) {
+  function sequenceSpec(step) {
     return {
-      render: function (ctx) { return procedureRender(ctx.step, ctx.state); },
-      action: function (action, el, ctx) { return procedureAction(action, el, ctx); }
+      ord: {
+        items: step.sequence.map(function (s) { return { id: s.id, label: s.label }; }),
+        initial: step.display,
+        label: 'Sắp xếp thứ tự: ' + step.title
+      }
     };
   }
-  S['T07'] = procedureStep('T07');
+  var SEQUENCE_REMEMBER = {
+    T07: 'Mở khóa → đuổi khí vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến hết bọt khí → khóa lại → chụp/che đầu dây truyền an toàn.',
+    T14: 'Lùi nòng bơm tiêm → quan sát máu trở về trong bơm tiêm → mới tháo garrot.',
+    T15: 'Tháo bơm tiêm (giữ kim cố định) → lắp dây truyền máu vào đuôi kim, giữ vô khuẩn đầu nối → thải bỏ đúng nơi an toàn.',
+    T17: 'Cố định đốc kim → che thân kim bằng gạc vô khuẩn (D01) → cố định dây truyền bằng băng keo (D14 – đủ 3 miếng). Không dùng gạc thường.'
+  };
+  function sequenceWrongPositions(step, order) {
+    var out = [];
+    step.sequence.forEach(function (s, i) { if (order[i] !== s.id) out.push(i + 1); });
+    return out;
+  }
+  function sequenceRedModalHtml(step) {
+    return '<div class="small muted" style="margin-top:6px">Thao tác đúng kế tiếp: “' + esc(step.sequence[0].label) + '”.</div>' +
+      '<div class="small muted">Thứ tự đúng: ' + esc(step.sequence.map(function (s) { return s.label; }).join(' → ')) + '.</div>';
+  }
+  function sequenceOrderFeedback(r) {
+    if (r.op === 'select') return { kind: 'info', text: 'Đã chọn thẻ – dùng ↑/↓ hoặc chạm thẻ khác để đổi chỗ.' };
+    if (r.op === 'deselect') return { kind: 'info', text: 'Đã bỏ chọn thẻ.' };
+    return { kind: 'info', text: 'Đã đổi thứ tự – kiểm tra rồi bấm “Kiểm tra thứ tự”.' };
+  }
+
+  S['T07'] = {
+    render: function (ctx) {
+      var step = ctx.step, state = ctx.state;
+      var st = ctx.api.stepState('T07');
+      var spec = sequenceSpec(step);
+      var f = flagOf(state, 'R11');
+      var flagHtml = f ? U.flagCard(state, 'R11', { note: 'Cờ đỏ đã ghi nhận – không trừ điểm nhưng cuối màn RỚT.' }) : '';
+      var html = '<div class="two-col">' +
+        '<div class="sheet stack">' +
+          '<div class="eyebrow">Bước 7 · Thực hiện đúng thứ tự thao tác</div>' +
+          '<h2 class="sim-q">' + esc(step.prompt) + '</h2>' +
+          sequenceTimeline(step.sequence) +
+          MG.order(st, 'ord', spec.ord) +
+          flagHtml +
+          '<div class="row wrap">' +
+            '<button type="button" class="btn btn-primary" data-action="seq-submit">Kiểm tra thứ tự →</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sim-panel">' +
+          '<div class="sim-eyebrow">Lỗi điểm liệt – cờ đỏ R11</div>' +
+          '<p>' + esc(step.goal) + '</p>' +
+          '<ul class="plain-list">' +
+            '<li>Sai thứ tự hoặc chọn thao tác không vô khuẩn → <b>cờ đỏ R11</b>.</li>' +
+            '<li>Cờ đỏ không trừ điểm nhưng cuối màn RỚT.</li>' +
+          '</ul>' +
+          '<div class="pending-chip">[ĐX] · CHỜ GÓI 3</div>' +
+        '</div>' +
+      '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 7 · Đuổi khí dây truyền',
+        guide: 'Dùng nút ↑ / ↓ (hoặc bấm một thẻ rồi bấm thẻ khác) sắp xếp các thao tác theo đúng thứ tự, rồi bấm “Kiểm tra thứ tự”.',
+        feedback: st.fb,
+        remember: SEQUENCE_REMEMBER.T07,
+        hint: step.hint
+      });
+    },
+    action: function (action, el, ctx) {
+      var step = ctx.step, state = ctx.state;
+      var st = ctx.api.stepState('T07');
+      var spec = sequenceSpec(step);
+      var r = MG.action(action, el, ctx, st, spec);
+      if (r) {
+        if (r.kind === 'order') {
+          st.fb = sequenceOrderFeedback(r);
+          ctx.api.refresh();
+          return true;
+        }
+        return true;
+      }
+      if (action === 'seq-submit') {
+        var wrongPos = sequenceWrongPositions(step, MG.comp(st, 'ord').order || []);
+        if (!wrongPos.length) {
+          ctx.api.complete(step.feedbackDone);
+          return true;
+        }
+        var extra = (step.wrongExtra ? step.wrongExtra + ' ' : '') + 'Vị trí chưa đúng: ' + wrongPos.join(', ') + '.';
+        var f = flagOf(state, 'R11');
+        if (!f) f = ctx.api.issueRed('R11', { message: step.feedbackWrong, extra: extra });
+        else f.extra = extra;
+        ctx.api.refresh();
+        ctx.api.showRed(f, {
+          extraHtml: sequenceRedModalHtml(step),
+          onClose: function () { ctx.api.complete(); }
+        });
+        return true;
+      }
+      return false;
+    }
+  };
 
   // =====================================================================
   // T08 · Lót giấy lót tay (+ gối kê tay nếu có) – Y13
   // =====================================================================
+  function padCardHtml(id, action, ico, label, done, sel) {
+    var sub = done
+      ? (id === 'paper' ? '✓ Đã lót giấy dưới vùng tiêm' : '✓ Đã đặt gối kê tay')
+      : (id === 'paper' ? 'Bắt buộc – chọn rồi chạm vào cánh tay' : 'Tùy chọn – giúp tay thoải mái, không chặn bước');
+    return '<button type="button" class="pad-card mg-item' + (done ? ' is-done' : '') + (sel === id ? ' is-sel' : '') + '"' +
+      ' data-mg="pick" data-mg-id="pad" data-action="' + action + '" data-mg-op="item" data-mg-mode="item"' +
+      ' data-mg-item="' + id + '" data-opt="' + id + '" aria-pressed="' + (sel === id ? 'true' : 'false') + '">' +
+      '<span class="pad-ico">' + ico + '</span>' +
+      '<span class="pad-main"><b>' + esc(label) + '</b><span>' + esc(sub) + '</span></span></button>';
+  }
+
   S['T08'] = {
     render: function (ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T08');
+      var sel = MG.comp(st, 'pad').sel || null;
       var hasPillow = E.trayQty(state, 'D10') > 0;
-      var pillowBtn = hasPillow
-        ? '<button type="button" class="pad-card' + (st.pillow ? ' is-done' : '') + '" data-action="t8-pillow" aria-pressed="' + !!st.pillow + '">' +
-            '<span class="pad-ico">' + U.toolIcon('pillow') + '</span><span class="pad-main"><b>' + esc(step.pillowLabel) + '</b><span>' + (st.pillow ? '✓ Đã đặt gối kê tay' : 'Tùy chọn – giúp tay thoải mái, không chặn bước') + '</span></span></button>'
-        : '<div class="inline-msg is-info">Chưa có gối kê tay (D10) trong mâm – mục “nếu cần”, không bắt buộc để qua bước [ĐX].</div>';
-      return '<div class="two-col">' +
+      var scene = '<div class="mg-scene">' +
+        '<svg viewBox="0 0 320 200" class="arm-svg" role="img" aria-label="Cánh tay mô phỏng – đặt giấy lót hoặc gối kê tay dưới vùng tiêm">' +
+          '<path d="M300 96 C276 72 246 64 212 68 L112 74 C84 76 62 68 32 82 C16 90 18 114 34 120 C62 130 92 124 120 122 L212 126 C246 130 278 126 302 112 Z" fill="#f4dbc7" stroke="#15222d" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<path d="M118 92 C160 88 214 90 252 98" fill="none" stroke="#3f6fa8" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/>' +
+          '<path d="M246 80 C256 88 264 96 268 108" fill="none" stroke="#3f6fa8" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M92 92 C72 94 58 98 42 104" fill="none" stroke="#3f6fa8" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M40 78v36M52 84v24M272 72v44M284 78v32" stroke="#c99e80" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<text x="288" y="48" text-anchor="end">Khuỷu</text>' +
+          '<text x="20" y="48" text-anchor="start">Bàn tay</text>' +
+        '</svg>' +
+        '<div class="mg-hot-layer">' +
+          MG.targetBtn({
+            key: 'pad', id: 'under-arm', action: 't8-place', attr: 'data-id', x: 50, y: 52,
+            label: 'Dưới vùng tiêm', sub: 'Chạm để đặt',
+            ariaLabel: 'Đặt giấy lót hoặc gối kê tay xuống dưới vùng tiêm',
+            picked: !!(st.paper || st.pillow), tone: st.paper ? 'ok' : null
+          }) +
+        '</div>' +
+      '</div>' +
+      '<div class="mg-scene-cap small muted">Chọn giấy lót tay (hoặc gối kê tay nếu có) rồi chạm vào vùng dưới cánh tay để đặt.</div>';
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 8 · Chuẩn bị vùng tiêm</div>' +
           '<h2 class="sim-q">' + esc(step.goal) + '</h2>' +
-          '<div class="pad-cards">' +
-            '<button type="button" class="pad-card' + (st.paper ? ' is-done' : '') + '" data-action="t8-paper" aria-pressed="' + !!st.paper + '">' +
-              '<span class="pad-ico">' + U.toolIcon('paper') + '</span><span class="pad-main"><b>' + esc(step.paperLabel) + '</b><span>' + (st.paper ? '✓ Đã lót giấy dưới vùng tiêm' : 'Bắt buộc – bấm để lót giấy') + '</span></span></button>' +
-            pillowBtn +
+          '<div class="pad-cards' + (hasPillow ? '' : ' is-single') + '">' +
+            padCardHtml('paper', 't8-paper', U.toolIcon('paper'), step.paperLabel, !!st.paper, sel) +
+            (hasPillow ? padCardHtml('pillow', 't8-pillow', U.toolIcon('pillow'), step.pillowLabel, !!st.pillow, sel) : '') +
           '</div>' +
+          (hasPillow ? '' : '<div class="inline-msg is-info">Chưa có gối kê tay (D10) trong mâm – mục “nếu cần”, không bắt buộc để qua bước [ĐX].</div>') +
+          scene +
           yellowCard(state, step, 'Y13', { skipAction: 't8-skip' }) +
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="t8-submit">' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Mẹo nhỏ</div>' +
@@ -726,13 +846,42 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T6)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 8 · Chuẩn bị vùng tiêm',
+        guide: 'Chọn giấy lót tay (hoặc gối kê tay nếu có) rồi chạm vào vùng dưới cánh tay để đặt, sau đó bấm “Hoàn tất bước 8”.',
+        feedback: st.fb,
+        remember: 'Lót giấy lót tay (D11) dưới vùng tiêm để giữ sạch và thấm máu/dung dịch. Gối kê tay (D10) chỉ dùng “nếu cần”.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('T08');
-      if (action === 't8-paper') { st.paper = true; ctx.api.refresh(); return true; }
-      if (action === 't8-pillow') {
-        if (E.trayQty(state, 'D10') > 0) { st.pillow = !st.pillow; ctx.api.refresh(); }
+      var r = MG.action(action, el, ctx, st, { pad: {} });
+      if (r) {
+        if (r.kind === 'pick') {
+          if (r.mode === 'item') {
+            st.fb = r.item === 'pillow'
+              ? { kind: 'info', text: 'Đã chọn gối kê tay (D10) – chạm vào vùng dưới cánh tay để đặt.' }
+              : { kind: 'info', text: 'Đã chọn giấy lót tay (D11) – chạm vào vùng dưới cánh tay để đặt.' };
+          } else if (!r.item) {
+            st.fb = { kind: 'warn', text: 'Chọn giấy lót tay hoặc gối kê tay ở phía trên trước rồi chạm vào vùng dưới cánh tay.' };
+          } else if (r.item === 'paper') {
+            st.paper = true;
+            st.fb = { kind: 'ok', text: '✓ Đã lót giấy lót tay (D11) dưới vùng tiêm.' };
+            r.comp.sel = null;
+          } else if (r.item === 'pillow') {
+            if (E.trayQty(state, 'D10') > 0) {
+              st.pillow = true;
+              st.fb = { kind: 'ok', text: '✓ Đã đặt gối kê tay (D10) dưới vùng tiêm.' };
+              r.comp.sel = null;
+            } else {
+              st.fb = { kind: 'warn', text: 'Chưa có gối kê tay (D10) trong mâm.' };
+            }
+          }
+          ctx.api.refresh();
+          return true;
+        }
         return true;
       }
       if (action === 't8-submit') {
@@ -767,14 +916,13 @@
         return '<span class="seq-chip' + cls + '"><span class="sq-n">' + (i < st.progress ? '✓' : (i + 1)) + '</span><span>' + esc(s.label) + '</span></span>' +
           (i < step.steps.length - 1 ? '<span class="seq-arrow">→</span>' : '');
       }).join('');
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 9 · Vệ sinh tay & găng tay trước thủ thuật</div>' +
           '<h2 class="sim-q">Thực hiện đúng thứ tự: sát khuẩn tay rồi mang găng sạch.</h2>' +
           '<div class="seq-timeline">' + timeline + '</div>' +
           '<div class="mcq-list" role="group" aria-label="Chọn thao tác kế tiếp">' + btns + '</div>' +
           flagHtml +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Lỗi điểm liệt – cờ đỏ R12</div>' +
@@ -787,6 +935,13 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T7)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 9 · Vệ sinh tay & găng',
+        guide: 'Bấm thao tác đúng thứ tự: sát khuẩn tay trước hay mang găng trước? Sai thứ tự là cờ đỏ ngay.',
+        feedback: st.fb,
+        remember: 'Sát khuẩn tay nhanh (D16) trước rồi mới mang găng tay sạch (D13) – găng tay không thay thế sát khuẩn tay.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
@@ -829,7 +984,7 @@
       var cls = cm < step.minCm ? 'is-low' : (cm > step.maxCm ? 'is-high' : 'is-ok');
       var label = cm < step.minCm ? 'Quá gần (< 10 cm)' : (cm > step.maxCm ? 'Quá xa (> 15 cm)' : 'Trong khoảng 10–15 cm ✓');
       var pos = Math.max(0, Math.min(100, cm / 30 * 100));
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="sheet stack">' +
           '<div class="eyebrow">Bước 10 · Buộc garrot (D09)</div>' +
           '<div class="garrot-stage">' +
@@ -846,7 +1001,6 @@
           '<div class="row wrap">' +
             '<button type="button" class="btn btn-primary" data-action="garrot-submit">' + esc(step.submitLabel) + ' →</button>' +
           '</div>' +
-          hintHtml(step) +
         '</div>' +
         '<div class="sim-panel">' +
           '<div class="sim-eyebrow">Vì sao 10–15 cm?</div>' +
@@ -858,6 +1012,13 @@
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3 (T7)</div>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Bước 10 · Garrot',
+        guide: 'Kéo thanh (hoặc dùng phím mũi tên) chọn khoảng cách garrot đến nơi tiêm rồi bấm “Buộc garrot”.',
+        feedback: st.fb,
+        remember: 'Garrot cách nơi tiêm 10–15 cm: gần quá dễ nhiễm bẩn vùng sát khuẩn, xa quá tác dụng ứ máu kém.',
+        hint: step.hint
+      });
     },
     input: function (field, value, ctx) {
       if (field !== 'garrotCm') return false;

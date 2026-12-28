@@ -661,6 +661,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .vitals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
 .vitals-table td { padding: 6px 8px 6px 0; font-size: 13px; }
 .vitals-table .cr-mark { font-size: 12px; font-weight: var(--weight-bold); color: var(--ok-strong); white-space: nowrap; }
+.vitals-table .cr-mark.is-bad { color: var(--blood); }
+.vitals-table .cr-mark.is-muted { color: var(--ink-3); }
 
 /* ---------- Chặng 3: soạn mâm dụng cụ ---------- */
 .hyg-card {
@@ -843,6 +845,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 
 /* T08 */
 .pad-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pad-cards.is-single { grid-template-columns: 1fr; }
 .pad-card { display: flex; align-items: center; gap: 10px; padding: 9px 11px; text-align: left; min-height: 70px; width: 100%; border-radius: var(--radius-md); border: var(--border-w-strong) solid var(--line); background: var(--surface); }
 .pad-card:hover { border-color: var(--brand); background: var(--brand-soft); }
 .pad-card.is-done { border-color: var(--ok); background: var(--ok-tint); }
@@ -1033,6 +1036,64 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .result-note { display: flex; flex-direction: column; gap: 10px; padding: var(--space-4); }
 .result-note .summary-actions .btn { min-height: 40px; }
 .result-note .flag-list { gap: 5px; }
+
+/* ---------- Chặng 5: Thao tác làm tốt & Mục cần luyện lại ---------- */
+.result-practice { padding: var(--space-4) var(--space-5); }
+.result-practice .panel-title { font-size: 15px; margin-bottom: 8px; }
+.good-note { margin: -2px 0 8px; font-size: 13px; color: var(--ok-strong); font-weight: var(--weight-semibold); }
+.good-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.good-group { padding: 8px 10px; border-radius: var(--radius-xs); background: var(--surface-2); border: var(--border-w) solid var(--line); }
+.good-ch { font-size: 11px; font-weight: var(--weight-semibold); color: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 5px; }
+.good-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.good-items li { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.4; color: var(--ink); }
+.good-items li.is-extra { color: var(--ok-strong); }
+.good-items li .hl-id { background: var(--ok); color: var(--on-brand); }
+.good-items li.is-extra .hl-id { background: var(--ok-strong); }
+.practice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.practice-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: var(--radius-sm); background: var(--surface-2); border: var(--border-w) solid var(--line); }
+.practice-item.is-done { background: var(--ok-tint); border-color: var(--ok); }
+.pi-main { min-width: 0; flex: 1 1 auto; }
+.pi-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }
+.pi-head b { font-size: 13.5px; color: var(--ink); }
+.pi-ch { font-size: 11px; color: var(--ink-3); }
+.pi-notes { list-style: none; margin: 5px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.pi-note { font-size: 12px; line-height: 1.4; color: var(--ink-2); padding-left: 14px; position: relative; }
+.pi-note::before { content: ''; position: absolute; left: 3px; top: 0.52em; width: 6px; height: 6px; border-radius: 50%; background: var(--info); }
+.pi-note.is-yellow::before { background: var(--warn); }
+.pi-note.is-red::before { background: var(--blood); }
+.pi-note.is-red { color: var(--blood-strong); }
+.pi-note.is-missing::before { background: var(--warn); }
+.pi-note.is-blocked::before { background: var(--ink-3); }
+.pi-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; }
+.pi-done { font-size: 11.5px; font-weight: var(--weight-bold); color: var(--ok-strong); white-space: nowrap; }
+.pi-actions .btn { min-height: 36px; }
+
+/* ---------- Luyện ngắn (sandbox) ---------- */
+.practice-wrap { display: flex; flex-direction: column; gap: var(--space-3); }
+.practice-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--brand-soft); border: var(--border-w-strong) solid var(--brand);
+}
+.pb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pb-main b { font-size: 15px; color: var(--ink); }
+.pb-tag {
+  display: inline-flex; align-self: flex-start; align-items: center;
+  padding: 1px 8px; border-radius: var(--radius-pill);
+  background: var(--brand); color: var(--on-brand);
+  font-size: 11px; font-weight: var(--weight-bold); letter-spacing: 0.02em;
+}
+.practice-done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: var(--space-5); border-top: 5px solid var(--ok); }
+.practice-done-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--ok-tint); border: var(--border-w-strong) solid var(--ok); color: var(--ok-strong);
+  font-size: 20px; font-weight: var(--weight-bold);
+}
+.practice-done h2 { font-size: var(--text-h3); }
+.practice-done p { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.practice-blocked-note { display: flex; flex-direction: column; gap: 10px; padding: var(--space-5); border-top: 5px solid var(--blood); }
+.practice-blocked-note p { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
 
 @keyframes shake-soft { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2.4deg); } 75% { transform: rotate(2.4deg); } }
 
