@@ -11,3 +11,4 @@ assets/lab/reference/*.png
 # Node / temp
 node_modules/
 *.log
+.taste-skill/
