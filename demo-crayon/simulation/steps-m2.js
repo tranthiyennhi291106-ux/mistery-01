@@ -849,7 +849,7 @@
   };
 
   // =====================================================================
-  // P3-02 & P3-03 · Soạn mâm dụng cụ (kéo-thả 4 vùng, 18 dụng cụ thật + 6 đồ nhiễu; D08 đeo sẵn)
+  // P3-02 & P3-03 · Soạn mâm dụng cụ (kéo-thả 4 vùng, 17 dụng cụ thật + 6 đồ nhiễu; D08 đeo sẵn; đã bỏ D12)
   // =====================================================================
   function getTray(ctx) {
     if (E.ensureTray) return E.ensureTray(ctx.state);
@@ -935,7 +935,7 @@
       } else if (z.id === 'ngoai-mam') {
         innerNote = '<span class="tz-empty">D05, D06, D09–D11, D13, D14 ×3, D16 · dụng cụ sạch trên xe.</span>';
       } else if (z.id === 'ngoai-xe') {
-        innerNote = '<span class="tz-empty">D07 máy đo HA + cây đo nhiệt độ · D12 bồn hạt đậu [ĐX] · D15 trụ treo · D17 hộp vật sắc nhọn · D18 túi rác.</span>';
+        innerNote = '<span class="tz-empty">D07 máy đo HA + cây đo nhiệt độ · D15 trụ treo · D17 hộp vật sắc nhọn · D18 túi rác.</span>';
       } else if (z.id === 'do-nhieu') {
         innerNote = placed >= distractorTotal
           ? '<span class="tz-empty">✓ Đã loại đủ ' + distractorTotal + ' món đồ nhiễu.</span>'
@@ -980,12 +980,12 @@
       var stepDone3 = requiredIds.filter(function (id) { return isDone(byId[id]); }).length;
       statusText = 'Ngoài mâm: <b>' + countZone('ngoai-mam') + '</b> · Ngoài xe: <b>' + countZone('ngoai-xe') + '</b> · Đồ nhiễu đã loại: <b>' + distractorDone + '/' + distractorTotal + '</b>' +
         ' · Trong mâm: <b>' + countZone('trong-mam') + '</b>' +
-        (missingIds.length ? ' · Thiếu ở bước này (' + stepDone3 + '/' + requiredIds.length + '): ' + esc(missingIds.join(', ')) : ' · Đủ 12 dụng cụ bước này ✓') +
+        (missingIds.length ? ' · Thiếu ở bước này (' + stepDone3 + '/' + requiredIds.length + '): ' + esc(missingIds.join(', ')) : ' · Đủ ' + requiredIds.length + ' dụng cụ bước này ✓') +
         (carried.length ? ' · Trên tay: ' + esc(carried.map(function (c) { return c.id; }).join(', ')) + ' ✓' : '');
     }
 
     var titleNote = isP3
-      ? 'Bước 3/3 · Kéo-thả 12 dụng cụ sạch còn lại (D06–D18, trừ D08 đeo sẵn) vào Ngoài mâm / Ngoài xe, và 6 đồ nhiễu vào Đồ nhiễu (không lấy). D14 băng keo cần đủ 3 miếng; D12 bồn hạt đậu [ĐX] tạm xếp Ngoài xe.'
+      ? 'Bước 3/3 · Kéo-thả 11 dụng cụ sạch còn lại (D06, D07, D09–D11, D13–D18; D08 đeo sẵn trên tay) vào Ngoài mâm / Ngoài xe, và 6 đồ nhiễu vào Đồ nhiễu (không lấy). D14 băng keo cần đủ 3 miếng.'
       : 'Bước 2/3 · Trải khăn sạch, xếp D01–D04 vào “Trong mâm (vô khuẩn)” và D05 vào “Ngoài mâm (trên xe)”.';
 
     var html = '<div class="tray-layout">' +
@@ -1010,10 +1010,10 @@
     return MG.rhythm(html, {
       guideTag: 'Soạn mâm dụng cụ',
       guide: isP3
-        ? 'Bước 3/3 · Kéo-thả (hoặc chọn thẻ rồi bấm vùng) 12 dụng cụ sạch còn lại vào “Ngoài mâm (trên xe)” hoặc “Ngoài xe”, và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”. D14 băng keo cần đủ 3 miếng; D08 đồng hồ kim giây đeo sẵn trên tay. Đủ dụng cụ rồi bấm nút hoàn tất.'
+        ? 'Bước 3/3 · Kéo-thả (hoặc chọn thẻ rồi bấm vùng) 11 dụng cụ sạch còn lại vào “Ngoài mâm (trên xe)” hoặc “Ngoài xe”, và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”. D14 băng keo cần đủ 3 miếng; D08 đồng hồ kim giây đeo sẵn trên tay. Đủ dụng cụ rồi bấm nút hoàn tất.'
         : 'Bước 2/3 · Trải khăn sạch, kéo-thả (hoặc chọn thẻ rồi bấm vùng) D01–D04 vào “Trong mâm (vô khuẩn)” và D05 vào “Ngoài mâm (trên xe)”. Đủ 5 dụng cụ mới sang bước 3.',
       feedback: st.fb,
-      remember: '4 vùng: Trong mâm (D01–D04) · Ngoài mâm (D05, D06, D09–D11, D13, D14 ×3, D16) · Ngoài xe (D07, D12 [ĐX], D15, D17, D18) · Đồ nhiễu (X01–X06). D08 đeo sẵn trên tay. Đặt nhầm vùng: nhắc nhở, không trừ điểm [ĐX], trả thẻ về kệ.',
+      remember: '4 vùng: Trong mâm (D01–D04) · Ngoài mâm (D05, D06, D09–D11, D13, D14 ×3, D16) · Ngoài xe (D07, D15, D17, D18) · Đồ nhiễu (X01–X06). D08 đeo sẵn trên tay. Đặt nhầm vùng: nhắc nhở, không trừ điểm [ĐX], trả thẻ về kệ.',
       hint: step.hint
     });
   }

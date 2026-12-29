@@ -1,6 +1,6 @@
 /* NPSim – engine.js (thuần logic, không đụng DOM)
    Cơ chế cờ vàng / cờ đỏ theo NPSim_QuyTac_CoVaChamDiem_v0.1.md.
-   Bản v0.4: hỗ trợ chế độ đầy đủ 4 chặng + Kết quả (54 điểm [ĐX]),
+   Bản v0.4: hỗ trợ chế độ đầy đủ 4 chặng + Kết quả (53 điểm [ĐX]),
    mâm dụng cụ (thiếu dụng cụ → trừ điểm khi đã chốt mâm + chặn bước),
    đồng thời giữ tương thích chế độ Chặng 1 (8 điểm) cho kiểm thử M1.
    Dùng được cả trong trình duyệt (window.NPSimEngine) lẫn Node (require). */
@@ -12,7 +12,7 @@
 
   var EPS = 1e-9;
 
-  /** Tỉ lệ phần trăm làm tròn 1 chữ số thập phân (VD 79.6) – tránh 43/54 = 79.6 hiển thị nhầm 80%. */
+  /** Tỉ lệ phần trăm làm tròn 1 chữ số thập phân (VD 79.6) – tránh 42/53 = 79.2 hiển thị nhầm 80%. */
   function pctOf(r) { return Math.round(r * 1000) / 10; }
   /** Định dạng phần trăm kiểu Việt Nam (dấu phẩy thập phân). */
   function fmtPct(v) { return String(v).replace('.', ','); }

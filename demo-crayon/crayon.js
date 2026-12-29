@@ -112,7 +112,7 @@ window.Crayon = (() => {
       bodyHtml: '<ol class="guide-list">' +
         '<li>Đọc hồ sơ người bệnh và y lệnh. Bấm vào số của từng chặng để xem trước các bước.</li>' +
         '<li>Chọn <b>Vào chặng 1</b> và thực hiện 4 chặng theo thứ tự. Bấm <b>?</b> khi cần gợi ý, hoặc <b>Tạm dừng</b> để nghỉ.</li>' +
-        '<li>Để đạt, bạn cần ít nhất <b>80%</b> trong tổng số <b>54 điểm</b> và không có cờ đỏ. Xem điểm từng chặng ở cuối lượt.</li></ol>' +
+        '<li>Để đạt, bạn cần ít nhất <b>80%</b> trong tổng số <b>53 điểm</b> và không có cờ đỏ. Xem điểm từng chặng ở cuối lượt.</li></ol>' +
         '<div class="guide-flags">' + stage.querySelector('.flag-legend').innerHTML + '</div>',
       note: 'Mỗi dụng cụ còn thiếu khi chốt mâm bị trừ 1 điểm. Lấy đủ dụng cụ sẽ được cộng lại điểm.',
       buttons: [{ label: 'Đã hiểu', variant: 'btn-primary' }]

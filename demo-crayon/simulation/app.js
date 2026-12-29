@@ -608,7 +608,7 @@
       var miss = E.trayMissing(state, content);
       missingHtml = miss.length
         ? '<div class="inline-msg is-warn">⚠ Thiếu ' + miss.length + ' dụng cụ trong mâm: ' + esc(miss.map(function (m) { return m.id + ' (cần ' + m.need + ', có ' + m.have + ')'; }).join(', ')) + '. Mỗi dụng cụ thiếu trừ 1 điểm và có thể chặn bước Chặng 4 [ĐX].</div>'
-        : '<div class="inline-msg is-ok">✓ Đã soạn đủ 18 dụng cụ thật trong mâm.</div>';
+        : '<div class="inline-msg is-ok">✓ Đã soạn đủ ' + content.tray.items.filter(function (it) { return !it.distractor; }).length + ' dụng cụ thật trong mâm.</div>';
     }
     var nextInfo = '';
     if (!isLast) {
@@ -957,7 +957,7 @@
         chartRow('Dụng cụ thiếu trong mâm (−1/ dụng cụ)', String(ev.missingCount || 0)) +
         chartRow('Xếp loại nếu dừng ở đây', ev.status === 'DAT' ? 'ĐẠT' : 'RỚT') +
         '</div>',
-      note: 'Điểm = 54 − cờ vàng (mỗi cờ −1) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng ≥ 1 cờ đỏ là RỚT; tỉ lệ < 80% cũng RỚT. Điểm chính thức chốt ở Chặng 5 – Kết quả. Các con số [ĐX] đang tạm tính, sẽ cân chỉnh khi chơi thử.',
+      note: 'Điểm = ' + ev.maxPoints + ' − cờ vàng (mỗi cờ −1) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng ≥ 1 cờ đỏ là RỚT; tỉ lệ < 80% cũng RỚT. Điểm chính thức chốt ở Chặng 5 – Kết quả. Các con số [ĐX] đang tạm tính, sẽ cân chỉnh khi chơi thử.',
       buttons: [{ label: 'Đóng', variant: 'btn-secondary' }]
     });
   }
@@ -986,7 +986,7 @@
         text = 'Bước này đang bị chặn vì thiếu dụng cụ trong mâm: ' + state.blocked.missing.map(function (m) { return m.id; }).join(', ') + '. Hãy bấm “Quay lại Chặng 3 – lấy bổ sung dụng cụ”.';
       }
     } else if (state.screen === 'briefing') {
-      text = 'Một lượt gồm 4 chặng: 1) Nhận định & 5 đúng (8 bước) → 2) Sinh hiệu (5 bước) → 3) Soạn mâm dụng cụ (3 bước) → 4) Kỹ thuật truyền máu (23 bước) → 5) Kết quả (tối đa 54 điểm [ĐX], ngưỡng 80%).';
+      text = 'Một lượt gồm 4 chặng: 1) Nhận định & 5 đúng (8 bước) → 2) Sinh hiệu (5 bước) → 3) Soạn mâm dụng cụ (3 bước) → 4) Kỹ thuật truyền máu (23 bước) → 5) Kết quả (tối đa ' + content.scoring.maxPointsTotal + ' điểm [ĐX], ngưỡng 80%).';
     } else if (state.screen === 'intro' || state.screen === 'summary') {
       var ch = chapter();
       text = ch.title + ': ' + ch.steps.map(function (s) { return s.order + ') ' + s.title; }).join(' → ');
@@ -1164,7 +1164,7 @@
       if (typeof state.challengeIndex !== 'number' || state.challengeIndex < 0 || state.challengeIndex > 3) state.challengeIndex = 0;
       if (state.mode !== 'full') {
         state.mode = 'full';
-        state.maxPoints = content.scoring.maxPointsTotal || 54;
+        state.maxPoints = content.scoring.maxPointsTotal || 53;
       }
       E.ensureTray(state);
       state.vitals = state.vitals || { bp: '', pulse: '', temp: '', saved: false };

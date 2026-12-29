@@ -633,8 +633,24 @@ Chỉ sửa trong `demo-crayon/` (không sửa `app/`, `data/`, `tools/`, `demo-
 
 ### 7.5. Câu hỏi còn lại (nếu muốn làm tiếp)
 
-1. Xác nhận **D12 bồn hạt đậu** ở `ngoai-xe` `[ĐX]` (đang tạm xếp Ngoài xe, chờ bạn xác nhận) hay đổi sang `ngoai-mam`.
-2. Xác nhận **D08** đeo sẵn trên tay + vẫn tính 1 điểm dụng cụ (auto, không kéo) như đang làm.
-3. Xác nhận **T01** giữ nguyên (chưa chuyển đổi hành vi R09 khi chọn câu dẫn dắt).
-4. **P1-08** vẫn chưa có yêu cầu bổ sung — cần người dùng mô tả tiếp.
-5. Có muốn **đồng bộ các thay đổi sang `app/` + generator `tools/build_content_*.mjs` + JSON + test/e2e** không? Hiện chỉ `demo-crayon/` được sửa để tránh ảnh hưởng bản chính.
+1. ~~Xác nhận **D12 bồn hạt đậu** ở `ngoai-xe` `[ĐX]` hay đổi sang `ngoai-mam`.~~ → **Đã chốt 29/12/2026: bỏ hẳn D12 khỏi Chặng 3** (xem mục 7.6).
+2. Xác nhận **D08** đeo sẵn trên tay + vẫn tính 1 điểm dụng cụ (auto, không kéo) như đang làm. → Chủ dự án xác nhận “đeo sẵn trên tay”.
+3. Xác nhận **T01** giữ nguyên (chưa chuyển đổi hành vi R09 khi chọn câu dẫn dắt). → Chủ dự án yêu cầu “cụ thể”, **chỉ giải thích chi tiết, chưa sửa code**.
+4. **P1-08** vẫn chưa có yêu cầu bổ sung — cần người dùng mô tả tiếp → chủ dự án yêu cầu “cụ thể”, **chỉ giải thích chi tiết, chưa sửa code**.
+5. Có muốn **đồng bộ các thay đổi sang `app/` + generator `tools/build_content_*.mjs` + JSON + test/e2e** không? Hiện chỉ `demo-crayon/` được sửa để tránh ảnh hưởng bản chính (chưa đồng bộ).
+
+### 7.6. Vòng 2 (2026-12-29) — Bỏ D12 khỏi Chặng 3
+
+Theo xác nhận của chủ dự án (“bỏ hẳn D12 khỏi Chặng 3”), chỉ cập nhật `demo-crayon/`:
+
+| File | Thay đổi |
+|---|---|
+| `demo-crayon/simulation/content.js` | Xóa `D12` khỏi `tray.items`, `challenge3`/`phases` (briefing, `P3-03.requiredIds`), `T07.requiresToolIds` và `flow` `T07.requiresTools`; bỏ mã `(D12)` khỏi chữ hướng dẫn T07 (vẫn giữ thao tác “đuổi khí vào bồn hạt đậu” theo BK-2 bước 7); đổi `tray.counts` `real 18→17`, `outsideCart 5→4`, `total 24→23`; điểm `P3 19→18`, tổng `54→53`; cập nhật changelog/assumptions/status |
+| `demo-crayon/simulation/steps-m2.js` | Cập nhật ghi chú vùng `ngoai-xe`, titleNote/guide/remember: 11 dụng cụ sạch còn lại (D06, D07, D09–D11, D13–D18; D08 đeo sẵn), 17 dụng cụ thật + 6 đồ nhiễu |
+| `demo-crayon/simulation/steps-m3a.js` | Bỏ `(D12)` khỏi `SEQUENCE_REMEMBER.T07` |
+| `demo-crayon/simulation/engine.js`, `app.js`, `crayon.js`, `index.html` | Đổi chú thích/architecture copy `54 → 53` điểm, tự động tính số dụng cụ thật từ `tray.items`; `crayon.js` hướng dẫn “53 điểm” |
+
+- **Hệ quả điểm số:** P3 = 1 (P3-01) + 17 dụng cụ = **18**; tổng = 8 + 4 + 18 + 23 = **53**; ngưỡng 80% = 42,4 → 43/53 ĐẠT, 42/53 RỚT.
+- **T07 (Chặng 4):** vẫn mô tả đuổi khí vào bồn hạt đậu theo BK-2 bước 7, nhưng **không còn yêu cầu `D12`** trong mâm nên không bị chặn.
+- **Kiểm thử:** `node --check` toàn bộ `demo-crayon/*.js` + `simulation/*.js` đạt; 14/14 kiểm tra logic dữ liệu/engine (D12 vắng mặt, 17 thật + 6 nhiễu, đủ mâm → `trayMissing = []`, điểm 53/53, T07 không bị chặn) đạt. 3 bộ test cũ (`tests/*.test.mjs`) kiểm tra `app/` (chưa đổi) vẫn đạt 24+18+12.
+- **Chưa làm theo yêu cầu “chỉ giải thích cụ thể”:** T01 (mục 3) và P1-08 / đồng bộ `app/` (mục 4) chỉ được giải thích chi tiết ở phần trả lời, không sửa mã.

@@ -746,7 +746,7 @@
     };
   }
   var SEQUENCE_REMEMBER = {
-    T07: 'Mở khóa → đuổi khí vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến hết bọt khí → khóa lại → chụp/che đầu dây truyền an toàn.',
+    T07: 'Mở khóa → đuổi khí vào bồn hạt đậu có dung dịch khử khuẩn đến hết bọt khí → khóa lại → chụp/che đầu dây truyền an toàn.',
     T14: 'Lùi nòng bơm tiêm → quan sát máu trở về trong bơm tiêm → mới tháo garrot.',
     T15: 'Tháo bơm tiêm (giữ kim cố định) → lắp dây truyền máu vào đuôi kim, giữ vô khuẩn đầu nối → thải bỏ đúng nơi an toàn.',
     T17: 'Cố định đốc kim → che thân kim bằng gạc vô khuẩn (D01) → cố định dây truyền bằng băng keo (D14 – đủ 3 miếng). Không dùng gạc thường.'

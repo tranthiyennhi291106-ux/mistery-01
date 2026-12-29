@@ -29,16 +29,17 @@ window.NPSIM_CONTENT = {
     "Chấm điểm [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54 điểm; trừ động dụng cụ thiếu sau khi chốt mâm (P3-03); cờ đỏ 0 điểm trừ; ngưỡng 80%.",
     "Dữ liệu P2–P4 legacy v0.2 (placeholder, “bà”, ảnh assets/tools/*.png chưa có) đã thay bằng cấu hình mới cho steps-m2.js/steps-m3.js; icon dụng cụ vẽ SVG nội tuyến hư cấu.",
     "Chặng 2 đo 1 lần, T02 xác nhận baseline (Q7 [ĐX]); T19 chấp nhận 2 nhánh; T20 y lệnh 20 giọt/phút; D18 1 túi gộp (Q8 [ĐX]).",
-    "Cập nhật demo-crayon 29/12/2026: P1-07 thêm giếng Anti-D + câu hỏi Rh, đọc kết hợp ABO + Rh, tên điều dưỡng P1-06 hiển thị trên thẻ test; P1-06 đổi tên điều dưỡng sang ô nhập text bắt buộc (trim, tối đa 60 ký tự); P2-03 đổi “3–5 phút / chờ tiếng bíp” thành giữ đủ 2 phút; P1-03 bỏ chữ “câu dẫn dắt” khỏi 2 nhãn; Chặng 3 chia 4 vùng kéo-thả (Trong mâm / Ngoài mâm / Ngoài xe / Đồ nhiễu), D08 đeo sẵn trên tay, D12 [ĐX] xếp Ngoài xe; T06 thanh trượt dọc ngang tầm bầu đếm giọt."
+    "Cập nhật demo-crayon 29/12/2026: P1-07 thêm giếng Anti-D + câu hỏi Rh, đọc kết hợp ABO + Rh, tên điều dưỡng P1-06 hiển thị trên thẻ test; P1-06 đổi tên điều dưỡng sang ô nhập text bắt buộc (trim, tối đa 60 ký tự); P2-03 đổi “3–5 phút / chờ tiếng bíp” thành giữ đủ 2 phút; P1-03 bỏ chữ “câu dẫn dắt” khỏi 2 nhãn; Chặng 3 chia 4 vùng kéo-thả (Trong mâm / Ngoài mâm / Ngoài xe / Đồ nhiễu), D08 đeo sẵn trên tay, D12 [ĐX] xếp Ngoài xe; T06 thanh trượt dọc ngang tầm bầu đếm giọt.",
+    "Cập nhật demo-crayon 29/12/2026 (vòng 2 – xác nhận của chủ dự án): bỏ D12 bồn hạt đậu khỏi danh mục Chặng 3 (còn 17 dụng cụ thật: 4 trong mâm, 8 ngoài mâm, 4 ngoài xe + D08 đeo sẵn trên tay); P3 còn 18 điểm, tổng 53 điểm; T07 vẫn mô tả thao tác đuổi khí vào bồn hạt đậu (thiết bị có sẵn) nhưng không còn yêu cầu D12 trong mâm."
   ],
   "assumptions": [
     "Chặng 1 giữ nguyên nội dung Gói 1 + vòng 2 (25/12/2026) và 8 bước đã kiểm thử M1.",
     "4 dòng 2–5 của “5 đúng” vẫn là đề xuất [ĐX] (chip CHỜ DUYỆT) – R7 giữ giả định, chờ chuyên gia duyệt (Gói 3).",
     "M2/M3 dùng mặc định [ĐX] khi chưa có Gói 2 (C8, K1–K8, Q3, Q7) & Gói 3 (T1–T7, Q6, Q8–Q10): sinh hiệu baseline & ngưỡng; 6 đồ nhiễu; đặt nhầm dụng cụ chỉ nhắc nhở không trừ điểm; P2-04 0 điểm; T21 1 điểm (bỏ qua → Y19); D10 tính điểm nhưng không chặn T08; D18 1 túi gộp; T19 cho phép cả 2 nhánh; T20 20 giọt/phút; toàn bộ cờ Y05–Y20/R08–R19.",
     "Ảnh dụng cụ thật (assets/tools/*.png) chưa có → dùng icon SVG nội tuyến hư cấu cho mâm dụng cụ; không dùng ảnh thật.",
-    "Tổng điểm 54, −1/cờ vàng, 80% và các số liệu lâm sàng là [ĐX] tạm tính – sẽ cân chỉnh khi chủ dự án chơi thử.",
+    "Tổng điểm 53, −1/cờ vàng, 80% và các số liệu lâm sàng là [ĐX] tạm tính – sẽ cân chỉnh khi chủ dự án chơi thử.",
     "P3 chỉ trừ dụng cụ thiếu sau khi chốt mâm ở P3-03; quay lại Chặng 3 lấy bổ sung sẽ được tính lại (trừ động).",
-    "Demo-crayon 29/12/2026: D12 bồn hạt đậu chưa có vùng chốt trong phân vùng người dùng → tạm xếp “Ngoài xe” [ĐX]; D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm); T01 giữ nguyên 3 vùng Bắt buộc / Nên làm / Không làm."
+    "Demo-crayon 29/12/2026 (vòng 2): D12 bồn hạt đậu đã bỏ khỏi danh mục Chặng 3 theo xác nhận của chủ dự án (còn 17 dụng cụ thật; T07 vẫn mô tả đuổi khí vào bồn hạt đậu nhưng không yêu cầu D12 trong mâm); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm); T01 giữ nguyên 3 vùng Bắt buộc / Nên làm / Không làm."
   ],
   "caseData": {
     "fictional": true,
@@ -278,7 +279,7 @@ window.NPSIM_CONTENT = {
       },
       {
         "label": "Tổng điểm tối đa",
-        "value": "54 điểm [ĐX] · P1 8 + P2 4 + P3 19 + P4 23"
+        "value": "53 điểm [ĐX] · P1 8 + P2 4 + P3 18 + P4 23"
       }
     ],
     "flagLegend": "🟡 Cờ vàng: lỗi trừ điểm – được sửa 1 lần; mỗi cờ = −1 điểm. 🔴 Cờ đỏ: lỗi điểm liệt – không trừ điểm nhưng cuối màn RỚT.",
@@ -300,12 +301,12 @@ window.NPSIM_CONTENT = {
       "DAT": "Không có cờ đỏ và tỉ lệ điểm đạt ngưỡng 80% [ĐX].",
       "ROT": "Có ít nhất 1 cờ đỏ hoặc tỉ lệ điểm dưới ngưỡng 80% [ĐX]."
     },
-    "scoreNote": "Điểm = 54 − cờ vàng (−1/cờ) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng bất kỳ cờ đỏ nào cũng làm RỚT.",
-    "pendingNote": "Toàn bộ số liệu sinh hiệu, y lệnh, ngưỡng, danh mục đồ nhiễu, tốc độ giọt và cách tính điểm (54 điểm, −1/cờ vàng, ngưỡng 80%) là [ĐX] đang chờ chủ dự án cân chỉnh khi chơi thử và chờ Gói 2 (C8, K1–K8, Q3, Q7) / Gói 3 (T1–T7, Q6, Q8–Q10).",
+    "scoreNote": "Điểm = 53 − cờ vàng (−1/cờ) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng bất kỳ cờ đỏ nào cũng làm RỚT.",
+    "pendingNote": "Toàn bộ số liệu sinh hiệu, y lệnh, ngưỡng, danh mục đồ nhiễu, tốc độ giọt và cách tính điểm (53 điểm, −1/cờ vàng, ngưỡng 80%) là [ĐX] đang chờ chủ dự án cân chỉnh khi chơi thử và chờ Gói 2 (C8, K1–K8, Q3, Q7) / Gói 3 (T1–T7, Q6, Q8–Q10).",
     "reviewHints": {
       "P1": "Ôn lại quy tắc định danh (hỏi trực tiếp, ≥ 2 định danh), AIDET, đối chiếu phiếu truyền máu – y lệnh – túi máu, đọc test nhóm máu và Phiếu “5 đúng”.",
       "P2": "Ôn kỹ thuật đo huyết áp, đếm mạch 30 giây × 2, đo nhiệt độ đúng vị trí và ngưỡng sinh hiệu bình thường [ĐX].",
-      "P3": "Ôn danh mục soạn mâm 5 dụng cụ vô khuẩn trong khăn + 13 dụng cụ sạch ngoài khăn, nguyên tắc vô khuẩn và cách loại đồ nhiễu.",
+      "P3": "Ôn danh mục soạn mâm: 4 dụng cụ vô khuẩn trong mâm + 8 dụng cụ sạch ngoài mâm + 4 dụng cụ/máy ngoài xe (D08 đồng hồ kim giây đeo sẵn trên tay), nguyên tắc vô khuẩn và cách loại 6 đồ nhiễu.",
       "P4": "Ôn thứ tự 23 bước kỹ thuật truyền máu, các thao tác vô khuẩn (đầu nối, thân kim, sát khuẩn ≥ 5 cm, gạc vô khuẩn), theo dõi 15 phút đầu và ghi hồ sơ."
     },
     "reflections": [
@@ -1482,7 +1483,7 @@ window.NPSIM_CONTENT = {
       "subtitle": "Mang khẩu trang, rửa tay · trải khăn · xếp dụng cụ vào 4 vùng",
       "briefing": {
         "heading": "Chặng 3 – Soạn mâm dụng cụ",
-        "intro": "Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 18 dụng cụ thật vào đúng vùng: 4 dụng cụ vô khuẩn trong mâm (D01–D04), 8 dụng cụ trên xe ngoài mâm (D05, D06, D09–D11, D13, D14, D16), 5 dụng cụ/máy ngoài xe (D07, D12, D15, D17, D18); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng. Có 6 món đồ nhiễu (X01–X06) phải kéo vào vùng “Đồ nhiễu (không lấy)”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.",
+        "intro": "Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 17 dụng cụ thật vào đúng vùng: 4 dụng cụ vô khuẩn trong mâm (D01–D04), 8 dụng cụ trên xe ngoài mâm (D05, D06, D09–D11, D13, D14, D16), 4 dụng cụ/máy ngoài xe (D07, D15, D17, D18); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng. Có 6 món đồ nhiễu (X01–X06) phải kéo vào vùng “Đồ nhiễu (không lấy)”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.",
         "facts": [
           {
             "label": "Vùng 1",
@@ -1494,7 +1495,7 @@ window.NPSIM_CONTENT = {
           },
           {
             "label": "Vùng 3",
-            "value": "Ngoài xe: D07, D12 [ĐX], D15, D17, D18 (5 dụng cụ/máy)"
+            "value": "Ngoài xe: D07, D15, D17, D18 (4 dụng cụ/máy)"
           },
           {
             "label": "Vùng 4",
@@ -1506,10 +1507,10 @@ window.NPSIM_CONTENT = {
           },
           {
             "label": "Phân bổ điểm [ĐX]",
-            "value": "18 dụng cụ × 1 điểm + 1 điểm vệ sinh = 19 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]"
+            "value": "17 dụng cụ × 1 điểm + 1 điểm vệ sinh = 18 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]"
           }
         ],
-        "note": "Đặt dụng cụ nhầm vùng hoặc thả đồ nhiễu sai vùng: chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm [ĐX]. D12 bồn hạt đậu [ĐX] tạm xếp Ngoài xe – chờ xác nhận. Bỏ khẩu trang/rửa tay → cờ đỏ R08."
+        "note": "Đặt dụng cụ nhầm vùng hoặc thả đồ nhiễu sai vùng: chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm [ĐX]. Bỏ khẩu trang/rửa tay → cờ đỏ R08."
       },
       "steps": [
         {
@@ -1578,8 +1579,8 @@ window.NPSIM_CONTENT = {
           "template": "tray-sort",
           "stage": "P3-03",
           "title": "Soạn dụng cụ sạch còn lại & loại đồ nhiễu",
-          "goal": "Xếp 7 dụng cụ còn lại vào “Ngoài mâm (trên xe)”, 5 dụng cụ/máy vào “Ngoài xe” và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”.",
-          "hint": "Kéo thẻ vào vùng hoặc chọn thẻ rồi bấm vùng. D14 băng keo cần kéo 3 lần. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm [ĐX]. D12 bồn hạt đậu [ĐX] tạm xếp “Ngoài xe”. Đồ nhiễu chỉ xếp vào vùng “Đồ nhiễu (không lấy)”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.",
+          "goal": "Xếp 7 dụng cụ còn lại vào “Ngoài mâm (trên xe)”, 4 dụng cụ/máy vào “Ngoài xe” và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”.",
+          "hint": "Kéo thẻ vào vùng hoặc chọn thẻ rồi bấm vùng. D14 băng keo cần kéo 3 lần. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm [ĐX]. Đồ nhiễu chỉ xếp vào vùng “Đồ nhiễu (không lấy)”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.",
           "points": 0,
           "critical": false,
           "aseptic": "none",
@@ -1596,7 +1597,6 @@ window.NPSIM_CONTENT = {
             "D09",
             "D10",
             "D11",
-            "D12",
             "D13",
             "D14",
             "D15",
@@ -1885,13 +1885,12 @@ window.NPSIM_CONTENT = {
           "flagKind": "red",
           "flagId": "R11",
           "title": "Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn",
-          "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu (D12) → khóa lại → che đầu dây an toàn.",
+          "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu → khóa lại → che đầu dây an toàn.",
           "hint": "Bấm các thao tác theo đúng thứ tự. Sai thứ tự hoặc để đầu dây hở/chạm bề mặt ngoài → cờ đỏ R11 (vi phạm vô khuẩn).",
           "points": 1,
           "critical": true,
           "aseptic": "critical",
           "requiresToolIds": [
-            "D12",
             "D04"
           ],
           "dependsOn": [
@@ -1907,7 +1906,7 @@ window.NPSIM_CONTENT = {
             },
             {
               "id": "flush",
-              "label": "Cho khí/dịch chảy vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến khi hết bọt khí"
+              "label": "Cho khí/dịch chảy vào bồn hạt đậu có dung dịch khử khuẩn đến khi hết bọt khí"
             },
             {
               "id": "close",
@@ -3039,7 +3038,6 @@ window.NPSIM_CONTENT = {
         "T06"
       ],
       "requiresTools": [
-        "D12",
         "D04"
       ],
       "feedbackDone": "Đã đuổi khí vào bồn hạt đậu, khóa lại và che đầu dây truyền an toàn ✓",
@@ -4551,7 +4549,7 @@ window.NPSIM_CONTENT = {
     "subtitle": "Mang khẩu trang, rửa tay · trải khăn · xếp dụng cụ vào 4 vùng",
     "briefing": {
       "heading": "Chặng 3 – Soạn mâm dụng cụ",
-      "intro": "Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 18 dụng cụ thật vào đúng vùng: 4 dụng cụ vô khuẩn trong mâm (D01–D04), 8 dụng cụ trên xe ngoài mâm (D05, D06, D09–D11, D13, D14, D16), 5 dụng cụ/máy ngoài xe (D07, D12, D15, D17, D18); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng. Có 6 món đồ nhiễu (X01–X06) phải kéo vào vùng “Đồ nhiễu (không lấy)”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.",
+      "intro": "Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 17 dụng cụ thật vào đúng vùng: 4 dụng cụ vô khuẩn trong mâm (D01–D04), 8 dụng cụ trên xe ngoài mâm (D05, D06, D09–D11, D13, D14, D16), 4 dụng cụ/máy ngoài xe (D07, D15, D17, D18); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng. Có 6 món đồ nhiễu (X01–X06) phải kéo vào vùng “Đồ nhiễu (không lấy)”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.",
       "facts": [
         {
           "label": "Vùng 1",
@@ -4563,7 +4561,7 @@ window.NPSIM_CONTENT = {
         },
         {
           "label": "Vùng 3",
-          "value": "Ngoài xe: D07, D12 [ĐX], D15, D17, D18 (5 dụng cụ/máy)"
+          "value": "Ngoài xe: D07, D15, D17, D18 (4 dụng cụ/máy)"
         },
         {
           "label": "Vùng 4",
@@ -4575,10 +4573,10 @@ window.NPSIM_CONTENT = {
         },
         {
           "label": "Phân bổ điểm [ĐX]",
-          "value": "18 dụng cụ × 1 điểm + 1 điểm vệ sinh = 19 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]"
+          "value": "17 dụng cụ × 1 điểm + 1 điểm vệ sinh = 18 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]"
         }
       ],
-      "note": "Đặt dụng cụ nhầm vùng hoặc thả đồ nhiễu sai vùng: chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm [ĐX]. D12 bồn hạt đậu [ĐX] tạm xếp Ngoài xe – chờ xác nhận. Bỏ khẩu trang/rửa tay → cờ đỏ R08."
+      "note": "Đặt dụng cụ nhầm vùng hoặc thả đồ nhiễu sai vùng: chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm [ĐX]. Bỏ khẩu trang/rửa tay → cờ đỏ R08."
     },
     "steps": [
       {
@@ -4647,8 +4645,8 @@ window.NPSIM_CONTENT = {
         "template": "tray-sort",
         "stage": "P3-03",
         "title": "Soạn dụng cụ sạch còn lại & loại đồ nhiễu",
-        "goal": "Xếp 7 dụng cụ còn lại vào “Ngoài mâm (trên xe)”, 5 dụng cụ/máy vào “Ngoài xe” và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”.",
-        "hint": "Kéo thẻ vào vùng hoặc chọn thẻ rồi bấm vùng. D14 băng keo cần kéo 3 lần. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm [ĐX]. D12 bồn hạt đậu [ĐX] tạm xếp “Ngoài xe”. Đồ nhiễu chỉ xếp vào vùng “Đồ nhiễu (không lấy)”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.",
+        "goal": "Xếp 7 dụng cụ còn lại vào “Ngoài mâm (trên xe)”, 4 dụng cụ/máy vào “Ngoài xe” và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”.",
+        "hint": "Kéo thẻ vào vùng hoặc chọn thẻ rồi bấm vùng. D14 băng keo cần kéo 3 lần. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm [ĐX]. Đồ nhiễu chỉ xếp vào vùng “Đồ nhiễu (không lấy)”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.",
         "points": 0,
         "critical": false,
         "aseptic": "none",
@@ -4665,7 +4663,6 @@ window.NPSIM_CONTENT = {
           "D09",
           "D10",
           "D11",
-          "D12",
           "D13",
           "D14",
           "D15",
@@ -4954,13 +4951,12 @@ window.NPSIM_CONTENT = {
         "flagKind": "red",
         "flagId": "R11",
         "title": "Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn",
-        "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu (D12) → khóa lại → che đầu dây an toàn.",
+        "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu → khóa lại → che đầu dây an toàn.",
         "hint": "Bấm các thao tác theo đúng thứ tự. Sai thứ tự hoặc để đầu dây hở/chạm bề mặt ngoài → cờ đỏ R11 (vi phạm vô khuẩn).",
         "points": 1,
         "critical": true,
         "aseptic": "critical",
         "requiresToolIds": [
-          "D12",
           "D04"
         ],
         "dependsOn": [
@@ -4976,7 +4972,7 @@ window.NPSIM_CONTENT = {
           },
           {
             "id": "flush",
-            "label": "Cho khí/dịch chảy vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến khi hết bọt khí"
+            "label": "Cho khí/dịch chảy vào bồn hạt đậu có dung dịch khử khuẩn đến khi hết bọt khí"
           },
           {
             "id": "close",
@@ -5697,7 +5693,7 @@ window.NPSIM_CONTENT = {
       {
         "id": "ngoai-xe",
         "label": "Ngoài xe",
-        "hint": "D07 máy đo HA + cây đo nhiệt độ · D12 bồn hạt đậu [ĐX] · D15 trụ treo · D17 hộp vật sắc nhọn · D18 túi rác"
+        "hint": "D07 máy đo HA + cây đo nhiệt độ · D15 trụ treo · D17 hộp vật sắc nhọn · D18 túi rác"
       },
       {
         "id": "do-nhieu",
@@ -5871,20 +5867,6 @@ window.NPSIM_CONTENT = {
         "pickStep": "P3-03"
       },
       {
-        "id": "D12",
-        "text": "Bồn hạt đậu có chứa dung dịch khử khuẩn",
-        "zone": "ngoai-xe",
-        "minQty": 1,
-        "usedAtSteps": [
-          7
-        ],
-        "points": 1,
-        "icon": "basin",
-        "sourceStatus": "PDF BK-1 bước 4–5",
-        "note": "Dùng cho bước 7 – đuổi khí vào bồn hạt đậu có dung dịch khử khuẩn. [ĐX] Chưa có vùng chốt trong phân vùng 4 vùng – tạm xếp “Ngoài xe”, chờ xác nhận.",
-        "pickStep": "P3-03"
-      },
-      {
         "id": "D13",
         "text": "Găng tay sạch",
         "zone": "ngoai-mam",
@@ -6041,17 +6023,17 @@ window.NPSIM_CONTENT = {
         "pickStep": "P3-03"
       }
     ],
-    "status": "[ĐX] – danh mục PDF giữ nguyên; phân 4 vùng Chặng 3 + D08 đeo sẵn + D12 [ĐX] tạm xếp Ngoài xe.",
+    "status": "[ĐX] – danh mục PDF đã bỏ D12 bồn hạt đậu theo xác nhận 29/12/2026; phân 4 vùng Chặng 3 + D08 đeo sẵn trên tay, vẫn tính 1 điểm.",
     "scoringPolicy": "[ĐX] Đúng dụng cụ, đúng vùng, đủ số lượng → +1 điểm/dụng cụ; D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, +1 điểm); thiếu dụng cụ → 0 điểm dụng cụ đó + chặn bước dùng dụng cụ; đồ nhiễu vào vùng “Đồ nhiễu” → 0 điểm; D14 băng keo cần đủ 3 miếng.",
     "distractorPolicy": "[ĐX] Đồ nhiễu (X01–X06) chỉ được xếp vào vùng “Đồ nhiễu (không lấy)”: thả/chọn sai vùng sẽ bị cảnh báo và trả về kệ, không tự động loại.",
     "counts": {
-      "real": 18,
+      "real": 17,
       "aseptic": 4,
       "clean": 8,
-      "outsideCart": 5,
+      "outsideCart": 4,
       "carried": 1,
       "distractors": 6,
-      "total": 24,
+      "total": 23,
       "minQtyNotes": "D14 cần 3 miếng; D10 tùy chọn [ĐX]; D08 đeo sẵn (auto)"
     }
   },
@@ -6128,9 +6110,9 @@ window.NPSIM_CONTENT = {
       "Cờ vàng: đã sửa → bỏ cờ, ghi −1 điểm; chưa sửa → giữ cờ, cuối màn vẫn −1 điểm/cờ.",
       "Cờ đỏ: cảnh báo nêu lỗi cụ thể, không trừ điểm, không có cơ hội sửa, cuối màn có ≥1 cờ đỏ → RỚT.",
       "Thiếu dụng cụ trong mâm: 0 điểm cho dụng cụ đó (trừ động khi chốt mâm) + chặn bước Chặng 4 cần dụng cụ; quay lại Chặng 3 lấy bổ sung.",
-      "[ĐX] Tổng điểm tối đa 54 (8+4+19+23) → ngưỡng 80% = 43,2 điểm: 10 cờ vàng còn 44/54 (81%) ĐẠT; 11 cờ vàng còn 43/54 (79,6%) RỚT. Chờ chủ dự án cân chỉnh khi chơi thử (TUNE-1, C1–C5).",
+      "[ĐX] Tổng điểm tối đa 53 (8+4+18+23) → ngưỡng 80% = 42,4 điểm: 10 cờ vàng còn 43/53 (81,1%) ĐẠT; 11 cờ vàng còn 42/53 (79,2%) RỚT. Chờ chủ dự án cân chỉnh khi chơi thử (TUNE-1, C1–C5).",
       "Mục tùy chọn: P2-04 không tính điểm/không trừ điểm [ĐX]; T21 vẫn tính 1 điểm trong 23 bước, bỏ qua → cờ vàng Y19 [ĐX]; D10 gối kê tay vẫn tính 1 điểm dụng cụ nhưng không chặn bước T08 [ĐX].",
-      "Số liệu (1 điểm/mục, −1/cờ vàng, 80%, tổng 54 điểm) là [ĐX] tạm tính – xem NPSim_QuyTac_CoVaChamDiem_v0.1.md §7."
+      "Số liệu (1 điểm/mục, −1/cờ vàng, 80%, tổng 53 điểm) là [ĐX] tạm tính – xem NPSim_QuyTac_CoVaChamDiem_v0.1.md §7."
     ],
     "modes": {
       "luyen-tap": "Hiện cờ + giải thích lỗi cụ thể; có gợi ý; được làm lại Chặng 1.",
@@ -6139,9 +6121,9 @@ window.NPSIM_CONTENT = {
     "placeholder": false,
     "tuningPending": true,
     "maxPointsP2": 4,
-    "maxPointsP3": 19,
+    "maxPointsP3": 18,
     "maxPointsP4": 23,
-    "maxPointsTotal": 54,
+    "maxPointsTotal": 53,
     "breakdown": [
       {
         "id": "P1",
@@ -6158,8 +6140,8 @@ window.NPSIM_CONTENT = {
       {
         "id": "P3",
         "label": "Chặng 3 – Soạn mâm dụng cụ",
-        "maxPoints": 19,
-        "rule": "18 dụng cụ thật × 1 điểm + 1 điểm vệ sinh (khẩu trang, rửa tay) [ĐX]; thiếu dụng cụ → 0 điểm dụng cụ đó (trừ động)."
+        "maxPoints": 18,
+        "rule": "17 dụng cụ thật × 1 điểm + 1 điểm vệ sinh (khẩu trang, rửa tay) [ĐX]; thiếu dụng cụ → 0 điểm dụng cụ đó (trừ động)."
       },
       {
         "id": "P4",
@@ -6502,7 +6484,7 @@ window.NPSIM_CONTENT = {
     {
       "id": "TUNE-4",
       "topic": "Chốt tổng điểm & ngưỡng v0.4",
-      "question": "Tổng 54 điểm [ĐX] (P1 8 + P2 4 + P3 19 + P4 23), ngưỡng 80% = 43,2 → 44/54 ĐẠT; 10 cờ vàng còn 44/54 (ĐẠT), 11 cờ vàng còn 43/54 (RỚT). Có giữ không?",
+      "question": "Tổng 53 điểm [ĐX] (P1 8 + P2 4 + P3 18 + P4 23), ngưỡng 80% = 42,4 → 43/53 ĐẠT; 10 cờ vàng còn 43/53 (ĐẠT), 11 cờ vàng còn 42/53 (RỚT). Có giữ không?",
       "status": "cho-ban-khi-choi-thu-M2-M3",
       "ref": "NPSim_QuyTac_CoVaChamDiem_v0.1.md §7"
     },
