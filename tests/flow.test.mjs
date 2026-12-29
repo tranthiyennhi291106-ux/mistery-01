@@ -12,14 +12,31 @@ const root = path.resolve(__dirname, '..');
 function loadApp() {
   const sandbox = {
     console,
-    document: { getElementById: () => null, querySelector: () => null }
+    addEventListener: () => {},
+    document: { getElementById: () => null, querySelector: () => null, addEventListener: () => {} }
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const f of ['app/engine.js', 'app/content.js', 'app/ui.js', 'app/steps-a.js', 'app/steps-b.js']) {
+  for (const f of ['app/engine.js', 'app/content.js', 'app/ui.js', 'app/kit.js', 'app/steps-a.js', 'app/steps-b.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
   }
   return sandbox;
+}
+
+function buttonAttrs(html, action, want) {
+  const re = /<button\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const a = {};
+    for (const x of m[0].matchAll(/([a-zA-Z0-9_-]+)="([^"]*)"/g)) a[x[1]] = x[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    if (a['data-action'] !== action) continue;
+    let ok = true;
+    for (const k of Object.keys(want)) {
+      if (k in a && String(a[k]) !== String(want[k])) { ok = false; break; }
+    }
+    if (ok) return a;
+  }
+  return null;
 }
 
 function makeHarness(app) {
@@ -62,7 +79,10 @@ function makeHarness(app) {
     html() { const step = h.step(); return S[step.id].render(h.ctx()); },
     act(action, attrs = {}) {
       const step = h.step();
-      const el = { disabled: false, getAttribute: (k) => (k in attrs ? String(attrs[k]) : null) };
+      const merged = Object.assign({}, attrs);
+      const found = buttonAttrs(h.html(), action, attrs);
+      if (found) for (const k of Object.keys(found)) if (!(k in merged)) merged[k] = found[k];
+      const el = { disabled: false, getAttribute: (k) => (k in merged ? String(merged[k]) : null) };
       const handled = S[step.id].action(action, el, h.ctx());
       assert.notEqual(handled, false, `action ${action} @ ${step.id} phải được xử lý`);
       return handled;
@@ -92,7 +112,9 @@ const app = loadApp();
 test('Hành trình đúng hết 8 bước → 8/8, ĐẠT', () => {
   const h = makeHarness(app);
   // B1
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   assert.equal(h.step().id, 'P1-02');
   // B2 AIDET – thứ tự tự do
   for (const id of ['A', 'D', 'I', 'E', 'T']) {
@@ -110,14 +132,14 @@ test('Hành trình đúng hết 8 bước → 8/8, ĐẠT', () => {
   assert.equal(h.step().id, 'P1-04');
   // B4 đối chiếu
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   assert.equal(h.step().id, 'P1-05');
   // B5 túi máu
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   assert.equal(h.step().id, 'P1-06');
   // B6 ghi nhãn
@@ -129,7 +151,11 @@ test('Hành trình đúng hết 8 bước → 8/8, ĐẠT', () => {
   // B7 test nhóm máu
   const s7 = h.content.challenge1.steps.find((s) => s.id === 'P1-07');
   assert.equal(s7.options.length, 4);
+  assert.equal(s7.rhOptions.length, 2);
+  h.act('lab-well', { 'data-id': 'A' });
+  h.act('lab-well', { 'data-id': 'D' });
   h.act('lab-choose', { 'data-id': 'A' });
+  h.act('lab-rh-choose', { 'data-id': 'D+' });
   h.act('lab-submit');
   assert.equal(h.step().id, 'P1-08');
   // B8 phiếu 5 đúng
@@ -150,7 +176,7 @@ test('Hành trình đúng hết 8 bước → 8/8, ĐẠT', () => {
 // ---------------------------------------------------------------- CỜ VÀNG
 test('Bước 1: bỏ rửa tay → Y01 mở cơ hội sửa → sửa → −1 điểm, ĐẠT 7/8', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'trap' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   assert.equal(h.E.findFlag(h.state, 'Y01').status, 'open');
   assert.ok(h.html().includes('Cờ vàng Y01'));
   assert.ok(h.html().includes('Đi rửa tay ngay'));
@@ -162,7 +188,7 @@ test('Bước 1: bỏ rửa tay → Y01 mở cơ hội sửa → sửa → −1 
 
 test('Bước 1: bỏ rửa tay → không sửa → giữ cờ (kept) tới cuối màn, −1 điểm', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'trap' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   h.act('hygiene-skip');
   assert.equal(h.E.findFlag(h.state, 'Y01').status, 'kept');
   assert.equal(h.E.score(h.state, h.content), 7);
@@ -170,7 +196,9 @@ test('Bước 1: bỏ rửa tay → không sửa → giữ cờ (kept) tới cu�
 
 test('Bước 2 AIDET: hoàn tất khi thiếu D/E → Y02; nói D rồi E → tự sửa; còn thiếu A/I/T thì chỉ nhắc', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   h.act('aidet-say', { 'data-id': 'A' });
   h.act('aidet-finish'); // thiếu D, E, I, T → ưu tiên cờ Y02 vì thiếu D/E
   assert.equal(h.E.findFlag(h.state, 'Y02').status, 'open');
@@ -196,7 +224,9 @@ test('Bước 2 AIDET: hoàn tất khi thiếu D/E → Y02; nói D rồi E → t
 
 test('Bước 2 AIDET: nói đủ D,E nhưng thiếu A/I/T → chỉ nhắc, không cắm cờ', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['D', 'E']) h.act('aidet-say', { 'data-id': id });
   assert.equal(h.step().id, 'P1-02');
   h.act('aidet-finish');
@@ -210,7 +240,9 @@ test('Bước 2 AIDET: nói đủ D,E nhưng thiếu A/I/T → chỉ nhắc, kh�
 
 test('Bước 2 AIDET: bỏ qua khi thiếu D/E → kept, −1 điểm', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('aidet-finish');
   h.act('aidet-skip');
@@ -220,7 +252,9 @@ test('Bước 2 AIDET: bỏ qua khi thiếu D/E → kept, −1 điểm', () => {
 
 test('Bước 3: chỉ xem vòng tay → R02; hỏi tuổi, chấp nhận 44 → Y03; hỏi lại năm sinh → Y03 sửa; mồi nhử C → R01', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   // phương pháp sai
   h.act('id-method', { 'data-id': 'wristband-only' });
@@ -263,7 +297,9 @@ test('Bước 3: chỉ xem vòng tay → R02; hỏi tuổi, chấp nhận 44 →
 
 test('Bước 3: không hỏi tuổi thì không có bẫy tuổi âm; thiếu câu bắt buộc → nhắc, không cờ', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   h.act('id-ask', { 'data-id': 'q-name' });
@@ -282,7 +318,9 @@ test('Bước 3: không hỏi tuổi thì không có bẫy tuổi âm; thiếu c
 
 test('Bước 3: chấp nhận 44 rồi bỏ qua cơ hội sửa → Y03 kept & qua bước', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-age', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
@@ -294,7 +332,9 @@ test('Bước 3: chấp nhận 44 rồi bỏ qua cơ hội sửa → Y03 kept & 
 
 test('Bước 4: bỏ trống phiếu và y lệnh → R03 + R04 (modal nối tiếp) → qua bước, không trừ điểm', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
@@ -314,14 +354,16 @@ test('Bước 4: bỏ trống phiếu và y lệnh → R03 + R04 (modal nối ti
 
 test('Bước 4: kết luận sai 1 mục y lệnh → R04', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  s4.orderCheck.items.forEach((it, i) => h.act('doc-verdict', { 'data-id': it.id, 'data-val': i === 0 ? 'Sai' : 'Đúng' }));
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  s4.orderCheck.items.forEach((it, i) => { const v = i === 0 ? 'Sai' : 'Đúng'; h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': v }); });
   h.act('doc-submit');
   assert.equal(h.redModals.length, 1);
   assert.equal(h.redModals[0].flag.id, 'R04');
@@ -333,14 +375,16 @@ test('Bước 4: kết luận sai 1 mục y lệnh → R04', () => {
 test('Bước 5: bỏ kiểm tra túi → R05 + R06; làm đủ → không cờ', () => {
   const h = makeHarness(app);
   // đi nhanh tới bước 5
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   assert.equal(h.step().id, 'P1-05');
   assert.ok(h.html().includes('bagSvg') === false && h.html().includes('bagBloodGrad'));
@@ -353,18 +397,20 @@ test('Bước 5: bỏ kiểm tra túi → R05 + R06; làm đủ → không cờ'
 
 test('Bước 6: thiếu thông tin → Y04 mở; sửa lại đúng → resolved, −1 điểm; sửa vẫn sai → kept', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   assert.equal(h.step().id, 'P1-06');
   // nhập thiếu (sai tên) → Y04
@@ -385,18 +431,20 @@ test('Bước 6: thiếu thông tin → Y04 mở; sửa lại đúng → resolve
 
 test('Bước 6: dùng cơ hội sửa mà vẫn sai → kept, −1 điểm, qua bước', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   h.act('label-submit'); // bỏ trống cả 4
   h.act('label-fix');
@@ -408,23 +456,28 @@ test('Bước 6: dùng cơ hội sửa mà vẫn sai → kept, −1 điểm, qua
 
 test('Bước 7: chọn sai đáp án → R07 kèm đáp án đã chọn; đúng = Nhóm A', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   h.input('nameBirth', 'Trịnh Văn B – 1984'); h.input('time', '09:00'); h.input('rate', '20 giọt/phút'); h.input('nurse', 'Ngô Thị D');
   h.act('label-submit');
   assert.equal(h.step().id, 'P1-07');
+  h.act('lab-well', { 'data-id': 'A' });
+  h.act('lab-well', { 'data-id': 'D' });
   h.act('lab-choose', { 'data-id': 'B' });
+  h.act('lab-rh-choose', { 'data-id': 'D+' });
   h.act('lab-submit');
   assert.equal(h.redModals.length, 1);
   const m = h.redModals[0];
@@ -435,24 +488,58 @@ test('Bước 7: chọn sai đáp án → R07 kèm đáp án đã chọn; đúng
   assert.equal(h.step().id, 'P1-08');
 });
 
-test('Bước 8: cần ≥ 2 bằng chứng từ ≥ 2 nguồn khác nhau; 2 thẻ cùng nguồn chưa đủ', () => {
+test('Bước 7: thiếu chọn Rh (Anti-D) → nhắc, chưa qua bước', () => {
   const h = makeHarness(app);
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   h.input('nameBirth', 'Trịnh Văn B – 1984'); h.input('time', '09:00'); h.input('rate', '20 giọt/phút'); h.input('nurse', 'Ngô Thị D');
   h.act('label-submit');
+  assert.equal(h.step().id, 'P1-07');
+  h.act('lab-well', { 'data-id': 'A' });
+  h.act('lab-well', { 'data-id': 'D' });
   h.act('lab-choose', { 'data-id': 'A' });
+  h.act('lab-submit');
+  assert.equal(h.step().id, 'P1-07');
+  assert.equal(h.state.flags.length, 0);
+  assert.ok(h.html().includes('Rh'));
+});
+
+test('Bước 8: cần ≥ 2 bằng chứng từ ≥ 2 nguồn khác nhau; 2 thẻ cùng nguồn chưa đủ', () => {
+  const h = makeHarness(app);
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
+  for (const id of ['A', 'I', 'D', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
+  h.act('id-method', { 'data-id': 'ask-patient' });
+  for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
+  h.act('id-wb-check'); h.act('id-confirm', { 'data-idx': 0 });
+  const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
+  h.act('doc-submit');
+  const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
+  h.act('bag-submit');
+  h.input('nameBirth', 'Trịnh Văn B – 1984'); h.input('time', '09:00'); h.input('rate', '20 giọt/phút'); h.input('nurse', 'Ngô Thị D');
+  h.act('label-submit');
+  h.act('lab-well', { 'data-id': 'A' });
+  h.act('lab-well', { 'data-id': 'D' });
+  h.act('lab-choose', { 'data-id': 'A' });
+  h.act('lab-rh-choose', { 'data-id': 'D+' });
   h.act('lab-submit');
   assert.equal(h.step().id, 'P1-08');
   // Dòng 2: gắn 2 thẻ cùng nguồn 'lab' (ev-lab + ev-crossmatch) → chưa đủ

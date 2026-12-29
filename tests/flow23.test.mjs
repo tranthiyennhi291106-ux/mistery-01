@@ -13,18 +13,35 @@ const root = path.resolve(__dirname, '..');
 function loadApp() {
   const sandbox = {
     console,
-    document: { getElementById: () => null, querySelector: () => null }
+    addEventListener: () => {},
+    document: { getElementById: () => null, querySelector: () => null, addEventListener: () => {} }
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   for (const f of [
-    'app/engine.js', 'app/content.js', 'app/ui.js',
+    'app/engine.js', 'app/content.js', 'app/ui.js', 'app/kit.js',
     'app/steps-a.js', 'app/steps-b.js',
     'app/steps-m2.js', 'app/steps-m3a.js', 'app/steps-m3b.js'
   ]) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
   }
   return sandbox;
+}
+
+function buttonAttrs(html, action, want) {
+  const re = /<button\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const a = {};
+    for (const x of m[0].matchAll(/([a-zA-Z0-9_-]+)="([^"]*)"/g)) a[x[1]] = x[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    if (a['data-action'] !== action) continue;
+    let ok = true;
+    for (const k of Object.keys(want)) {
+      if (k in a && String(a[k]) !== String(want[k])) { ok = false; break; }
+    }
+    if (ok) return a;
+  }
+  return null;
 }
 
 function makeHarness(app) {
@@ -63,6 +80,12 @@ function makeHarness(app) {
     });
     state.completed[s.id] = true;
     if (state.returnTo) {
+      if (state.challengeIndex === 2 && state.stepIndex === 1) {
+        state.stepIndex = 2; // P3-02 xong → tiếp tục P3-03 rồi mới quay lại Chặng 4
+        state.screen = 'step';
+        afterEnterStep();
+        return;
+      }
       const rt = state.returnTo;
       state.returnTo = null;
       state.challengeIndex = rt.challengeIndex;
@@ -114,7 +137,10 @@ function makeHarness(app) {
       const s = step();
       const def = S[s.id];
       assert.ok(def && typeof def.action === 'function', 'thiếu action ' + action + ' @ ' + s.id);
-      const el = { disabled: false, getAttribute: function (k) { return k in attrs ? String(attrs[k]) : null; } };
+      const merged = Object.assign({}, attrs);
+      const found = buttonAttrs(h.html(), action, attrs);
+      if (found) for (const k of Object.keys(found)) if (!(k in merged)) merged[k] = found[k];
+      const el = { disabled: false, getAttribute: function (k) { return k in merged ? String(merged[k]) : null; } };
       const handled = def.action(action, el, h.ctx());
       assert.notEqual(handled, false, 'action ' + action + ' @ ' + s.id + ' phải được xử lý');
       return handled;
@@ -143,8 +169,11 @@ function makeHarness(app) {
     startIntroChapter: function () { state.screen = 'step'; state.stepIndex = 0; afterEnterStep(); },
     goFixTools: function () {
       assert.ok(state.blocked, 'goFixTools cần đang bị chặn');
+      const byId = {};
+      (content.tray.items || []).forEach((it) => { byId[it.id] = it; });
+      const idx = state.blocked.missing.some((m) => byId[m.id] && byId[m.id].pickStep === 'P3-02') ? 1 : 2;
       state.returnTo = { challengeIndex: state.challengeIndex, stepIndex: state.stepIndex };
-      state.blocked = null; state.challengeIndex = 2; state.stepIndex = 2; state.screen = 'step';
+      state.blocked = null; state.challengeIndex = 2; state.stepIndex = idx; state.screen = 'step';
     },
     enterResult: function () {
       state.screen = 'result'; state.blocked = null;
@@ -171,24 +200,29 @@ const app = loadApp();
 // ================================================================ Chặng 1 (giữ nguyên M1)
 function playP1(h) {
   assert.equal(h.step().id, 'P1-01');
-  h.act('hygiene', { 'data-choice': 'correct' });
+  h.act('hygiene', { 'data-mg-op': 'item', 'data-mg-item': 'wash' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'hand' });
+  h.act('hygiene', { 'data-mg-op': 'target', 'data-mg-target': 'patient' });
   for (const id of ['A', 'D', 'I', 'E', 'T']) h.act('aidet-say', { 'data-id': id });
   h.act('id-method', { 'data-id': 'ask-patient' });
   for (const q of ['q-name', 'q-year', 'q-address', 'q-job']) h.act('id-ask', { 'data-id': q });
   h.act('id-wb-check');
   h.act('id-confirm', { 'data-idx': 0 });
   const s4 = h.content.challenge1.steps.find((s) => s.id === 'P1-04');
-  for (const f of s4.sheetCheck.fields) h.act('doc-sheet', { 'data-id': f.id });
-  for (const it of s4.orderCheck.items) h.act('doc-verdict', { 'data-id': it.id, 'data-val': it.correctVerdict });
+  for (const f of s4.sheetCheck.fields) { h.act('mg-match-a', { 'data-mg-item': f.id }); h.act('mg-match-b', { 'data-mg-item': f.id }); }
+  for (const it of s4.orderCheck.items) { h.act('mg-sort-select', { 'data-mg-item': it.id }); h.act('mg-sort-place', { 'data-mg-zone': it.correctVerdict }); }
   h.act('doc-submit');
   const s5 = h.content.challenge1.steps.find((s) => s.id === 'P1-05');
-  for (const c of s5.labelChecks) h.act('bag-label', { 'data-id': c.id });
-  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-id': c.id });
+  for (const c of s5.labelChecks) { h.act('mg-match-a', { 'data-mg-item': c.id }); h.act('mg-match-b', { 'data-mg-item': c.id }); }
+  for (const c of s5.qualityChecks) h.act('bag-quality', { 'data-mg-item': c.id });
   h.act('bag-submit');
   h.input('nameBirth', 'Trịnh Văn B – 1984');
   h.input('time', '09:00'); h.input('rate', '20 giọt/phút'); h.input('nurse', 'Ngô Thị D');
   h.act('label-submit');
+  h.act('lab-well', { 'data-id': 'A' });
+  h.act('lab-well', { 'data-id': 'D' });
   h.act('lab-choose', { 'data-id': 'A' });
+  h.act('lab-rh-choose', { 'data-id': 'D+' });
   h.act('lab-submit');
   for (const row of h.content.challenge1.fiveRights.rows) {
     h.act('fr-select', { 'data-id': row.id });
@@ -224,15 +258,19 @@ function finishP2_02(h) {
   h.act('pulse-submit');
 }
 function wrongP2_03(h) {
-  const stage = h.step().stages[h.stepState('P2-03').idx || 0];
-  h.act('temp-pick', { 'data-opt': stage.options.find((o) => !o.correct).id });
+  const ph = h.stepState('P2-03').phase || 'site';
+  if (ph === 'site') h.act('temp-pick', { 'data-mg-item': 'quick' });
+  else if (ph === 'hold') h.act('temp-hold', { 'data-mg-done': '1' });
+  else h.act('temp-pick', { 'data-mg-item': '36.0' });
 }
 function finishP2_03(h) {
   let guard = 0;
   while (h.step().id === 'P2-03') {
     assert.ok(guard++ < 10, 'P2-03 không tiến');
-    const stage = h.step().stages[h.stepState('P2-03').idx || 0];
-    h.act('temp-pick', { 'data-opt': stage.options.find((o) => o.correct).id });
+    const ph = h.stepState('P2-03').phase || 'site';
+    if (ph === 'site') h.act('temp-pick', { 'data-mg-item': h.step().stages[0].options.find((o) => o.correct).id });
+    else if (ph === 'hold') h.act('temp-hold', { 'data-mg': 'hold', 'data-mg-id': 'warm', 'data-mg-op': 'hold', 'data-mg-done': '1' });
+    else h.act('temp-pick', { 'data-mg-item': h.step().stages[1].options.find((o) => o.correct).id });
   }
 }
 function wrongP2_05(h) {
@@ -369,8 +407,13 @@ function playP3_01(h, opts) {
   assert.equal(h.step().id, 'P3-02');
 }
 function collectAseptic(h) {
-  for (const id of ['D01', 'D02', 'D03', 'D04', 'D05']) collect(h, id, 'trong-khan-vo-khuan');
+  for (const id of ['D01', 'D02', 'D03', 'D04']) collect(h, id, 'trong-mam');
+  collect(h, 'D05', 'ngoai-mam');
 }
+const P3_CLEAN_ZONES = {
+  D06: 'ngoai-mam', D07: 'ngoai-xe', D09: 'ngoai-mam', D10: 'ngoai-mam', D11: 'ngoai-mam',
+  D13: 'ngoai-mam', D14: 'ngoai-mam', D15: 'ngoai-xe', D16: 'ngoai-mam', D17: 'ngoai-xe', D18: 'ngoai-xe'
+};
 function finishP3_02(h) {
   collectAseptic(h);
   h.act('tray-continue');
@@ -380,12 +423,40 @@ function collectClean(h, opts) {
   opts = opts || {};
   const skip = opts.skip || [];
   const d14Times = opts.d14Qty !== undefined ? opts.d14Qty : 3;
-  for (let n = 6; n <= 18; n++) {
-    const id = 'D' + String(n).padStart(2, '0');
+  for (const id of Object.keys(P3_CLEAN_ZONES)) {
     if (skip.includes(id)) continue;
-    if (id === 'D14') { if (d14Times > 0) collect(h, 'D14', 'ngoai-khan-sach', d14Times); }
-    else collect(h, id, 'ngoai-khan-sach');
+    if (id === 'D14') { if (d14Times > 0) collect(h, 'D14', P3_CLEAN_ZONES[id], d14Times); }
+    else collect(h, id, P3_CLEAN_ZONES[id]);
   }
+  if (!opts.skipDistractors) {
+    for (let n = 1; n <= 6; n++) collect(h, 'X' + String(n).padStart(2, '0'), 'do-nhieu');
+  }
+}
+function orderTo(h, want) {
+  const st = h.stepState(h.step().id);
+  const cur = () => (st.mg && st.mg.ord && st.mg.ord.order) || [];
+  for (let i = 0; i < want.length; i++) {
+    let guard = 0;
+    while (cur()[i] !== want[i] && guard++ < 10) {
+      const j = cur().indexOf(want[i]);
+      if (j <= i) break;
+      h.act('mg-order-up', { 'data-mg-item': want[i] });
+    }
+  }
+  assert.equal(cur().join(','), want.join(','), 'thứ tự chưa đúng: ' + JSON.stringify(cur()) + ' vs ' + JSON.stringify(want));
+}
+function matchBase(h) {
+  for (const id of ['bp', 'pulse', 'temp']) { h.act('mg-match-a', { 'data-mg-item': id }); h.act('mg-match-b', { 'data-mg-item': id }); }
+}
+function t8Place(h, item) { h.act('t8-' + item); h.act('t8-place'); }
+function t18Do(h, id) {
+  h.act('glove-pick', { 'data-mg-op': 'item', 'data-mg-item': id });
+  h.act('glove-pick', { 'data-mg-op': 'target', 'data-mg-target': 'bin' });
+}
+function t21Place(h, id, zone) { h.act('mg-sort-select', { 'data-mg-item': id }); h.act('mg-sort-place', { 'data-mg-zone': zone }); }
+function t22Do(h, id) {
+  h.act('comf-pick', { 'data-mg-op': 'item', 'data-mg-item': id });
+  h.act('comf-pick', { 'data-mg-op': 'target', 'data-mg-target': id });
 }
 function playP3Happy(h) {
   playP3_01(h);
@@ -404,6 +475,7 @@ function openYellow(h, flagId, stepId) {
   return f;
 }
 
+const holdDone = { 'data-mg': 'hold', 'data-mg-id': 'knob', 'data-mg-op': 'hold', 'data-mg-done': '1' };
 const P4_PLAY = {
   T01: function (h, mode) {
     if (mode === 'red') {
@@ -413,14 +485,19 @@ const P4_PLAY = {
       h.flushModals();
       return;
     }
-    for (const a of h.step().actions) h.act('id3-toggle', { 'data-id': a.id });
+    for (const a of h.step().actions) {
+      h.act('mg-sort-select', { 'data-mg-item': a.id });
+      h.act('mg-sort-place', { 'data-mg-zone': a.required ? 'req' : 'should' });
+    }
+    h.act('mg-sort-select', { 'data-mg-item': 'leading' });
+    h.act('mg-sort-place', { 'data-mg-zone': 'never' });
     h.act('id3-submit');
   },
 
   T02: function (h, mode) {
     if (mode === 'fix') {
       h.act('t2-submit'); openYellow(h, 'Y09', 'T02');
-      h.act('t2-confirm');
+      matchBase(h); h.act('t2-confirm');
       assert.equal(h.E.findFlag(h.state, 'Y09').status, 'resolved');
       h.act('t2-submit');
     } else if (mode === 'keep') {
@@ -432,7 +509,7 @@ const P4_PLAY = {
       h.act('t2-skip');
       assert.equal(h.E.findFlag(h.state, 'Y09').status, 'kept');
     } else {
-      h.act('t2-confirm'); h.act('t2-submit');
+      matchBase(h); h.act('t2-confirm'); h.act('t2-submit');
     }
   },
 
@@ -503,12 +580,13 @@ const P4_PLAY = {
 
   T07: function (h, mode) {
     if (mode === 'red') {
-      h.act('seq-pick', { 'data-id': 'flush' });
+      h.act('seq-submit');
       assert.equal(h.step().id, 'T07');
       assert.ok(h.E.findFlag(h.state, 'R11'));
       h.flushModals();
     } else {
-      for (const op of ['open', 'flush', 'close', 'cover']) h.act('seq-pick', { 'data-id': op });
+      orderTo(h, ['open', 'flush', 'close', 'cover']);
+      h.act('seq-submit');
     }
   },
 
@@ -517,7 +595,7 @@ const P4_PLAY = {
     h.lastPillowUi = hasPillowBtn;
     if (mode === 'fix') {
       h.act('t8-submit'); openYellow(h, 'Y13', 'T08');
-      h.act('t8-paper'); h.act('t8-submit');
+      t8Place(h, 'paper'); h.act('t8-submit');
       assert.equal(h.E.findFlag(h.state, 'Y13').status, 'resolved');
     } else if (mode === 'keep') {
       h.act('t8-submit'); openYellow(h, 'Y13', 'T08');
@@ -528,8 +606,8 @@ const P4_PLAY = {
       h.act('t8-skip');
       assert.equal(h.E.findFlag(h.state, 'Y13').status, 'kept');
     } else {
-      if (hasPillowBtn) h.act('t8-pillow');
-      h.act('t8-paper'); h.act('t8-submit');
+      if (hasPillowBtn) t8Place(h, 'pillow');
+      t8Place(h, 'paper'); h.act('t8-submit');
     }
   },
 
@@ -602,39 +680,40 @@ const P4_PLAY = {
 
   T14: function (h, mode) {
     if (mode === 'fix') {
-      h.act('seq-pick', { 'data-id': 'garrot' }); openYellow(h, 'Y15', 'T14');
-      h.act('seq-pick', { 'data-id': 'retract' });
-      h.act('seq-pick', { 'data-id': 'flash' });
-      h.act('seq-pick', { 'data-id': 'garrot' });
+      h.act('seq-submit'); openYellow(h, 'Y15', 'T14');
+      orderTo(h, ['retract', 'flash', 'garrot']);
+      h.act('seq-submit');
       assert.equal(h.E.findFlag(h.state, 'Y15').status, 'resolved');
     } else if (mode === 'keep') {
-      h.act('seq-pick', { 'data-id': 'garrot' }); openYellow(h, 'Y15', 'T14');
-      h.act('seq-pick', { 'data-id': 'garrot' });
+      h.act('seq-submit'); openYellow(h, 'Y15', 'T14');
+      h.act('seq-submit');
       assert.equal(h.E.findFlag(h.state, 'Y15').status, 'kept');
     } else if (mode === 'skip') {
-      h.act('seq-pick', { 'data-id': 'garrot' }); openYellow(h, 'Y15', 'T14');
+      h.act('seq-submit'); openYellow(h, 'Y15', 'T14');
       h.act('seq-skip');
       assert.equal(h.E.findFlag(h.state, 'Y15').status, 'kept');
     } else {
-      for (const op of ['retract', 'flash', 'garrot']) h.act('seq-pick', { 'data-id': op });
+      orderTo(h, ['retract', 'flash', 'garrot']);
+      h.act('seq-submit');
     }
   },
 
   T15: function (h, mode) {
     if (mode === 'red') {
-      h.act('seq-pick', { 'data-id': 'connect' });
+      h.act('seq-submit');
       assert.equal(h.step().id, 'T15');
       assert.ok(h.E.findFlag(h.state, 'R16'));
       h.flushModals();
     } else {
-      for (const op of ['remove-syringe', 'connect', 'dispose']) h.act('seq-pick', { 'data-id': op });
+      orderTo(h, ['remove-syringe', 'connect', 'dispose']);
+      h.act('seq-submit');
     }
   },
 
   T16: function (h, mode) {
     if (mode === 'fix') {
       h.act('rate-pick', { 'data-id': 'full' }); openYellow(h, 'Y16', 'T16');
-      h.act('rate-pick', { 'data-id': 'slow' });
+      h.act('rate-hold', holdDone);
       assert.equal(h.E.findFlag(h.state, 'Y16').status, 'resolved');
     } else if (mode === 'keep') {
       h.act('rate-pick', { 'data-id': 'full' }); openYellow(h, 'Y16', 'T16');
@@ -645,7 +724,7 @@ const P4_PLAY = {
       h.act('rate-skip');
       assert.equal(h.E.findFlag(h.state, 'Y16').status, 'kept');
     } else {
-      h.act('rate-pick', { 'data-id': 'slow' });
+      h.act('rate-hold', holdDone);
     }
   },
 
@@ -656,25 +735,26 @@ const P4_PLAY = {
       assert.ok(h.E.findFlag(h.state, 'R18'));
       h.flushModals();
     } else {
-      for (const op of ['fix-hub', 'gauze', 'tape']) h.act('seq-pick', { 'data-id': op });
+      orderTo(h, ['fix-hub', 'gauze', 'tape']);
+      h.act('seq-submit');
     }
   },
 
   T18: function (h, mode) {
     if (mode === 'fix') {
-      h.act('glove-pick', { 'data-id': 'forget' }); openYellow(h, 'Y17', 'T18');
-      h.act('glove-pick', { 'data-id': 'correct' });
+      t18Do(h, 'forget'); openYellow(h, 'Y17', 'T18');
+      t18Do(h, 'correct');
       assert.equal(h.E.findFlag(h.state, 'Y17').status, 'resolved');
     } else if (mode === 'keep') {
-      h.act('glove-pick', { 'data-id': 'bare' }); openYellow(h, 'Y17', 'T18');
-      h.act('glove-pick', { 'data-id': 'bare' });
+      t18Do(h, 'bare'); openYellow(h, 'Y17', 'T18');
+      t18Do(h, 'bare');
       assert.equal(h.E.findFlag(h.state, 'Y17').status, 'kept');
     } else if (mode === 'skip') {
-      h.act('glove-pick', { 'data-id': 'forget' }); openYellow(h, 'Y17', 'T18');
+      t18Do(h, 'forget'); openYellow(h, 'Y17', 'T18');
       h.act('glove-skip');
       assert.equal(h.E.findFlag(h.state, 'Y17').status, 'kept');
     } else {
-      h.act('glove-pick', { 'data-id': 'correct' });
+      t18Do(h, 'correct');
     }
   },
 
@@ -715,22 +795,22 @@ const P4_PLAY = {
   },
 
   T21: function (h, mode) {
+    const all = [['report', 'advise'], ['no-adjust', 'advise'], ['protect', 'advise'], ['ignore-mild', 'avoid']];
     if (mode === 'fix') {
-      h.act('adv-toggle', { 'data-id': 'report' }); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
-      h.act('adv-toggle', { 'data-id': 'no-adjust' });
-      h.act('adv-toggle', { 'data-id': 'protect' });
+      t21Place(h, 'report', 'advise'); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
+      for (const [id, zone] of all.slice(1)) t21Place(h, id, zone);
       h.act('adv-submit');
       assert.equal(h.E.findFlag(h.state, 'Y19').status, 'resolved');
     } else if (mode === 'keep') {
-      h.act('adv-toggle', { 'data-id': 'report' }); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
+      t21Place(h, 'report', 'advise'); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
       h.act('adv-submit');
       assert.equal(h.E.findFlag(h.state, 'Y19').status, 'kept');
     } else if (mode === 'skip') {
-      h.act('adv-toggle', { 'data-id': 'report' }); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
+      t21Place(h, 'report', 'advise'); h.act('adv-submit'); openYellow(h, 'Y19', 'T21');
       h.act('adv-skip');
       assert.equal(h.E.findFlag(h.state, 'Y19').status, 'kept');
     } else {
-      for (const id of ['report', 'no-adjust', 'protect']) h.act('adv-toggle', { 'data-id': id });
+      for (const [id, zone] of all) t21Place(h, id, zone);
       h.act('adv-submit');
     }
   },
@@ -738,8 +818,7 @@ const P4_PLAY = {
   T22: function (h, mode) {
     if (mode === 'fix') {
       h.act('comf-submit'); openYellow(h, 'Y20', 'T22');
-      h.act('comf-toggle', { 'data-id': 'report' });
-      h.act('comf-toggle', { 'data-id': 'comfort' });
+      t22Do(h, 'report'); t22Do(h, 'comfort');
       h.act('comf-submit');
       assert.equal(h.E.findFlag(h.state, 'Y20').status, 'resolved');
     } else if (mode === 'keep') {
@@ -751,15 +830,14 @@ const P4_PLAY = {
       h.act('comf-skip');
       assert.equal(h.E.findFlag(h.state, 'Y20').status, 'kept');
     } else {
-      h.act('comf-toggle', { 'data-id': 'report' });
-      h.act('comf-toggle', { 'data-id': 'comfort' });
+      t22Do(h, 'report'); t22Do(h, 'comfort');
       h.act('comf-submit');
     }
   },
 
   T23: function (h, mode) {
     const bins = { 'w-needle': mode === 'red' ? 'bag' : 'sharps', 'w-syringe': 'bag', 'w-gauze': 'bag', 'w-vial': 'bag' };
-    for (const item of Object.keys(bins)) h.act('cl-bin', { 'data-item': item, 'data-bin': bins[item] });
+    for (const item of Object.keys(bins)) { h.act('mg-sort-select', { 'data-mg-item': item }); h.act('mg-sort-place', { 'data-mg-zone': bins[item] }); }
     h.act('cl-handwash');
     h.input('chartBp', '110/70'); h.input('chartPulse', '86'); h.input('chartTemp', '37,0');
     h.act('cl-submit');
@@ -800,7 +878,7 @@ function startNextChapter(h) {
   h.startIntroChapter();
   assert.equal(h.state.screen, 'step');
 }
-// ================================================================ KỊCH BẢN
+// ================================================================ KỊCH BẢN (chốt 53 điểm)
 function fullJourney(cfg) {
   cfg = cfg || {};
   const h = makeHarness(app);
@@ -827,32 +905,32 @@ function fullJourney(cfg) {
 
 console.log('NPSim flow23 tests – v' + app.NPSIM_CONTENT.version + ' · ' + app.NPSIM_CONTENT.scoring.maxPointsTotal + ' điểm [ĐX]');
 
-test('Hành trình đúng hết 4 chặng: 54/54 = 100%, ĐẠT, không cờ', () => {
+test('Hành trình đúng hết 4 chặng: 53/53 = 100%, ĐẠT, không cờ', () => {
   const h = fullJourney();
   assert.equal(h.state.screen, 'summary');
   assert.equal(h.state.challengeIndex, 3);
   const ev = h.evaluate();
-  assert.equal(ev.score, 54);
-  assert.equal(ev.maxPoints, 54);
+  assert.equal(ev.score, 53);
+  assert.equal(ev.maxPoints, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.redCount, 0);
   assert.equal(ev.yellowCount, 0);
   assert.equal(ev.missingCount, 0);
   assert.equal(ev.reasons.length, 0);
-  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:19/19,P4:23/23');
+  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:18/18,P4:23/23');
   assert.equal(h.state.flags.length, 0);
   assert.equal(h.lastPillowUi, true, 'có D10 trong mâm thì T08 hiện nút gối kê tay tùy chọn');
   h.enterResult();
   assert.equal(h.state.screen, 'result');
   assert.equal(h.state.recorded, true);
-  assert.equal(h.state.journalEntry.score, 54);
+  assert.equal(h.state.journalEntry.score, 53);
   assert.equal(h.state.journalEntry.percent, 100);
   assert.equal(h.state.journalEntry.status, 'DAT');
   assert.equal(h.state.journalEntry.missing, 0);
 });
 
-test('10 cờ vàng đã sửa (P2 4 + P4 6) → 44/54 = 81,5% vẫn ĐẠT', () => {
+test('10 cờ vàng đã sửa (P2 4 + P4 6) → 43/53 = 81,1% vẫn ĐẠT', () => {
   const h = fullJourney({
     p2: { wrongFix: ['P2-01', 'P2-02', 'P2-03', 'P2-05'] },
     p4: { wrongFix: ['T02', 'T03', 'T04', 'T06', 'T08', 'T10'] }
@@ -860,42 +938,42 @@ test('10 cờ vàng đã sửa (P2 4 + P4 6) → 44/54 = 81,5% vẫn ĐẠT', ()
   assert.equal(h.state.flags.map((f) => f.id + ':' + f.status).join(','),
     'Y05:resolved,Y06:resolved,Y07:resolved,Y08:resolved,Y09:resolved,Y10:resolved,Y11:resolved,Y12:resolved,Y13:resolved,Y14:resolved');
   const ev = h.evaluate();
-  assert.equal(ev.score, 44);
-  assert.equal(ev.percent, 81.5);
+  assert.equal(ev.score, 43);
+  assert.equal(ev.percent, 81.1);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.reasons.length, 0);
   assert.equal(ev.yellowCount, 10);
   assert.equal(ev.yellowResolved, 10);
   assert.equal(ev.yellowKept, 0);
   assert.equal(ev.redCount, 0);
-  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:0/4,P3:19/19,P4:17/23');
+  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:0/4,P3:18/18,P4:17/23');
   assert.equal(ev.byChallenge[1].percent, 0);
   assert.equal(ev.byChallenge[3].percent, 73.9);
 });
 
-test('11 cờ vàng (thêm T14) → 43/54 = 79,6% → RỚT nêu rõ tỉ lệ dưới ngưỡng', () => {
+test('11 cờ vàng (thêm T14) → 42/53 = 79,2% → RỚT nêu rõ tỉ lệ dưới ngưỡng', () => {
   const h = fullJourney({
     p2: { wrongFix: ['P2-01', 'P2-02', 'P2-03', 'P2-05'] },
     p4: { wrongFix: ['T02', 'T03', 'T04', 'T06', 'T08', 'T10', 'T14'] }
   });
   const ev = h.evaluate();
-  assert.equal(ev.score, 43);
-  assert.equal(ev.maxPoints, 54);
-  assert.equal(ev.percent, 79.6);
+  assert.equal(ev.score, 42);
+  assert.equal(ev.maxPoints, 53);
+  assert.equal(ev.percent, 79.2);
   assert.equal(ev.status, 'ROT');
   assert.equal(ev.redCount, 0);
   assert.equal(ev.yellowCount, 11);
   assert.equal(ev.yellowResolved, 11);
   assert.equal(ev.reasons.length, 1);
-  assert.equal(ev.reasons[0], 'Tỉ lệ 79,6% < ngưỡng 80%');
-  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:0/4,P3:19/19,P4:16/23');
+  assert.equal(ev.reasons[0], 'Tỉ lệ 79,2% < ngưỡng 80%');
+  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:0/4,P3:18/18,P4:16/23');
 });
 
-test('1 cờ đỏ (T05 – R10) không trừ điểm: vẫn 54/54 = 100% nhưng RỚT', () => {
+test('1 cờ đỏ (T05 – R10) không trừ điểm: vẫn 53/53 = 100% nhưng RỚT', () => {
   const h = fullJourney({ p4: { wrongRed: ['T05'] } });
   assert.equal(h.state.flags.map((f) => f.id + ':' + f.status).join(','), 'R10:recorded');
   const ev = h.evaluate();
-  assert.equal(ev.score, 54);
+  assert.equal(ev.score, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'ROT');
   assert.equal(ev.redCount, 1);
@@ -906,10 +984,11 @@ test('1 cờ đỏ (T05 – R10) không trừ điểm: vẫn 54/54 = 100% nhưng
   assert.equal(ev.byChallenge[3].red, 1);
   h.enterResult();
   assert.equal(h.state.journalEntry.status, 'ROT');
-  assert.equal(h.state.journalEntry.score, 54);
+  assert.equal(h.state.journalEntry.score, 53);
   assert.equal(h.state.journalEntry.red, 1);
 });
-test('P3-01 bỏ khẩu trang → cờ đỏ R08, không trừ điểm nhưng vẫn 54/54 = 100% RỚT', () => {
+
+test('P3-01 bỏ khẩu trang → cờ đỏ R08, không trừ điểm nhưng vẫn 53/53 = 100% RỚT', () => {
   const h = fullJourney({
     p3: (hh) => {
       playP3_01(hh, { skipMask: true });
@@ -922,18 +1001,18 @@ test('P3-01 bỏ khẩu trang → cờ đỏ R08, không trừ điểm nhưng v�
   assert.ok(r08 && r08.kind === 'red' && r08.status === 'recorded');
   assert.match(r08.extra, /khẩu trang/);
   const ev = h.evaluate();
-  assert.equal(ev.score, 54);
+  assert.equal(ev.score, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'ROT');
   assert.equal(ev.redCount, 1);
   assert.equal(ev.yellowCount, 0);
   assert.equal(ev.reasons[0], 'Có 1 cờ đỏ (lỗi điểm liệt): R08');
   assert.equal(ev.byChallenge[2].id, 'P3');
-  assert.equal(ev.byChallenge[2].score, 19);
+  assert.equal(ev.byChallenge[2].score, 18);
   assert.equal(ev.byChallenge[2].red, 1);
 });
 
-test('Giữ / bỏ qua cờ vàng ở Chặng 2 và Chặng 4 → 6 cờ kept, 48/54 = 88,9% vẫn ĐẠT', () => {
+test('Giữ / bỏ qua cờ vàng ở Chặng 2 và Chặng 4 → 6 cờ kept, 47/53 = 88,7% vẫn ĐẠT', () => {
   const h = fullJourney({
     p2: { wrongKeep: ['P2-01'], wrongSkip: ['P2-02'] },
     p4: { wrongKeep: ['T02', 'T18'], wrongSkip: ['T04', 'T21'] }
@@ -941,8 +1020,8 @@ test('Giữ / bỏ qua cờ vàng ở Chặng 2 và Chặng 4 → 6 cờ kept, 4
   assert.equal(h.state.flags.map((f) => f.id + ':' + f.status).join(','),
     'Y05:kept,Y06:kept,Y09:kept,Y11:kept,Y17:kept,Y19:kept');
   const ev = h.evaluate();
-  assert.equal(ev.score, 48);
-  assert.equal(ev.percent, 88.9);
+  assert.equal(ev.score, 47);
+  assert.equal(ev.percent, 88.7);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.redCount, 0);
   assert.equal(ev.yellowCount, 6);
@@ -962,82 +1041,76 @@ test('Giữ / bỏ qua cờ vàng ở Chặng 2 và Chặng 4 → 6 cờ kept, 4
   assert.equal(p4.yellowKept, 4);
 });
 
-test('Mâm thiếu D10 (tùy chọn) + D12: chốt mâm trừ điểm, chặn T07, quay lại Chặng 3 lấy bù rồi hoàn tất', () => {
+test('Mâm thiếu D10 (tùy chọn, không chặn T08): chốt mâm −1 điểm, T08 không hiện gối kê tay', () => {
+  const h = fullJourney({ p3: (hh) => { playP3_01(hh); finishP3_02(hh); collectClean(hh, { skip: ['D10'] }); hh.act('tray-continue'); hh.act('tray-continue'); } });
+  const ev = h.evaluate();
+  assert.equal(ev.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have + ':' + m.optional).join(','), 'D10:1:0:true');
+  assert.equal(ev.missingCount, 1);
+  assert.equal(ev.trayDeduction, 1);
+  assert.equal(ev.score, 52);
+  assert.equal(ev.percent, 98.1);
+  assert.equal(ev.status, 'DAT');
+  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:17/18,P4:23/23');
+  assert.equal(ev.byChallenge[2].missingPoints, 1);
+  assert.equal(h.lastPillowUi, false, 'thiếu D10 nên T08 không hiện nút gối kê tay');
+  assert.equal(h.state.flags.length, 0, 'D10 tùy chọn không chặn bước nào');
+});
+
+test('Mâm thiếu D04 (P3-02) chặn T05: goFixTools → P3-02 → tự sang P3-03 → quay lại T05; D08 đeo sẵn luôn có', () => {
   const h = makeHarness(app);
   h.startJourney();
   playP1(h);
   startNextChapter(h);
   playP2(h);
   startNextChapter(h);
-  playP3_01(h);
-  finishP3_02(h);
-  collectClean(h, { skip: ['D12', 'D10'] });
-
-  h.act('tray-continue'); // lần 1: xác nhận còn thiếu
-  assert.equal(h.step().id, 'P3-03');
-  assert.equal(h.stepState('P3-03').confirmMissing, true);
-  assert.equal(h.E.ensureTray(h.state).submitted, false);
-  assert.equal(h.E.trayMissing(h.state, h.content).length, 2, 'danh sách thiếu có sẵn nhưng chưa tính khi chưa chốt mâm');
-  const beforeSubmit = h.evaluate();
-  assert.equal(beforeSubmit.missingCount, 0, 'chưa chốt mâm thì chưa tính thiếu');
-  assert.equal(beforeSubmit.trayDeduction, 0);
-  assert.equal(beforeSubmit.score, 54);
-  assert.equal(beforeSubmit.byChallenge[2].score, 19);
-
-  h.act('tray-continue'); // lần 2: chốt mâm dù thiếu
-  assert.equal(h.state.screen, 'summary');
-  assert.equal(h.state.challengeIndex, 2);
-  assert.equal(h.E.ensureTray(h.state).submitted, true);
+  playP3Happy(h);
+  assert.equal(h.E.trayQty(h.state, 'D08'), 0, 'D08 đeo sẵn trên tay, không nằm trong tray.qty');
+  // Mô phỏng phiên đã chốt nhưng thiếu D04 (pickStep P3-02) → chặn T05
+  delete h.state.tray.collected.D04;
+  delete h.state.tray.qty.D04;
   let ev = h.evaluate();
-  assert.equal(ev.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have).join(','), 'D10:1:0,D12:1:0');
-  assert.equal(ev.missingCount, 2);
-  assert.equal(ev.trayDeduction, 2);
+  assert.equal(ev.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have).join(','), 'D04:1:0');
+  assert.equal(ev.trayDeduction, 1);
   assert.equal(ev.score, 52);
-  assert.equal(ev.percent, 96.3);
-  assert.equal(ev.status, 'DAT');
+  assert.equal(ev.percent, 98.1);
   assert.equal(ev.byChallenge[2].score, 17);
-  assert.equal(ev.byChallenge[2].missing, 2);
+  assert.equal(h.E.missingTools(h.state, h.content, h.content.challenge4.steps.find((s) => s.id === 'T02')).map((m) => m.id).join(','), '', 'D08 carried nên T02 không thiếu');
+  assert.equal(h.E.missingTools(h.state, h.content, h.content.challenge4.steps.find((s) => s.id === 'T07')).map((m) => m.id).join(','), 'D04', 'T07 chỉ cần D04, không còn D12');
 
   startNextChapter(h);
-  assert.equal(h.step().id, 'T01');
   assert.equal(playP4(h), 'step');
-  assert.equal(h.step().id, 'T07');
-  assert.ok(h.state.blocked && h.state.blocked.stepId === 'T07');
-  assert.equal(h.state.blocked.missing.map((m) => m.id).join(','), 'D12');
-  assert.equal(h.state.completed.T06, true);
-  assert.equal(h.state.completed.T07, undefined);
+  assert.equal(h.step().id, 'T05');
+  assert.ok(h.state.blocked && h.state.blocked.stepId === 'T05');
+  assert.equal(h.state.blocked.missing.map((m) => m.id).join(','), 'D04');
+  assert.equal(h.state.completed.T04, true);
+  assert.equal(h.state.completed.T05, undefined);
 
   h.goFixTools();
   assert.equal(h.state.challengeIndex, 2);
+  assert.equal(h.step().id, 'P3-02', 'thiếu D04 (pickStep P3-02) → quay lại P3-02');
+  assert.ok(h.state.returnTo && h.state.returnTo.stepIndex === 4);
+  collect(h, 'D04', 'trong-mam');
+  h.act('tray-continue'); // xong P3-02 → tự sang P3-03, vẫn giữ returnTo
   assert.equal(h.step().id, 'P3-03');
-  assert.ok(h.state.returnTo && h.state.returnTo.stepIndex === 6);
-  collect(h, 'D12', 'ngoai-khan-sach');
-  h.act('tray-continue'); // lần 1: còn thiếu D10 → xác nhận
-  assert.equal(h.stepState('P3-03').confirmMissing, true);
-  assert.equal(h.state.screen, 'step');
-  assert.equal(h.evaluate().score, 53, 'D10 thiếu 1 điểm sau khi đã có D12');
-  assert.equal(h.evaluate().byChallenge[2].score, 18);
-  h.act('tray-continue'); // lần 2: chốt → quay lại T07
-  assert.equal(h.step().id, 'T07');
+  assert.ok(h.state.returnTo && h.state.returnTo.stepIndex === 4);
+  h.act('tray-continue'); // xong P3-03 → quay lại T05
+  assert.equal(h.step().id, 'T05');
   assert.equal(h.state.challengeIndex, 3);
-  assert.equal(h.state.stepIndex, 6);
+  assert.equal(h.state.stepIndex, 4);
   assert.equal(h.state.blocked, null);
   assert.equal(h.state.returnTo, null);
+  assert.equal((h.stepState('T07').mg || {}).ord, undefined, 'chưa vào T07');
 
   assert.equal(playP4(h), 'summary');
-  assert.equal(h.lastPillowUi, false, 'thiếu D10 nên T08 không hiện nút gối kê tay');
   ev = h.evaluate();
+  assert.equal(ev.missingCount, 0);
+  assert.equal(ev.trayDeduction, 0);
   assert.equal(ev.score, 53);
-  assert.equal(ev.percent, 98.1);
+  assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'DAT');
-  assert.equal(ev.missingCount, 1);
-  assert.equal(ev.missingTools.map((m) => m.id).join(','), 'D10');
-  assert.equal(ev.trayDeduction, 1);
-  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:18/19,P4:23/23');
+  assert.equal(ev.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:18/18,P4:23/23');
   h.enterResult();
   assert.equal(h.state.journalEntry.score, 53);
-  assert.equal(h.state.journalEntry.percent, 98.1);
-  assert.equal(h.state.journalEntry.missing, 1);
   assert.equal(h.state.journalEntry.status, 'DAT');
 });
 
@@ -1052,28 +1125,30 @@ test('Thiếu D14 (cần 3) + cảnh báo sai vùng/đồ nhiễu không trừ �
   assert.equal(h.step().id, 'P3-02');
 
   // P3-02: chỉ có D01 → chưa sang bước 3
-  collect(h, 'D01', 'trong-khan-vo-khuan');
+  collect(h, 'D01', 'trong-mam');
   h.act('tray-continue');
   assert.equal(h.step().id, 'P3-02');
   assert.match(h.stepState('P3-02').warn, /D02/);
   assert.notEqual(h.state.completed['P3-02'], true);
-  for (const id of ['D02', 'D03', 'D04', 'D05']) collect(h, id, 'trong-khan-vo-khuan');
+  collect(h, 'D02', 'trong-mam');
+  collect(h, 'D03', 'trong-mam');
+  collect(h, 'D04', 'trong-mam');
+  collect(h, 'D05', 'ngoai-mam');
   h.act('tray-continue');
   assert.equal(h.step().id, 'P3-03');
 
   // Xếp nhầm vùng / đồ nhiễu: chỉ nhắc nhở, không cờ, không trừ điểm
-  collect(h, 'D06', 'trong-khan-vo-khuan');
+  collect(h, 'D06', 'trong-mam');
   assert.match(h.stepState('P3-03').warn, /Sai vùng/);
   assert.equal(h.E.trayQty(h.state, 'D06'), 0);
   assert.equal(h.state.flags.length, 0);
   h.act('tray-select', { 'data-id': 'X01' });
-  h.act('tray-zone', { 'data-zone': 'ngoai-khan-sach' });
+  h.act('tray-zone', { 'data-zone': 'ngoai-mam' });
   let trayNow = h.E.ensureTray(h.state);
-  assert.equal(trayNow.discarded.X01, true);
+  assert.notEqual(trayNow.discarded.X01, true, 'đồ nhiễu thả sai vùng bị trả về kệ');
   assert.equal(trayNow.qty.X01 || 0, 0);
-  assert.equal(trayNow.collected.X01, undefined);
   assert.equal(h.state.flags.length, 0);
-  collect(h, 'X02', 'khong-lay');
+  collect(h, 'X02', 'do-nhieu');
   assert.equal(h.E.ensureTray(h.state).discarded.X02, true);
   assert.equal(h.state.flags.length, 0);
 
@@ -1091,12 +1166,12 @@ test('Thiếu D14 (cần 3) + cảnh báo sai vùng/đồ nhiễu không trừ �
   assert.equal(ev.missingTools[0].need, 3);
   assert.equal(ev.missingTools[0].have, 1);
   assert.equal(ev.trayDeduction, 1);
-  assert.equal(ev.score, 53);
+  assert.equal(ev.score, 52);
   assert.equal(ev.percent, 98.1);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.yellowCount, 0);
   assert.equal(ev.redCount, 0);
-  assert.equal(ev.byChallenge[2].score, 18);
+  assert.equal(ev.byChallenge[2].score, 17);
   assert.equal(ev.byChallenge[2].missing, 1);
   assert.equal(h.state.flags.length, 0);
 
@@ -1109,7 +1184,7 @@ test('Thiếu D14 (cần 3) + cảnh báo sai vùng/đồ nhiễu không trừ �
 
   h.goFixTools();
   assert.equal(h.step().id, 'P3-03');
-  collect(h, 'D14', 'ngoai-khan-sach', 2);
+  collect(h, 'D14', 'ngoai-mam', 2);
   assert.equal(h.E.trayQty(h.state, 'D14'), 3);
   assert.equal(h.stepState('P3-03').confirmMissing, false);
   h.act('tray-continue'); // đủ rồi → chốt ngay, không cần xác nhận
@@ -1119,20 +1194,21 @@ test('Thiếu D14 (cần 3) + cảnh báo sai vùng/đồ nhiễu không trừ �
   ev = h.evaluate();
   assert.equal(ev.missingCount, 0);
   assert.equal(ev.trayDeduction, 0);
-  assert.equal(ev.score, 54);
+  assert.equal(ev.score, 53);
   assert.equal(ev.percent, 100);
-  assert.equal(ev.byChallenge[2].score, 19);
+  assert.equal(ev.byChallenge[2].score, 18);
 
   assert.equal(playP4(h), 'summary');
   ev = h.evaluate();
-  assert.equal(ev.score, 54);
-  assert.equal(ev.maxPoints, 54);
+  assert.equal(ev.score, 53);
+  assert.equal(ev.maxPoints, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.redCount, 0);
   assert.equal(ev.yellowCount, 0);
   assert.equal(h.state.flags.length, 0);
 });
+
 test('P2-04 tùy chọn 0 điểm: hỗ trợ tiểu tiện → T02 ghi nhận; chọn sai rồi bỏ qua → không cờ, P2 vẫn 4/4', () => {
   const h1 = makeHarness(app);
   h1.startJourney();
@@ -1152,7 +1228,7 @@ test('P2-04 tùy chọn 0 điểm: hỗ trợ tiểu tiện → T02 ghi nhận; 
   assert.match(h1.html(), /hỗ trợ tiểu tiện/);
   assert.equal(playP4(h1), 'summary');
   const ev1 = h1.evaluate();
-  assert.equal(ev1.score, 54);
+  assert.equal(ev1.score, 53);
   assert.equal(ev1.percent, 100);
   assert.equal(ev1.status, 'DAT');
   assert.equal(ev1.yellowCount, 0);
@@ -1167,31 +1243,38 @@ test('P2-04 tùy chọn 0 điểm: hỗ trợ tiểu tiện → T02 ghi nhận; 
   assert.equal(h2.state.flags.length, 0);
   assert.equal(h2.evaluate().byChallenge[1].score, 4);
   assert.equal(h2.evaluate().byChallenge[1].percent, 100);
-  assert.equal(h2.evaluate().maxPoints, 54);
+  assert.equal(h2.evaluate().maxPoints, 53);
 });
 
 test('Cảnh báo không cấm: câu dẫn dắt T01, đo lại T02, Oehlecker nhập sai thông số – không cấm, không trừ điểm', () => {
   const h = fullJourney({ stopAtP4: true });
   assert.equal(h.step().id, 'T01');
-  h.act('id3-toggle', { 'data-id': 'leading' });
+  h.act('mg-sort-select', { 'data-mg-item': 'leading' });
+  h.act('mg-sort-place', { 'data-mg-zone': 'req' });
   const st1 = h.stepState('T01');
-  assert.match(st1.warn, /dẫn dắt/);
-  assert.equal(st1.done.leading, undefined);
+  assert.match(st1.fb.text, /dẫn dắt/);
   assert.equal(h.state.flags.length, 0);
   assert.equal(h.step().id, 'T01');
-  for (const a of h.step().actions) h.act('id3-toggle', { 'data-id': a.id });
+  h.act('mg-sort-remove', { 'data-mg-item': 'leading' });
+  for (const a of h.step().actions) {
+    h.act('mg-sort-select', { 'data-mg-item': a.id });
+    h.act('mg-sort-place', { 'data-mg-zone': a.required ? 'req' : 'should' });
+  }
+  h.act('mg-sort-select', { 'data-mg-item': 'leading' });
+  h.act('mg-sort-place', { 'data-mg-zone': 'never' });
   h.act('id3-submit');
   assert.equal(h.step().id, 'T02');
 
   h.act('t2-remeasure');
   const st2 = h.stepState('T02');
-  assert.ok(st2.warn && /Q7/.test(st2.warn));
+  assert.ok(st2.fb && /Q7/.test(st2.fb.text));
   assert.equal(h.step().id, 'T02');
   assert.equal(h.state.flags.length, 0);
   h.act('t2-optional');
   assert.equal(h.stepState('T02').optional, true);
   h.act('t2-optional');
   assert.equal(h.stepState('T02').optional, false);
+  matchBase(h);
   h.act('t2-confirm');
   h.act('t2-submit');
   assert.equal(h.step().id, 'T03');
@@ -1223,8 +1306,8 @@ test('Cảnh báo không cấm: câu dẫn dắt T01, đo lại T02, Oehlecker n
 
   assert.equal(playP4(h), 'summary');
   const ev = h.evaluate();
-  assert.equal(ev.score, 54);
-  assert.equal(ev.maxPoints, 54);
+  assert.equal(ev.score, 53);
+  assert.equal(ev.maxPoints, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.redCount, 0);
@@ -1232,7 +1315,7 @@ test('Cảnh báo không cấm: câu dẫn dắt T01, đo lại T02, Oehlecker n
   assert.equal(h.state.flags.length, 0);
 });
 
-test('Đủ 11 cờ đỏ Chặng 4 (T01, T05, T07, T09, T11, T12, T13, T15, T17, T19, T23) → vẫn 54/54 = 100% nhưng RỚT', () => {
+test('Đủ 11 cờ đỏ Chặng 4 (T01, T05, T07, T09, T11, T12, T13, T15, T17, T19, T23) → vẫn 53/53 = 100% nhưng RỚT', () => {
   const h = fullJourney({
     p4: { wrongRed: ['T01', 'T05', 'T07', 'T09', 'T11', 'T12', 'T13', 'T15', 'T17', 'T19', 'T23'] }
   });
@@ -1241,7 +1324,7 @@ test('Đủ 11 cờ đỏ Chặng 4 (T01, T05, T07, T09, T11, T12, T13, T15, T17
   const r19 = h.E.findFlag(h.state, 'R19');
   assert.match(r19.extra, /bỏ sai nơi/);
   const ev = h.evaluate();
-  assert.equal(ev.score, 54);
+  assert.equal(ev.score, 53);
   assert.equal(ev.percent, 100);
   assert.equal(ev.status, 'ROT');
   assert.equal(ev.redCount, 11);
@@ -1253,18 +1336,18 @@ test('Đủ 11 cờ đỏ Chặng 4 (T01, T05, T07, T09, T11, T12, T13, T15, T17
   assert.equal(ev.byChallenge[3].red, 11);
   h.enterResult();
   assert.equal(h.state.journalEntry.status, 'ROT');
-  assert.equal(h.state.journalEntry.score, 54);
+  assert.equal(h.state.journalEntry.score, 53);
   assert.equal(h.state.journalEntry.red, 11);
 });
 
-test('Sửa đủ 5 cờ vàng Y16–Y20 ở Chặng 4 → 49/54 = 90,7% ĐẠT, riêng P4 18/23 = 78,3%', () => {
+test('Sửa đủ 5 cờ vàng Y16–Y20 ở Chặng 4 → 48/53 = 90,6% ĐẠT, riêng P4 18/23 = 78,3%', () => {
   const h = fullJourney({ p4: { wrongFix: ['T16', 'T18', 'T20', 'T21', 'T22'] } });
   assert.equal(h.state.flags.map((f) => f.id + ':' + f.status).join(','),
     'Y16:resolved,Y17:resolved,Y18:resolved,Y19:resolved,Y20:resolved');
   const ev = h.evaluate();
-  assert.equal(ev.score, 49);
-  assert.equal(ev.maxPoints, 54);
-  assert.equal(ev.percent, 90.7);
+  assert.equal(ev.score, 48);
+  assert.equal(ev.maxPoints, 53);
+  assert.equal(ev.percent, 90.6);
   assert.equal(ev.status, 'DAT');
   assert.equal(ev.redCount, 0);
   assert.equal(ev.yellowCount, 5);

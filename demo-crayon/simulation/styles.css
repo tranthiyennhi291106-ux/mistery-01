@@ -560,7 +560,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .modal.is-red .modal-note { background: var(--blood-wash); border-color: var(--blood-tint); color: var(--blood-strong); }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-5); flex-wrap: wrap; }
 .zoom-img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
-.modal.is-zoom .zoom-img { width: auto; max-width: 100%; max-height: calc(90vh - 128px); margin: 0 auto; }
+.modal.is-zoom .zoom-img { width: auto; max-width: 100%; max-height: calc(80vh - 160px); margin: 0 auto; }
 .modal.is-zoom .modal-foot { margin-top: 12px; }
 .pause-list { display: flex; flex-direction: column; gap: var(--space-2); }
 .pause-list .btn { justify-content: flex-start; }

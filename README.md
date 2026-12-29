@@ -51,37 +51,37 @@ python -m http.server 8080
 | 4 | Hỏi và hỗ trợ tiểu tiện trước khi truyền (mục “nếu được”) | **0 điểm, không trừ điểm** [ĐX]; hỗ trợ tốt được ghi nhận ở T02 |
 | 5 | Ghi sinh hiệu & so ngưỡng → lưu baseline | Ghi sai so với giá trị đã đo → **Y08**, sửa lại đúng để lưu baseline (110/70 · 86 · 37,0) |
 
-### Chặng 3 — Soạn mâm dụng cụ (3 bước · tối đa 19 điểm)
+### Chặng 3 — Soạn mâm dụng cụ (3 bước · tối đa 18 điểm)
 
 | # | Bước | Luật / cờ |
 |---|---|---|
 | 1 | Đeo khẩu trang + rửa/sát khuẩn tay trước khi soạn mâm | Thiếu → **R08** (cờ đỏ vô khuẩn, không trừ điểm) |
-| 2 | Xếp dụng cụ vô khuẩn vào khăn (D01–D05) | Bấm bước khi chưa đủ 5 món → nút bị khóa; xếp sai vùng chỉ nhắc nhở |
-| 3 | Xếp 13 dụng cụ sạch ngoài khăn (D06–D18) + loại đồ nhiễu | Băng keo D14 cần đủ **3 miếng**; D10 gối kê tay là mục “nếu cần” nhưng vẫn tính 1 điểm dụng cụ; 6 đồ nhiễu (X01–X06) tự vào vùng “Không lấy”, không trừ điểm. Thiếu dụng cụ khi chốt mâm → **0 điểm dụng cụ đó (−1đ/món)** và có thể **chặn bước ở Chặng 4** (`requiresToolIds`): người chơi quay lại Chặng 3 lấy bổ sung rồi trở lại đúng bước bị chặn (điểm thiếu được cộng lại khi lấy đủ) |
+| 2 | Xếp D01–D04 vào “Trong mâm (vô khuẩn)” + D05 vào “Ngoài mâm (trên xe)” | Bấm tiếp khi chưa đủ 5 món → nút bị khóa; sai vùng chỉ nhắc nhở, trả thẻ về kệ; D08 đeo sẵn trên tay (tính 1 điểm) |
+| 3 | Xếp 11 dụng cụ sạch còn lại (D06, D07, D09–D11, D13–D18) vào “Ngoài mâm” / “Ngoài xe” + loại 6 đồ nhiễu vào “Đồ nhiễu” | Băng keo D14 cần đủ **3 miếng**; D10 gối kê tay là mục “nếu cần” nhưng vẫn tính 1 điểm, thiếu không chặn T08; **D12 đã bỏ khỏi danh mục** (bồn hạt đậu là thiết bị có sẵn ở T07). 6 đồ nhiễu (X01–X06) chỉ vào vùng “Đồ nhiễu (không lấy)”, sai vùng trả về kệ, không trừ điểm. Thiếu dụng cụ khi chốt mâm → **0 điểm dụng cụ đó (−1đ/món theo `item.points`)** và có thể **chặn bước Chặng 4** (`requiresToolIds`): `goFixTools` quay lại đúng P3-02/P3-03 theo `pickStep`, lấy bù rồi trở lại bước bị chặn (điểm thiếu được cộng lại) |
 
-Mâm gồm **18 dụng cụ thật D01–D18** (18 điểm) + 1 điểm vệ sinh ở bước 1 = **19 điểm** [ĐX].
+Mâm gồm **17 dụng cụ thật** (4 trong-mâm + 8 ngoài-mâm + 4 ngoài-xe + D08 đeo sẵn trên tay; đã bỏ D12) = 17 điểm + 1 điểm vệ sinh ở bước 1 = **18 điểm** [ĐX].
 
 ### Chặng 4 — Kỹ thuật truyền máu (23 bước T01–T23 · tối đa 23 điểm)
 
 | Nhóm | Bước | Luật / cờ |
 |---|---|---|
-| Chuẩn bị tại giường | T01 Kiểm tra lần 3 (định danh bằng câu hỏi mở + giải thích) · T02 Xác nhận lại baseline Chặng 2 · T03 Chọn tĩnh mạch cẳng tay · T04 Lắc túi máu nhẹ nhàng 3 lần · T05–T06 Kiểm tra vô khuẩn đầu nối & bầu đếm giọt ½–⅔ · T07 Đuổi khí vào bồn hạt đậu (D12) → khóa → che đầu dây · T08 Lót giấy tay (+ gối kê tay nếu có trong mâm) · T09 Sát khuẩn tay rồi mới mang găng · T10 Garrot cách vị trí tiêm 10–15 cm · T11–T12 Vô khuẩn khi gắn kim/bơm tiêm | **Đỏ (điểm liệt):** T01 thiếu định danh **R09** · T05 chạm đầu nối **R10** · T07 sai thứ tự/be hở đầu dây **R11** · T09 mang găng trước khi sát khuẩn tay **R12** · T11 **R13** · T12 **R14**. **Vàng:** T02 chưa xác nhận baseline **Y09** · T03 chọn sai tĩnh mạch **Y10** · T04 lắc mạnh/không lắc **Y11** · T06 bầu giọt ngoài ½–⅔ **Y12** · T08 bỏ lót giấy tay **Y13** · T10 garrot ngoài 10–15 cm **Y14** |
+| Chuẩn bị tại giường | T01 Kiểm tra lần 3 (định danh bằng câu hỏi mở + giải thích) · T02 Xác nhận lại baseline Chặng 2 · T03 Chọn tĩnh mạch cẳng tay · T04 Lắc túi máu nhẹ nhàng 3 lần · T05–T06 Kiểm tra vô khuẩn đầu nối & bầu đếm giọt ½–⅔ · T07 Đuổi khí vào bồn hạt đậu (thiết bị có sẵn, không thuộc mâm) → khóa → che đầu dây · T08 Lót giấy tay (+ gối kê tay nếu có trong mâm) · T09 Sát khuẩn tay rồi mới mang găng · T10 Garrot cách vị trí tiêm 10–15 cm · T11–T12 Vô khuẩn khi gắn kim/bơm tiêm | **Đỏ (điểm liệt):** T01 thiếu định danh **R09** · T05 chạm đầu nối **R10** · T07 sai thứ tự/be hở đầu dây **R11** · T09 mang găng trước khi sát khuẩn tay **R12** · T11 **R13** · T12 **R14**. **Vàng:** T02 chưa xác nhận baseline **Y09** · T03 chọn sai tĩnh mạch **Y10** · T04 lắc mạnh/không lắc **Y11** · T06 bầu giọt ngoài ½–⅔ **Y12** · T08 bỏ lót giấy tay **Y13** · T10 garrot ngoài 10–15 cm **Y14** |
 | Đâm kim & cố định | T13 Căng da, mặt vát hướng lên, góc 30–40°, luồn kim 2/3 · T14 Rút máu thấy máu → đưa kim vào → tháo garrot · T15 Tháo bơm tiêm → gắn dây truyền → bỏ bơm tiêm vào bồn · T16 Mở khóa từ từ · T17 Cố định hub → gạc vô khuẩn → băng keo · T18 Tháo găng đúng kỹ thuật | **Đỏ:** T13 sai kỹ thuật đâm kim **R15** · T15 sai thứ tự gắn dây **R16** · T17 chọn vật không vô khuẩn **R18**. **Vàng:** T14 sai thứ tự **Y15** · T16 mở khóa hết cỡ **Y16** · T18 quên/sai tháo găng **Y17** |
 | Theo dõi & kết thúc | T19 Theo dõi 15 phút đầu (hoặc nhánh Oehlecker) · T20 Chỉnh tốc độ 20 giọt/phút theo y lệnh · T21 Dặn dò người bệnh (3 ý đúng) · T22 Báo việc đã xong & hỗ trợ tiện nghi · T23 Thu dọn: phân loại rác, rửa tay, ghi phiếu theo dõi | **Đỏ:** T19 bỏ qua theo dõi **R17** · T23 thu dọn/ghi phiếu sai **R19**. **Vàng:** T20 sai tốc độ **Y18** · T21 dặn dò thiếu **Y19** · T22 thiếu 1 trong 2 việc **Y20** |
 
-Các bước bị chặn bởi dụng cụ thiếu ở Chặng 3 hiển thị panel “Thiếu dụng cụ” và nút quay lại Chặng 3 (ví dụ T07 cần D12, T17 cần D01+D14×3).
+Các bước bị chặn bởi dụng cụ thiếu ở Chặng 3 hiển thị panel “Thiếu dụng cụ” và nút quay lại đúng bước soạn mâm (ví dụ T05 cần D04 → P3-02; T17 cần D01+D14×3 → P3-03; T07 chỉ cần D04, bồn hạt đậu là thiết bị có sẵn).
 
 ### Chặng 5 — Kết quả (chính thức, chỉ tính 1 lần/lượt)
 
-- Tem **ĐẠT / RỚT** + lý do cụ thể (liệt kê mã cờ đỏ, hoặc tỉ lệ dưới ngưỡng), điểm tổng `X/54`, tỉ lệ %, 4 ô thống kê (cờ vàng, cờ đỏ, dụng cụ thiếu, tỉ lệ đạt).
-- Bảng điểm theo từng chặng (P1 8 + P2 4 + P3 19 + P4 23 = **54 điểm** [ĐX]) — xếp loại từng chặng chỉ để tham khảo, xếp loại chính thức tính trên tổng lượt.
+- Tem **ĐẠT / RỚT** + lý do cụ thể (liệt kê mã cờ đỏ, hoặc tỉ lệ dưới ngưỡng), điểm tổng `X/53`, tỉ lệ %, 4 ô thống kê (cờ vàng, cờ đỏ, dụng cụ thiếu, tỉ lệ đạt).
+- Bảng điểm theo từng chặng (P1 8 + P2 4 + P3 18 + P4 23 = **53 điểm** [ĐX]) — xếp loại từng chặng chỉ để tham khảo, xếp loại chính thức tính trên tổng lượt.
 - Danh sách toàn bộ cờ đã ghi, cảnh báo dụng cụ còn thiếu trong mâm, gợi ý ôn tập cho các chặng bị ảnh hưởng, 3 câu hỏi suy ngẫm. Lượt được ghi vào Sổ học tập (`npsim.journal.v1`) đúng 1 lần khi vào Chặng 5.
 
 ### Công thức điểm (số liệu [ĐX] sẽ cân chỉnh khi chơi thử)
 
-- Điểm = 54 − (số cờ vàng) − (số dụng cụ thiếu khi chốt mâm); mỗi cờ vàng −1 **dù đã sửa hay chưa sửa**; cờ đỏ **không trừ điểm**. Không cho điểm âm.
+- Điểm = 53 − (số cờ vàng) − (tổng `item.points` của dụng cụ thiếu khi chốt mâm); mỗi cờ vàng −1 **dù đã sửa hay chưa sửa**; cờ đỏ **không trừ điểm**. Không cho điểm âm.
 - Cờ vàng đã sửa → `resolved`; chưa sửa (bỏ qua/sửa sai) → giữ `kept` tới cuối màn. Cờ đỏ cảnh báo ngay, không được sửa; cuối màn **≥ 1 cờ đỏ → RỚT**.
-- Không có cờ đỏ: ≥ 80% → **ĐẠT**, < 80% → **RỚT**. Chỉ dùng ĐẠT / RỚT (không “CHƯA ĐẠT”). Ví dụ: 10 cờ vàng → 44/54 = 81,5% ĐẠT · 11 cờ vàng → 43/54 = 79,6% RỚT · 1 cờ đỏ + 0 vàng → vẫn RỚT dù tỉ lệ cao.
+- Không có cờ đỏ: ≥ 80% → **ĐẠT**, < 80% → **RỚT**. Chỉ dùng ĐẠT / RỚT (không “CHƯA ĐẠT”). Ví dụ: 10 cờ vàng → 43/53 = 81,1% ĐẠT · 11 cờ vàng → 42/53 = 79,2% RỚT · 1 cờ đỏ + 0 vàng → vẫn RỚT dù tỉ lệ cao.
 - Tổng số cờ: **20 vàng (Y01–Y20) + 19 đỏ (R01–R19)** trên 39 bước.
 
 Chi tiết luật: [`docs/NPSim_QuyTac_CoVaChamDiem_v0.1.md`](docs/NPSim_QuyTac_CoVaChamDiem_v0.1.md). Nội dung & quyết định vòng 2: [`docs/NPSim_NoiDung_ChuDuAn_BoSung_v0.1.md`](docs/NPSim_NoiDung_ChuDuAn_BoSung_v0.1.md) §12. Hướng mỹ thuật: [`docs/NPSim_DesignDirection_v0.1.md`](docs/NPSim_DesignDirection_v0.1.md).
@@ -94,14 +94,15 @@ node tools/build_content_v04.mjs
 node tools/build_content_js.mjs
 
 # Test (Node >= 18, không cần cài package)
-node tests/engine.test.mjs   # 24 test engine, điểm full 54, mâm dụng cụ & dữ liệu v0.4
-node tests/flow.test.mjs     # 18 test luồng Chặng 1
-node tests/flow23.test.mjs   # 12 test luồng Chặng 2–4 + Kết quả (đi trọn 54/54, nhánh cờ, chặn/mở chặn dụng cụ)
+node tests/engine.test.mjs   # 24 test engine, điểm full 53, mâm dụng cụ & dữ liệu v0.4
+node tests/flow.test.mjs     # 19 test luồng Chặng 1
+node tests/flow23.test.mjs   # 13 test luồng Chặng 2–4 + Kết quả (đi trọn 53/53, nhánh cờ, chặn/mở chặn dụng cụ)
 
 # E2E trình duyệt thật (Node >= 22, tùy chọn — Brave/Chrome/Edge headless qua CDP, khung 1280x720)
 $env:NPSIM_BROWSER = 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe'
 $env:NPSIM_SHOTS   = "$env:TEMP\npsim-e2e-shots"
-node tools/e2e_browser.mjs   # 502 kiểm tra: A đúng hết 54/54 ĐẠT · B hỗn hợp 48/54 nhưng RỚT (5 đỏ) · C P4 đủ 23 cờ -> 42/54 RỚT
+node tools/e2e_browser.mjs   # 544 kiểm tra: A đúng hết 53/53 ĐẠT · B hỗn hợp 47/53 nhưng RỚT (5 đỏ) · C P4 đủ 23 cờ -> 41/53 RỚT
+node tools/e2e_browser.mjs --crayon   # 556 kiểm tra trên demo-crayon
 ```
 
 ---
@@ -112,9 +113,10 @@ node tools/e2e_browser.mjs   # 502 kiểm tra: A đúng hết 54/54 ĐẠT · B 
 mistery-01/
 ├─ index.html                                     # Trang vào game (4 chặng + Kết quả chơi được)
 ├─ app/                                           # Mã nguồn game
-│  ├─ engine.js                                   # NPSimEngine: cờ vàng/đỏ, điểm full 54, mâm dụng cụ, session/journal
+│  ├─ engine.js                                   # NPSimEngine: cờ vàng/đỏ, điểm full 53, mâm dụng cụ, session/journal
 │  ├─ content.js                                  # Sinh tự động từ data/…v0.4.json — KHÔNG sửa tay
 │  ├─ ui.js                                       # esc/norm, toast, modal (focus trap + Esc), thẻ cờ
+│  ├─ kit.js, kit.css                             # Bộ mini-game dùng chung (pick/order/sort/match/spot/observe/measure/hold/rhythm)
 │  ├─ steps-a.js                                  # Chặng 1 bước 1–4: vệ sinh tay, AIDET, định danh, đối chiếu hồ sơ
 │  ├─ steps-b.js                                  # Chặng 1 bước 5–8: túi máu, ghi nhãn, test nhóm máu, phiếu “5 đúng”
 │  ├─ steps-m2.js                                 # Chặng 2 (sinh hiệu) + Chặng 3 (soạn mâm dụng cụ)
@@ -135,14 +137,14 @@ mistery-01/
 │  ├─ NPSim_BK_TruyenMau_Flow_v0.3.svg            # Sơ đồ phân nhánh 5 chặng (sinh tự động)
 │  └─ references/BK TRUYỀN MÁU -2026.pdf          # Bảng kiểm gốc (nguồn chuyên môn)
 ├─ data/
-│  ├─ NPSim_Content_TruyenMau_v0.4.json           # Nguồn sự thật dữ liệu (4 chặng + Kết quả, 39 bước, 39 cờ, mâm D01–D18/X01–X06)
+│  ├─ NPSim_Content_TruyenMau_v0.4.json           # Nguồn sự thật dữ liệu (4 chặng + Kết quả, 39 bước, 39 cờ, 17 dụng cụ thật + 6 nhiễu, đã bỏ D12)
 │  ├─ NPSim_Content_TruyenMau_v0.3.json           # Dữ liệu M1 (Chặng 1, lưu trữ)
 │  └─ NPSim_Content_TruyenMau_v0.2.json           # Nội dung chơi dạng JSON (nháp v0.2, lưu trữ)
 ├─ assets/
 │  ├─ icon.svg
 │  └─ lab/dinh-nhom-mau-card.svg                  # Thẻ test nhóm máu hư cấu ở P1-07 + ảnh tham chiếu
-├─ tests/                                         # engine (24) · flow Chặng 1 (18) · flow23 Chặng 2–4 + Kết quả (12)
-├─ tools/                                         # build_content_v04 / build_content_js, sinh sơ đồ, e2e_browser.mjs (502 kiểm tra)
+├─ tests/                                         # engine (24) · flow Chặng 1 (19) · flow23 Chặng 2–4 + Kết quả (13)
+├─ tools/                                         # build_content_v04 / build_content_js, sinh sơ đồ, e2e_browser.mjs (544/556 kiểm tra)
 └─ README.md
 ```
 
@@ -172,7 +174,7 @@ mistery-01/
 
 ## Đang chờ chủ dự án duyệt ([ĐX] / CHỜ DUYỆT)
 
-- Toàn bộ Chặng 2–4 đang chạy bằng giá trị **[ĐX] tạm tính** (sinh hiệu 110/70 · 86 · 37,0 °C; ngưỡng bầu giọt ½–⅔; garrot 10–15 cm; góc kim 30–40°; tốc độ 20 giọt/phút; Oehlecker 20 ml – 8–10 giọt/phút; danh mục mâm D01–D18, đồ nhiễu X01–X06; tổng 54 điểm, ngưỡng 80%) — chờ **Gói 2** (C8 sinh hiệu & ngưỡng, K1–K8, Q3, Q7) và **Gói 3** (T1–T7, Q6, Q8–Q10, Q2) xác nhận để thay số [ĐX].
+- Toàn bộ Chặng 2–4 đang chạy bằng giá trị **[ĐX] tạm tính** (sinh hiệu 110/70 · 86 · 37,0 °C; ngưỡng bầu giọt ½–⅔; garrot 10–15 cm; góc kim 30–40°; tốc độ 20 giọt/phút; Oehlecker 20 ml – 8–10 giọt/phút; danh mục mâm 17 dụng cụ thật (đã bỏ D12; D08 đeo sẵn), đồ nhiễu X01–X06; tổng 53 điểm, ngưỡng 80%) — chờ **Gói 2** (C8 sinh hiệu & ngưỡng, K1–K8, Q3, Q7) và **Gói 3** (T1–T7, Q6, Q8–Q10, Q2) xác nhận để thay số [ĐX].
 - Cân chỉnh điểm khi chơi thử: điểm/mục, trừ cờ vàng, bỏ “CHƯA ĐẠT”, cờ vàng Chặng 2–4.
 - Phản ứng chéo tại giường đang gộp vào dòng 2 Phiếu “5 đúng” kèm chip `CHỜ DUYỆT · [ĐX]`.
 

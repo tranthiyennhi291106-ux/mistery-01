@@ -790,6 +790,7 @@
           '<ul class="plain-list">' +
             '<li>Sai thứ tự hoặc chọn thao tác không vô khuẩn → <b>cờ đỏ R11</b>.</li>' +
             '<li>Cờ đỏ không trừ điểm nhưng cuối màn RỚT.</li>' +
+            (step.trayNote ? '<li><b>Thiết bị có sẵn:</b> ' + esc(step.trayNote) + '</li>' : '') +
           '</ul>' +
           '<div class="pending-chip">[ĐX] · CHỜ GÓI 3</div>' +
         '</div>' +
@@ -798,7 +799,7 @@
         guideTag: 'Bước 7 · Đuổi khí dây truyền',
         guide: 'Dùng nút ↑ / ↓ (hoặc bấm một thẻ rồi bấm thẻ khác) sắp xếp các thao tác theo đúng thứ tự, rồi bấm “Kiểm tra thứ tự”.',
         feedback: st.fb,
-        remember: SEQUENCE_REMEMBER.T07,
+        remember: SEQUENCE_REMEMBER.T07 + (step.trayNote ? ' ' + step.trayNote : ''),
         hint: step.hint
       });
     },

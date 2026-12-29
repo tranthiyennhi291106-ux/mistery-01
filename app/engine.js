@@ -1,6 +1,6 @@
 /* NPSim – engine.js (thuần logic, không đụng DOM)
    Cơ chế cờ vàng / cờ đỏ theo NPSim_QuyTac_CoVaChamDiem_v0.1.md.
-   Bản v0.4: hỗ trợ chế độ đầy đủ 4 chặng + Kết quả (54 điểm [ĐX]),
+   Bản v0.4: hỗ trợ chế độ đầy đủ 4 chặng + Kết quả (53 điểm [ĐX]),
    mâm dụng cụ (thiếu dụng cụ → trừ điểm khi đã chốt mâm + chặn bước),
    đồng thời giữ tương thích chế độ Chặng 1 (8 điểm) cho kiểm thử M1.
    Dùng được cả trong trình duyệt (window.NPSimEngine) lẫn Node (require). */
@@ -12,7 +12,7 @@
 
   var EPS = 1e-9;
 
-  /** Tỉ lệ phần trăm làm tròn 1 chữ số thập phân (VD 79.6) – tránh 43/54 = 79.6 hiển thị nhầm 80%. */
+  /** Tỉ lệ phần trăm làm tròn 1 chữ số thập phân (VD 79.6) – tránh 42/53 = 79.2 hiển thị nhầm 80%. */
   function pctOf(r) { return Math.round(r * 1000) / 10; }
   /** Định dạng phần trăm kiểu Việt Nam (dấu phẩy thập phân). */
   function fmtPct(v) { return String(v).replace('.', ','); }
@@ -130,6 +130,7 @@
     for (var i = 0; i < tray.items.length; i++) {
       var item = tray.items[i];
       if (item.distractor) continue;
+      if (item.carried) continue; // đeo sẵn trên tay điều dưỡng (auto) – không tính thiếu
       var need = typeof item.minQty === 'number' ? item.minQty : 1;
       var have = trayQty(state, item.id);
       if (have < need) {
@@ -154,6 +155,7 @@
     var out = [];
     step.requiresToolIds.forEach(function (id) {
       var item = byId[id];
+      if (item && item.carried) return; // đeo sẵn trên tay (D08) – luôn có sẵn
       var need = item && typeof item.minQty === 'number' ? item.minQty : 1;
       var have = trayQty(state, id);
       if (have < need) {
@@ -217,19 +219,22 @@
       }];
     }
     var missingList = state.tray && state.tray.submitted ? trayMissing(state, content) : [];
+    var missingPts = 0;
+    missingList.forEach(function (m) { missingPts += typeof m.points === 'number' ? m.points : 1; });
     return scoring.breakdown.map(function (b) {
       var max = typeof b.maxPoints === 'number' ? b.maxPoints : 0;
       var fy = ys.filter(function (f) { return flagPhase(f, content) === b.id; });
       var fr = rs.filter(function (f) { return flagPhase(f, content) === b.id; });
-      var miss = b.id === 'P3' ? missingList.length : 0;
-      var sc = Math.max(0, max - fy.length * d - miss);
+      var missCount = b.id === 'P3' ? missingList.length : 0;
+      var missDed = b.id === 'P3' ? missingPts : 0;
+      var sc = Math.max(0, max - fy.length * d - missDed);
       return {
         id: b.id, label: b.label, rule: b.rule || '', maxPoints: max, score: sc,
         yellow: fy.length,
         yellowResolved: fy.filter(function (f) { return f.status === 'resolved'; }).length,
         yellowKept: fy.filter(function (f) { return f.status === 'kept'; }).length,
         yellowOpen: fy.filter(function (f) { return f.status === 'open'; }).length,
-        red: fr.length, missing: miss,
+        red: fr.length, missing: missCount, missingPoints: missDed,
         ratio: max ? sc / max : 0,
         percent: max ? pctOf(sc / max) : 0
       };
@@ -302,6 +307,10 @@
       var s = JSON.parse(raw);
       if (!s || s.schema !== content.schemaVersion || typeof s.stepIndex !== 'number') return null;
       if (s.mode === 'full' && (typeof s.challengeIndex !== 'number' || s.challengeIndex < 0 || s.challengeIndex > 3)) return null;
+      // Phiên cũ có thể còn maxPoints/threshold cũ (vd 54) sau khi chốt tổng điểm mới → luôn đồng bộ theo content.
+      var sc = (content && content.scoring) || {};
+      if (s.mode === 'full' && typeof sc.maxPointsTotal === 'number') s.maxPoints = sc.maxPointsTotal;
+      if (typeof sc.passThreshold === 'number') s.threshold = sc.passThreshold;
       return s;
     } catch (e) { return null; }
   }

@@ -219,19 +219,22 @@
       }];
     }
     var missingList = state.tray && state.tray.submitted ? trayMissing(state, content) : [];
+    var missingPts = 0;
+    missingList.forEach(function (m) { missingPts += typeof m.points === 'number' ? m.points : 1; });
     return scoring.breakdown.map(function (b) {
       var max = typeof b.maxPoints === 'number' ? b.maxPoints : 0;
       var fy = ys.filter(function (f) { return flagPhase(f, content) === b.id; });
       var fr = rs.filter(function (f) { return flagPhase(f, content) === b.id; });
-      var miss = b.id === 'P3' ? missingList.length : 0;
-      var sc = Math.max(0, max - fy.length * d - miss);
+      var missCount = b.id === 'P3' ? missingList.length : 0;
+      var missDed = b.id === 'P3' ? missingPts : 0;
+      var sc = Math.max(0, max - fy.length * d - missDed);
       return {
         id: b.id, label: b.label, rule: b.rule || '', maxPoints: max, score: sc,
         yellow: fy.length,
         yellowResolved: fy.filter(function (f) { return f.status === 'resolved'; }).length,
         yellowKept: fy.filter(function (f) { return f.status === 'kept'; }).length,
         yellowOpen: fy.filter(function (f) { return f.status === 'open'; }).length,
-        red: fr.length, missing: miss,
+        red: fr.length, missing: missCount, missingPoints: missDed,
         ratio: max ? sc / max : 0,
         percent: max ? pctOf(sc / max) : 0
       };
@@ -304,6 +307,10 @@
       var s = JSON.parse(raw);
       if (!s || s.schema !== content.schemaVersion || typeof s.stepIndex !== 'number') return null;
       if (s.mode === 'full' && (typeof s.challengeIndex !== 'number' || s.challengeIndex < 0 || s.challengeIndex > 3)) return null;
+      // Phiên cũ có thể còn maxPoints/threshold cũ (vd 54) sau khi chốt tổng điểm mới → luôn đồng bộ theo content.
+      var sc = (content && content.scoring) || {};
+      if (s.mode === 'full' && typeof sc.maxPointsTotal === 'number') s.maxPoints = sc.maxPointsTotal;
+      if (typeof sc.passThreshold === 'number') s.threshold = sc.passThreshold;
       return s;
     } catch (e) { return null; }
   }

@@ -134,6 +134,14 @@
     });
     state.completed[step.id] = true;
     if (state.returnTo) {
+      // Nếu đang quay lại từ P3-02, vẫn đi tiếp P3-03 để lấy đủ dụng cụ rồi mới trở lại Chặng 4.
+      if (state.challengeIndex === 2 && step.id === 'P3-02' && state.stepIndex + 1 < steps().length) {
+        state.stepIndex += 1;
+        state.screen = 'step';
+        afterEnterStep();
+        commit();
+        return;
+      }
       var rt = state.returnTo;
       state.returnTo = null;
       state.challengeIndex = rt.challengeIndex;
@@ -181,12 +189,25 @@
     commit();
     if (viewEl) viewEl.scrollTop = 0;
   }
+  function fixToolsStepIndex() {
+    var tray = (content.tray && content.tray.items) || [];
+    var byId = {};
+    tray.forEach(function (it) { byId[it.id] = it; });
+    var pick = 'P3-03';
+    ((state.blocked && state.blocked.missing) || []).forEach(function (m) {
+      var it = byId[m.id];
+      if (it && it.pickStep === 'P3-02') pick = 'P3-02';
+    });
+    var list = (content.challenge3 && content.challenge3.steps) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === pick) return i;
+    return Math.max(0, list.length - 1);
+  }
   function goFixTools() {
     if (!state.blocked) return;
     state.returnTo = { challengeIndex: state.challengeIndex, stepIndex: state.stepIndex };
     state.blocked = null;
     state.challengeIndex = 2;
-    state.stepIndex = 2; // P3-03
+    state.stepIndex = fixToolsStepIndex();
     state.screen = 'step';
     commit();
     if (viewEl) viewEl.scrollTop = 0;
@@ -542,7 +563,7 @@
       '</div></div>' +
       '<p>Bước <b>' + esc(step.title) + '</b> cần các dụng cụ sau nhưng mâm dụng cụ Chặng 3 chưa có đủ:</p>' +
       '<ul class="blocked-list">' + items + '</ul>' +
-      '<div class="inline-msg is-warn">⚠ Dụng cụ thiếu đã bị 0 điểm khi chốt mâm (mỗi dụng cụ −1 điểm [ĐX]). Bạn hãy quay lại Chặng 3 – bước 3 (P3-03) để lấy bổ sung, rồi trở lại bước này.</div>' +
+      '<div class="inline-msg is-warn">⚠ Dụng cụ thiếu đã bị 0 điểm khi chốt mâm (mỗi dụng cụ −1 điểm [ĐX]). Bạn hãy quay lại Chặng 3 – đúng bước soạn mâm còn thiếu (P3-02/P3-03) để lấy bổ sung, rồi trở lại bước này.</div>' +
       '<div class="blocked-step-hint"><b>Gợi ý cho bước:</b> ' + esc(step.hint) + '</div>' +
       '<div class="row wrap">' +
         '<button type="button" class="btn btn-primary" data-action="go-fix-tools">Quay lại Chặng 3 – lấy bổ sung dụng cụ →</button>' +
@@ -571,10 +592,11 @@
         (i < list.length - 1 ? '<span class="rail-line' + (i < state.stepIndex - 1 ? ' is-done' : '') + '"></span>' : '');
     }).join('');
     var returnBanner = '';
-    if (state.returnTo && state.challengeIndex === 2 && step.id === 'P3-03') {
+    if (state.returnTo && state.challengeIndex === 2 && (step.id === 'P3-02' || step.id === 'P3-03')) {
       var rt = state.returnTo;
       var backStep = content.challenge4.steps[rt.stepIndex];
-      returnBanner = '<div class="return-banner" role="status"><b>↩ Chế độ quay lại Chặng 3:</b> lấy bổ sung dụng cụ còn thiếu rồi hoàn tất soạn mâm để trở lại Chặng 4 – bước ' +
+      returnBanner = '<div class="return-banner" role="status"><b>↩ Chế độ quay lại Chặng 3:</b> lấy bổ sung dụng cụ còn thiếu ở bước này' +
+        (step.id === 'P3-02' ? ' rồi sang bước 3/3' : '') + ' và hoàn tất soạn mâm để trở lại Chặng 4 – bước ' +
         (backStep ? backStep.order + ' (' + backStep.id + ')' : '') + '.</div>';
     }
     return '<div class="step-wrap" data-step="' + esc(step.id) + '">' +
@@ -900,7 +922,7 @@
     if (key !== lastKey) {
       if (scr !== 'step' && !practice) document.getElementById('toast-root').replaceChildren();
       viewEl.firstElementChild.classList.add('arriving');
-      window.Crayon.showScreen(scr);
+      if (window.Crayon && typeof window.Crayon.showScreen === 'function') window.Crayon.showScreen(scr);
       if (scr !== 'briefing' || practice) viewEl.focus({ preventScroll: true });
     }
     lastKey = key;
@@ -1162,10 +1184,10 @@
       if (!Array.isArray(state.flags)) state.flags = [];
       if (!Array.isArray(state.blockedHistory)) state.blockedHistory = [];
       if (typeof state.challengeIndex !== 'number' || state.challengeIndex < 0 || state.challengeIndex > 3) state.challengeIndex = 0;
-      if (state.mode !== 'full') {
-        state.mode = 'full';
-        state.maxPoints = content.scoring.maxPointsTotal || 53;
-      }
+      // Luôn đồng bộ cách tính điểm theo content hiện tại (kể cả phiên cũ còn maxPoints = 54).
+      state.mode = 'full';
+      state.maxPoints = content.scoring.maxPointsTotal || 53;
+      state.threshold = content.scoring.passThreshold || 0.8;
       E.ensureTray(state);
       state.vitals = state.vitals || { bp: '', pulse: '', temp: '', saved: false };
       if (state.screen === 'step' && state.stepIndex >= steps().length) state.screen = 'summary';

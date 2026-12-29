@@ -1,6 +1,8 @@
 # Bản đồ nội dung & mini-game — Demo Crayon (NPSim Truyền máu v0.4)
 
-> **Task 1 · Chốt bản đồ trước khi sửa code.**
+> **Cập nhật chốt 29/12/2026 (A+B):** nguồn chuẩn là `tools/build_content_v04.mjs` → `data/NPSim_Content_TruyenMau_v0.4.json` → `app/content.js` + `demo-crayon/simulation/content.js`. Bỏ D12; 17 dụng cụ thật (4 trong-mâm, 8 ngoài-mâm, 4 ngoài-xe, D08 đeo sẵn `tren-tay`); 6 nhiễu ở `do-nhieu`; P3 = 18 điểm, tổng **53**; ngưỡng 80% → 43/53 ĐẠT, 42/53 RỚT; T07 chỉ yêu cầu D04 + ghi chú bồn hạt đậu là thiết bị có sẵn; `goFixTools` chọn P3-02/P3-03 theo `pickStep`; `breakdown` trừ theo `item.points`; phiên cũ tự đồng bộ `maxPoints=53`.
+>
+> **Task 1 · Chốt bản đồ trước khi sửa code** (giữ lại để đối chiếu lịch sử; các số liệu đã cập nhật theo mốc chốt trên).
 > Nguồn dữ liệu gốc: `simulation/content.js` (v0.4, 39 mục + Kết quả) và
 > `docs/NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md`.
 > Tài liệu này **không thay đổi nội dung chuyên môn**; mọi số liệu, thứ tự, ngưỡng,
@@ -31,12 +33,12 @@ Quy ước nguồn: **[PDF]** = bảng kiểm gốc · **[KS]** = khung sườn 
 5. **Màu & chất liệu**: giấy ấm, nét mềm; **teal** dẫn đường/đúng; **đỏ** chỉ cho máu và lỗi an toàn;
    vàng cho cờ vàng. Giữ nhãn `[ĐX]`, `CHỜ DUYỆT` ở nơi content đang có.
 6. **Giữ nguyên bất biến điểm & cờ (không được đổi khi tái thiết)**
-   - Tổng 54 điểm (P1 8 · P2 4 · P3 19 · P4 23), ngưỡng ĐẠT 80% **[ĐX]**; `P2-04` tùy chọn 0 điểm.
+   - Tổng **53 điểm** (P1 8 · P2 4 · P3 **18** · P4 23), ngưỡng ĐẠT 80% (42,4 → **43/53 ĐẠT**, 42/53 RỚT) **[ĐX]**; `P2-04` tùy chọn 0 điểm. (Chốt 29/12: bỏ D12.)
    - Cờ vàng `Y01–Y20`: −1 điểm; mở cờ ở lần sai đầu, **sửa 1 lần** (sửa được → bỏ cờ, vẫn −1 điểm;
      không sửa/sai lại → giữ cờ tới cuối màn).
    - Cờ đỏ `R01–R19`: **không trừ điểm, không sửa**, cảnh báo lỗi cụ thể trước khi tiếp tục; cuối màn ≥ 1 cờ đỏ → **RỚT**.
    - Dụng cụ thiếu trong mâm: −1 điểm/đồ khi chốt mâm **[ĐX]**, có thể chặn bước Chặng 4 tương ứng;
-     đặt nhầm vùng chỉ nhắc nhở, không trừ điểm; đồ nhiễu vào “Không lấy”, không trừ điểm **[ĐX]**.
+     đặt nhầm vùng chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm; đồ nhiễu X01–X06 chỉ vào “Đồ nhiễu (không lấy)”, không trừ điểm **[ĐX]**.
    - Sổ học tập: giữ khóa `npsim.crayon.journal.v1`, tối đa 10 lượt, chỉ lưu điểm/cờ/trạng thái;
      **không** lưu câu trả lời suy ngẫm, không lưu thông tin cá nhân. Lượt luyện ngắn không ghi Sổ.
 
@@ -71,7 +73,7 @@ bằng SVG nội tuyến cùng bảng màu, gắn `aria-label`, không dùng ả
 |---|---|---|---|---|---|
 | **P1** Nhận định & 5 đúng | 8 | 8 | P1-02, P1-03, P1-06, P1-08 | **P1-01, P1-04, P1-05, P1-07** | P1-04/05/07 đang là nút “Đối chiếu”/MCQ |
 | **P2** Sinh hiệu | 5 | 4 | P2-04 (tùy chọn) | **P2-01, P2-02, P2-03, P2-05** | Toàn bộ số liệu & ngưỡng **[ĐX]** |
-| **P3** Soạn mâm dụng cụ | 3 | 19 (18 dụng cụ + 1 vệ sinh) | P3-01, P3-02, P3-03 | *(giữ cơ chế chọn-rồi-chạm; bổ sung bàn phím)* | Đã có select-then-tap |
+| **P3** Soạn mâm dụng cụ | 3 | 18 (17 dụng cụ thật + 1 vệ sinh) | P3-01, P3-02, P3-03 | *(giữ cơ chế chọn-rồi-chạm; bổ sung bàn phím)* | Đã có select-then-tap |
 | **P4** Kỹ thuật truyền máu | 23 | 23 | T03, T04, T06, T09, T10, T13, T19, T20 | **T01, T02, T05, T07, T08, T11, T12, T14, T15, T16, T17, T18, T21, T22** (+ chuẩn hóa T23) | T07/14/15/17 đang bấm tuyến tính |
 | **P5** Kết quả | 1 | — | Bảng điểm, cờ, dụng cụ thiếu, suy ngẫm, Sổ học tập | **Thao tác làm tốt · Mục cần luyện lại + nút luyện ngắn** | Lượt luyện không ghi Sổ |
 
@@ -117,17 +119,16 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 
 ---
 
-## 6. Chặng 3 — Soạn mâm dụng cụ (3 mục · 19 điểm)
+## 6. Chặng 3 — Soạn mâm dụng cụ (3 mục · 18 điểm)
 
 | Mã | Mục tiêu học & thao tác cần nhớ | Loại | Hiện tại → Mini-game đích | Lỗi · cờ · phản hồi | Luyện lại ngắn | Nguồn / [ĐX] |
 |---|---|---|---|---|---|---|
 | **P3-01** Mang khẩu trang, rửa tay | Mang khẩu trang che mũi–miệng + rửa/sát khuẩn tay **trước khi** chạm khăn & dụng cụ vô khuẩn. | Tay | **Giữ**: 2 thẻ hành động (đã có trạng thái đã làm) + CTA “Vào soạn mâm”. Bọc `rhythm`, bổ sung thứ tự focus & phản hồi rõ. | Bấm “Vào soạn mâm” khi thiếu 1 trong 2 → **R08** đỏ, extra liệt kê việc còn thiếu. | Luyện 2 thao tác ngắn (khẩu trang + sát khuẩn tay). | Yêu cầu vô khuẩn **[KS 5]**; R08 **[ĐX]** |
-| **P3-02** Trải khăn sạch, soạn dụng cụ vô khuẩn trong khăn | Trải khăn sạch; xếp đủ **5 dụng cụ vô khuẩn** vào “Trong khăn – vô khuẩn”: D01 gạc che kim, D02 bơm tiêm + kim (18–21 G), D03 hộp gòn + dung dịch sát khuẩn/cồn 70°/alcohol pads, D04 bộ dây truyền máu, D05 bình kềm sát trùng da. | Tay (phân loại/đặt) | **Giữ**: kệ dụng cụ → chọn dụng cụ → chạm vùng “Trong khăn – vô khuẩn” (đã là select-then-tap). Thống nhất CSS/focus, thêm hướng dẫn phím. | Chưa đủ 5 → nút tiếp bị khóa + nhắc danh sách thiếu; đặt nhầm vùng → nhắc nhở, không trừ điểm **[ĐX]**, xếp lại. | Nếu sau khi chốt mâm thiếu đồ vô khuẩn: mở lại P3-02 với đúng các món thiếu. | BK-1 bước 4 **[PDF]**; điểm dụng cụ & nhắc nhở **[ĐX]** |
-| **P3-03** Soạn dụng cụ sạch ngoài khăn | Xếp **13 dụng cụ sạch** (D06–D18) vào “Ngoài khăn – sạch”: D06 hộp chống sốc, D07 máy đo HA + cây nhiệt độ, D08 đồng hồ kim giây, D09 dây garrot, D10 gối kê tay (nếu cần), D11 giấy lót tay, D12 bồn hạt đậu, D13 găng tay sạch, D14 băng keo (**≥ 3 miếng**), D15 trụ treo, D16 sát khuẩn tay nhanh, D17 hộp vật sắc nhọn, D18 túi rác y tế/sinh hoạt. Loại 6 đồ nhiễu vào “Không lấy”. | Tay (phân loại/đặt + đếm số lượng) | **Giữ**: kệ D06–D18 + đồ nhiễu → chọn → chạm vùng; D14 cần chạm/bấm đủ 3 miếng; đồ nhiễu tự vào “Không lấy”. Bổ sung phím, thông báo số lượng rõ. | Thiếu dụng cụ khi chốt mâm → −1 điểm/đồ **[ĐX]**, chặn bước Chặng 4 dùng đồ đó, quay lại Chặng 3 lấy bổ sung; đặt nhầm vùng chỉ nhắc; đồ nhiễu không trừ. | Mở lại P3-03 với danh sách dụng cụ còn thiếu (ưu tiên đúng vùng, D14 đủ 3 miếng). | BK-1 bước 5 **[PDF]**; D10 “nếu cần” vẫn tính điểm, D18 1 túi, đồ nhiễu **[ĐX] CHỜ GÓI 3** |
-
+| **P3-02** Trải khăn sạch, xếp dụng cụ vô khuẩn + D05 | Xếp **D01–D04** vào “Trong mâm (vô khuẩn)”: D01 gạc che kim, D02 bơm tiêm + kim (18–21 G), D03 hộp gòn + cồn 70°/alcohol pads, D04 bộ dây truyền máu; xếp **D05** bình kềm sát trùng da vào “Ngoài mâm (trên xe)”. D08 đồng hồ kim giây **đeo sẵn trên tay** (carried/auto, vẫn tính 1 điểm). | Tay (phân loại/đặt) | **Giữ**: kệ dụng cụ → chọn thẻ → chạm vùng trong 4 vùng (kéo-thả hoặc bàn phím). | Chưa đủ D01–D05 → nút tiếp bị khóa + nhắc danh sách thiếu; sai vùng chỉ nhắc nhở, trả thẻ về kệ **[ĐX]**. | Nếu thiếu dụng cụ thuộc `pickStep=P3-02` → quay lại đúng P3-02, xong tự sang P3-03 rồi trở lại bước Chặng 4. | BK-1 bước 4 **[PDF]**; điểm dụng cụ & nhắc nhở **[ĐX]** |
+| **P3-03** Soạn 11 dụng cụ sạch còn lại + loại 6 đồ nhiễu | Xếp **D06, D09–D11, D13, D14 ×3, D16** vào “Ngoài mâm (trên xe)” và **D07, D15, D17, D18** vào “Ngoài xe”; **D10 gối kê tay là mục “nếu cần” nhưng vẫn tính 1 điểm**, thiếu không chặn T08; **D12 bồn hạt đậu đã bỏ khỏi danh mục** (thiết bị có sẵn tại khu vực thực hành, xem T07). Loại **X01–X06** vào “Đồ nhiễu (không lấy)”. | Tay (phân loại/đặt + đếm số lượng) | **Giữ**: kệ → chọn → chạm vùng; D14 cần đủ 3 miếng; 4 vùng `trong-mam`, `ngoai-mam`, `ngoai-xe`, `do-nhieu`. | Thiếu dụng cụ khi chốt mâm → trừ theo `item.points` (1 điểm/đồ) **[ĐX]**, chặn bước Chặng 4 tương ứng; bấm xác nhận lần 2 vẫn chốt; quay lại đúng P3-02/P3-03 lấy bù rồi trở lại bước bị chặn; sai vùng/đồ nhiễu trả về kệ, không trừ điểm. | Mở lại đúng bước còn thiếu (ưu tiên `pickStep`, D14 đủ 3 miếng). | BK-1 bước 5 **[PDF]**; D10 điểm, D18 1 túi, đồ nhiễu **[ĐX] CHỜ GÓI 3** |
 **Ghi chú trọng tâm Chặng 3**
 - Đây là 3 mục hiện đã dùng đúng tinh thần “chọn rồi chạm đích”; Task 2 chỉ cần bọc wrapper nhịp, chuẩn hoá focus bàn phím và nhãn trạng thái (không viết lại engine tray).
-- Vòng “chuẩn bị → hệ quả” ở Chặng 4 (thiếu đồ → `blocked` → quay lại P3-03) giữ nguyên.
+- Vòng “chuẩn bị → hệ quả” ở Chặng 4 (thiếu đồ → `blocked` → `goFixTools` chọn P3-02/P3-03 theo `pickStep` → quay lại bước bị chặn) giữ nguyên.
 
 ---
 
@@ -141,7 +142,7 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 | **T04** Lắc đều túi máu nhẹ nhàng | Lắc **nhẹ nhàng 3 lần** để hòa đều hồng cầu khối; không lắc mạnh, không bỏ qua. | Tay (cử chỉ) | **Giữ** logic 3 lần lắc nhẹ; nâng cấp thành **`hold`/rung nhẹ** trên túi máu (kéo nhẹ qua lại hoặc giữ Space 3 nhịp), có lựa chọn lắc mạnh/không lắc làm bẫy. | Lắc mạnh hoặc không lắc → **Y11** −1, chỉ rõ lỗi; sửa 1 lần. | Luyện lắc nhẹ 3 nhịp, hiển thị biên độ. | BK-2 bước 4 **[PDF]**; Y11 **[ĐX]** |
 | **T05** Cắm dây truyền máu vào túi máu | Cắm bộ dây truyền (D04) vào cổng túi, **giữ vô khuẩn đầu nối**: không chạm tay vào đầu nối, không thổi vào đầu dây. | Tay vô khuẩn | MCQ 3 đáp án → **`spot` + `pickTarget`**: chọn chỗ cầm dây (thân dây = đúng; đầu nối = sai) rồi chạm cổng túi để cắm; bấm “thổi đầu dây” là hành động sai. | Chạm đầu nối / thổi → **R10** đỏ, extra đúng hành vi sai. Không sửa. | Luyện cảnh cầm dây đúng + cắm cổng, nhắc vùng vô khuẩn. | BK-2 bước 5 **[PDF]**; R10 & cơ chế **[ĐX] CHỜ GÓI 3** |
 | **T06** Treo túi máu lên trụ, cho máu vào ½ hoặc ⅔ bầu đếm giọt | Treo túi lên trụ (D15); điều chỉnh mức máu trong bầu đếm giọt trong khoảng **50–67% (½–⅔)**. | Tay + Đo | **Giữ**: `measure` kéo thanh mức máu bầu đếm giọt + nút treo/kiểm tra. Bọc `rhythm`, thêm nút ± cho bàn phím/mobile. | Quá ít (< ½) hoặc quá đầy (> ⅔) → **Y12** −1, nêu khoảng đúng; sửa 1 lần. | Luyện kéo mức bầu đếm giọt vào 50–67%. | BK-2 bước 6 **[PDF]**; Y12 & 50–67% **[ĐX]** |
-| **T07** Đuổi khí vào bồn hạt đậu, khóa lại, che đầu dây an toàn | Thứ tự: **mở khóa → đuổi khí/dịch vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến hết bọt khí → khóa lại → che/chụp đầu dây truyền an toàn** (không để hở/chạm bề mặt ngoài). | Tay trình tự + vô khuẩn | Bấm nút tuyến tính → **`order`** sắp 4 thẻ bằng ↑/↓ hoặc chọn-rồi-chèn, chốt mới kiểm tra. | Sai thứ tự hoặc để đầu dây hở → **R11** đỏ, nêu bước sai. Không sửa. | Luyện sắp 4 thẻ, xem lý do từng vị trí. | BK-2 bước 7 **[PDF]**; R11 **[ĐX] CHỜ GÓI 3** |
+| **T07** Đuổi khí vào bồn hạt đậu, khóa lại, che đầu dây an toàn | Thứ tự: **mở khóa → đuổi khí/dịch vào bồn hạt đậu có dung dịch khử khuẩn đến hết bọt khí → khóa lại → che/chụp đầu dây truyền an toàn** (bồn hạt đậu là thiết bị có sẵn, **không thuộc mâm dụng cụ Chặng 3**; T07 chỉ yêu cầu `D04`) (không để hở/chạm bề mặt ngoài). | Tay trình tự + vô khuẩn | **`order`** sắp 4 thẻ bằng ↑/↓ hoặc chọn-rồi-chèn, bấm **“Kiểm tra thứ tự”** mới đánh giá; panel ghi chú bồn hạt đậu là thiết bị có sẵn. | Sai thứ tự hoặc để đầu dây hở → **R11** đỏ, nêu bước sai. Không sửa. | Luyện sắp 4 thẻ, xem lý do từng vị trí. | BK-2 bước 7 **[PDF]**; R11 **[ĐX] CHỜ GÓI 3** |
 | **T08** Lót giấy và đặt gối kê tay dưới vùng tiêm (nếu cần) | Lót **giấy lót tay (D11)** dưới vùng tiêm; đặt **gối kê tay (D10)** nếu cần. | Tay | 2 thẻ bật/tắt → **`pickTarget`**: chọn giấy/gối rồi chạm đúng vị trí dưới cánh tay trên hình; gối là tùy chọn, giấy bắt buộc. | Bỏ qua lót giấy → **Y13** −1; sửa 1 lần. | Luyện đặt giấy (và gối nếu cần) dưới cánh tay. | BK-2 bước 8 **[PDF]**; Y13 & D10 **[ĐX]** |
 | **T09** Sát khuẩn tay. Mang găng sạch | Thứ tự: **sát khuẩn tay nhanh (D16) → mang găng tay sạch (D13)**. | Tay trình tự vô khuẩn | **Giữ**: 2 thẻ đúng thứ tự. Bọc `rhythm`, làm rõ thứ tự bằng vị trí & bàn phím. | Mang găng trước rồi sát khuẩn tay → **R12** đỏ. Không sửa. | Luyện 2 bước thứ tự + cảnh báo vô khuẩn. | BK-2 bước 9 **[PDF]**; R12 **[ĐX]** |
 | **T10** Buộc garrot cách nơi tiêm 10–15 cm | Buộc garrot (D09) cách nơi tiêm **10–15 cm** để làm nổi tĩnh mạch. | Tay + Đo | **Giữ**: `measure` thanh khoảng cách cm + nút “Buộc garrot”. Thêm ± cho bàn phím. | Quá gần (< 10 cm) hoặc quá xa (> 15 cm) → **Y14** −1, nêu khoảng đúng; sửa 1 lần. | Luyện đặt garrot trong 10–15 cm trên hình có thước. | BK-2 bước 10 **[PDF]**; 10–15 cm & Y14 **[ĐX]** |
@@ -169,7 +170,7 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 ## 8. Chặng 5 — Kết quả & vòng luyện ngắn
 
 ### 8.1 Hiện trạng cần giữ
-- Khối hero: tem **ĐẠT / RỚT**, tổng điểm `/54`, tỉ lệ `%`, thanh tiến độ, các ô thống kê cờ vàng / cờ đỏ / dụng cụ thiếu / tỉ lệ đạt.
+- Khối hero: tem **ĐẠT / RỚT**, tổng điểm `/53`, tỉ lệ `%`, thanh tiến độ, các ô thống kê cờ vàng / cờ đỏ / dụng cụ thiếu / tỉ lệ đạt.
 - Bảng “Điểm theo từng chặng” (P1–P4, điểm, tỉ lệ, cờ vàng, cờ đỏ, thiếu ĐC, xếp loại chặng).
 - Danh sách cờ (`flag-list`), dụng cụ còn thiếu trong mâm, gợi ý ôn tập theo chặng, 3 câu hỏi suy ngẫm (chỉ hiển thị, **không lưu câu trả lời**), `pendingNote` **[ĐX]**, nút “Làm lại từ đầu (4 chặng)”, “Về màn mở đầu”, nút “Sổ học tập · N lượt”.
 - Lưu Sổ học tập 1 lần khi vào Kết quả (`state.recorded`), giữ nguyên khóa & trường dữ liệu; không lưu thông tin cá nhân.
@@ -178,8 +179,8 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 
 | Khối | Nội dung | Cách tính / Hành vi |
 |---|---|---|
-| **A. Thao tác làm tốt** | Danh sách gọn theo từng chặng: các mục hoàn tất **không có cờ** và đạt điểm; P3 ghi rõ dụng cụ đã soạn đủ (ví dụ “Đủ 17/18 dụng cụ”); ghi nhận tích cực ngắn (“Bạn đã giữ đúng các bước này”). | Tính từ `state.completed`, `state.flags`, `ev.missingCount`, `ev.byChallenge`; mục có cờ/thiếu không vào danh sách này. |
-| **B. Mục cần luyện lại** | Danh sách mục cụ thể (mã + tên): mục có **cờ vàng** (nêu mã + đã sửa/chưa sửa), mục có **cờ đỏ** (nêu mã), **dụng cụ thiếu** (nêu mã đồ + vùng: trong khăn → P3-02, ngoài khăn → P3-03), bước từng bị **chặn** bởi thiếu dụng cụ. Mỗi mục có nút **“Luyện lại”**. | Union các nguồn trên, sắp theo thứ tự chặng/bước; nếu không có gì → thông điệp “Không có mục nào cần luyện lại”. `P2-04` (0 điểm) không bao giờ vào danh sách bắt buộc; có thể có nút thử lại riêng nếu muốn. |
+| **A. Thao tác làm tốt** | Danh sách gọn theo từng chặng: các mục hoàn tất **không có cờ** và đạt điểm; P3 ghi rõ dụng cụ đã soạn đủ (ví dụ “Đủ 17/17 dụng cụ”); ghi nhận tích cực ngắn (“Bạn đã giữ đúng các bước này”). | Tính từ `state.completed`, `state.flags`, `ev.missingCount`, `ev.byChallenge`; mục có cờ/thiếu không vào danh sách này. |
+| **B. Mục cần luyện lại** | Danh sách mục cụ thể (mã + tên): mục có **cờ vàng** (nêu mã + đã sửa/chưa sửa), mục có **cờ đỏ** (nêu mã), **dụng cụ thiếu** (nêu mã đồ + vùng: trong-mâm/ngoài-mam/P3-02 → P3-02, ngoài-xe/đồ nhiễu → P3-03), bước từng bị **chặn** bởi thiếu dụng cụ. Mỗi mục có nút **“Luyện lại”**. | Union các nguồn trên, sắp theo thứ tự chặng/bước; nếu không có gì → thông điệp “Không có mục nào cần luyện lại”. `P2-04` (0 điểm) không bao giờ vào danh sách bắt buộc; có thể có nút thử lại riêng nếu muốn. |
 | **C. Vòng luyện ngắn** | Bấm **“Luyện lại”** ở 1 mục → mở thẳng mini-game của mục đó (không qua tóm tắt chặng, không phải chơi lại cả ca). Có thêm nút **“Luyện nhanh N mục cần luyện”** chạy lần lượt các mục trong B. | Chạy `S[stepId]` trong **sandbox state** (bản sao tối thiểu: `completed`, `steps`, `flags` cục bộ, `vitals` chép từ state chính nếu cần, `tray` mới cho P3) + `practice api` giả lập các hàm `complete/issueYellow/resolveYellow/keepYellow/issueRed/showRed/showRedSequence/refresh/stepState`. **Không** ghi vào `state` chính, **không** đổi điểm/cờ, **không** ghi Sổ học tập, **không** lưu localStorage. Banner “Đang luyện ngắn · không tính điểm”, nút “Thoát về Kết quả”. Khi xong 1 mục: phản hồi cụ thể + “Luyện lại mục này” / “Mục tiếp theo” / “Về Kết quả”. |
 | **D. Đánh dấu đã luyện** | Trong phiên xem Kết quả (bộ nhớ tab), mục nào đã luyện xong hiện dấu “✓ Đã luyện lại” cạnh nút; mất khi tải lại trang (không lưu bền). | `practiceDone[stepId]` trong RAM của app; không đưa vào sessionStorage/journal. |
 
@@ -188,9 +189,9 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 | Nguồn ở Kết quả | Mở mục | Mini-game sẽ chạy |
 |---|---|---|
 | Cờ vàng/đỏ ở bước P1-xx, P2-xx, Txx | Đúng stepId | `S[stepId]` mới (kit tương ứng ở trên) |
-| Dụng cụ thiếu vùng “Trong khăn – vô khuẩn” | `P3-02` | `tray-sort` trong khăn |
-| Dụng cụ thiếu vùng “Ngoài khăn – sạch” | `P3-03` | `tray-sort` ngoài khăn |
-| Bước Chặng 4 bị chặn do thiếu đồ | Bước đó (hoặc P3-03 trước nếu vẫn thiếu) | Hiển thị lý do chặn + dẫn sang P3-03; sau khi có đồ cho làm lại bước đó ở sandbox |
+| Dụng cụ thiếu thuộc `pickStep=P3-02` (D01–D05) | `P3-02` | Kéo-thả/chọn-rồi-chạm P3-02 (xong tự sang P3-03 nếu đang quay lại) |
+| Dụng cụ thiếu thuộc `pickStep=P3-03` | `P3-03` | Kéo-thả/chọn-rồi-chạm 4 vùng |
+| Bước Chặng 4 bị chặn do thiếu đồ | Bước đó (hoặc P3-02/P3-03 trước nếu vẫn thiếu) | Hiển thị lý do chặn + dẫn sang đúng bước soạn mâm; sau khi có đồ cho làm lại bước đó ở sandbox |
 
 **Bất biến khi luyện**: không có cờ mới nào được ghi vào lượt chính; Sổ học tập vẫn chỉ có bản ghi của lượt chính; không thu thập câu trả lời.
 
@@ -210,7 +211,7 @@ hiện có, chỉ thống nhất vỏ nhịp/phản hồi/bàn phím. **Kết qu
 
 - **Task 2 (khung)**: có file kit JS + CSS dùng chung được nạp trước các file steps; wrapper `rhythm`; mọi control của kit dùng `<button>`/input thật, focus visible, thao tác được chỉ bằng bàn phím; không đổi engine/content.
 - **Task 3 (Chặng 1–3)**: 4 mục P1 + 4 mục P2 tái thiết theo bảng trên; P3 giữ cơ chế + bàn phím; cờ vàng/đỏ giữ nguyên mã & hành vi; các phần “Giữ” không bị hỏng.
-- **Task 4 (Chặng 4)**: 14 mục tái thiết + T23 chuẩn hóa phân loại rác; các mục “Giữ” vẫn chạy; luồng thiếu dụng cụ → quay lại P3-03 vẫn hoạt động; cờ đỏ vẫn cảnh báo cụ thể, không sửa, RỚT cuối màn.
+- **Task 4 (Chặng 4)**: 14 mục tái thiết + T23 chuẩn hóa phân loại rác; các mục “Giữ” vẫn chạy; luồng thiếu dụng cụ → quay lại P3-02/P3-03 vẫn hoạt động; cờ đỏ vẫn cảnh báo cụ thể, không sửa, RỚT cuối màn.
 - **Task 5 (Kết quả + E2E)**: Kết quả có “Thao tác làm tốt”, “Mục cần luyện lại”, nút luyện lại từng mục + luyện nhanh; sandbox không đụng lượt chính/Sổ; E2E `node tools/e2e_browser.mjs --crayon` cập nhật selector/action mới, kiểm 3 kịch bản (đạt 54/54; RỚT do cờ đỏ; thiếu dụng cụ), bàn phím, reload, 1280×720 và 390×844.
 
 ---

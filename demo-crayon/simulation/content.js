@@ -24,13 +24,14 @@ window.NPSIM_CONTENT = {
     "Chấm điểm: bỏ critical/penalty trực tiếp → cờ vàng (Y01–Y04) / cờ đỏ (R01–R07), tính điểm cuối màn (R6).",
     "Túi máu: nhóm O → nhóm A; Rh D+ khớp card test 4 giếng (Anti-D +); y lệnh 09:00 · 20 giọt/phút · 250 ml · BS. Lê Minh K; tên điều dưỡng nhập tự do ở P1-06 (mặc định gợi ý “Ngô Thị D” cho các mục trước P1-06).",
     "P2–P4, tray, vitals, scene, events: giữ nguyên từ v0.2 (chưa đồng bộ ca mới & cờ — làm ở M2–M3).",
-    "v0.4 (M2/M3): thêm Chặng 2 – Sinh hiệu (P2-01..P2-05; baseline [ĐX] HA 110/70 mmHg · mạch 86 lần/phút · nhiệt độ 37,0 °C; ngưỡng 90/60–140/90 · 60–100 · 36,5–37,5 °C), Chặng 3 – Soạn mâm (P3-01..P3-03; 18 dụng cụ thật + 6 đồ nhiễu, 3 vùng), Chặng 4 – Kỹ thuật truyền máu (T01–T23) và Chặng 5 – Kết quả đầy đủ.",
+    "v0.4 (M2/M3): thêm Chặng 2 – Sinh hiệu (P2-01..P2-05; baseline [ĐX] HA 110/70 mmHg · mạch 86 lần/phút · nhiệt độ 37,0 °C; ngưỡng 90/60–140/90 · 60–100 · 36,5–37,5 °C), Chặng 3 – Soạn mâm (P3-01..P3-03; 18 dụng cụ thật + 6 đồ nhiễu, 3 vùng), Chặng 4 – Kỹ thuật truyền máu (T01–T23) và Chặng 5 – Kết quả đầy đủ. [Đã cập nhật ở mục 12–13: Chặng 3 còn 17 dụng cụ thật (bỏ D12), 4 vùng kéo-thả.]",
     "Danh mục cờ v0.4: 39 mã – 20 cờ vàng (Y01–Y20) + 19 cờ đỏ (R01–R19); Y05–Y08 & R08 cho Chặng 2–3, Y09–Y20 & R09–R19 cho Chặng 4.",
-    "Chấm điểm [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54 điểm; trừ động dụng cụ thiếu sau khi chốt mâm (P3-03); cờ đỏ 0 điểm trừ; ngưỡng 80%.",
+    "Chấm điểm [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54 điểm; trừ động dụng cụ thiếu sau khi chốt mâm (P3-03); cờ đỏ 0 điểm trừ; ngưỡng 80%. [Đã cập nhật ở mục 13: P3 18 điểm, tổng 53 điểm.]",
     "Dữ liệu P2–P4 legacy v0.2 (placeholder, “bà”, ảnh assets/tools/*.png chưa có) đã thay bằng cấu hình mới cho steps-m2.js/steps-m3.js; icon dụng cụ vẽ SVG nội tuyến hư cấu.",
     "Chặng 2 đo 1 lần, T02 xác nhận baseline (Q7 [ĐX]); T19 chấp nhận 2 nhánh; T20 y lệnh 20 giọt/phút; D18 1 túi gộp (Q8 [ĐX]).",
-    "Cập nhật demo-crayon 29/12/2026: P1-07 thêm giếng Anti-D + câu hỏi Rh, đọc kết hợp ABO + Rh, tên điều dưỡng P1-06 hiển thị trên thẻ test; P1-06 đổi tên điều dưỡng sang ô nhập text bắt buộc (trim, tối đa 60 ký tự); P2-03 đổi “3–5 phút / chờ tiếng bíp” thành giữ đủ 2 phút; P1-03 bỏ chữ “câu dẫn dắt” khỏi 2 nhãn; Chặng 3 chia 4 vùng kéo-thả (Trong mâm / Ngoài mâm / Ngoài xe / Đồ nhiễu), D08 đeo sẵn trên tay, D12 [ĐX] xếp Ngoài xe; T06 thanh trượt dọc ngang tầm bầu đếm giọt.",
-    "Cập nhật demo-crayon 29/12/2026 (vòng 2 – xác nhận của chủ dự án): bỏ D12 bồn hạt đậu khỏi danh mục Chặng 3 (còn 17 dụng cụ thật: 4 trong mâm, 8 ngoài mâm, 4 ngoài xe + D08 đeo sẵn trên tay); P3 còn 18 điểm, tổng 53 điểm; T07 vẫn mô tả thao tác đuổi khí vào bồn hạt đậu (thiết bị có sẵn) nhưng không còn yêu cầu D12 trong mâm."
+    "Cập nhật demo-crayon 29/12/2026: P1-07 thêm giếng Anti-D + câu hỏi Rh, đọc kết hợp ABO + Rh, tên điều dưỡng P1-06 hiển thị trên thẻ test; P1-06 đổi tên điều dưỡng sang ô nhập text bắt buộc (trim, tối đa 60 ký tự); P2-03 đổi “3–5 phút / chờ tiếng bíp” thành giữ đủ 2 phút; P1-03 bỏ chữ “câu dẫn dắt” khỏi 2 nhãn; Chặng 3 chia 4 vùng kéo-thả (Trong mâm / Ngoài mâm / Ngoài xe / Đồ nhiễu), D08 đeo sẵn trên tay, D12 [ĐX] xếp Ngoài xe – đã bỏ ở mục 13; T06 thanh trượt dọc ngang tầm bầu đếm giọt.",
+    "Cập nhật demo-crayon 29/12/2026 (vòng 2 – xác nhận của chủ dự án): bỏ D12 bồn hạt đậu khỏi danh mục Chặng 3 (còn 17 dụng cụ thật: 4 trong mâm, 8 ngoài mâm, 4 ngoài xe + D08 đeo sẵn trên tay); P3 còn 18 điểm, tổng 53 điểm; T07 vẫn mô tả thao tác đuổi khí vào bồn hạt đậu (thiết bị có sẵn) nhưng không còn yêu cầu D12 trong mâm.",
+    "Đồng bộ nguồn chuẩn & app 29/12/2026 (A+B): chốt logic game (bỏ D12, 17 dụng cụ thật, P3 18, tổng 53, ngưỡng 80% = 42,4 → 43/53 ĐẠT – 42/53 RỚT); T07 ghi chú bồn hạt đậu là thiết bị có sẵn, không thuộc mâm dụng cụ; D08 zone “tren-tay” là vùng ảo ngoài tray.zones; sửa phiên cũ còn maxPoints 54; breakdown trừ theo item.points; goFixTools chọn đúng P3-02/P3-03."
   ],
   "assumptions": [
     "Chặng 1 giữ nguyên nội dung Gói 1 + vòng 2 (25/12/2026) và 8 bước đã kiểm thử M1.",
@@ -39,7 +40,8 @@ window.NPSIM_CONTENT = {
     "Ảnh dụng cụ thật (assets/tools/*.png) chưa có → dùng icon SVG nội tuyến hư cấu cho mâm dụng cụ; không dùng ảnh thật.",
     "Tổng điểm 53, −1/cờ vàng, 80% và các số liệu lâm sàng là [ĐX] tạm tính – sẽ cân chỉnh khi chủ dự án chơi thử.",
     "P3 chỉ trừ dụng cụ thiếu sau khi chốt mâm ở P3-03; quay lại Chặng 3 lấy bổ sung sẽ được tính lại (trừ động).",
-    "Demo-crayon 29/12/2026 (vòng 2): D12 bồn hạt đậu đã bỏ khỏi danh mục Chặng 3 theo xác nhận của chủ dự án (còn 17 dụng cụ thật; T07 vẫn mô tả đuổi khí vào bồn hạt đậu nhưng không yêu cầu D12 trong mâm); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm); T01 giữ nguyên 3 vùng Bắt buộc / Nên làm / Không làm."
+    "Demo-crayon 29/12/2026 (vòng 2): D12 bồn hạt đậu đã bỏ khỏi danh mục Chặng 3 theo xác nhận của chủ dự án (còn 17 dụng cụ thật; T07 vẫn mô tả đuổi khí vào bồn hạt đậu nhưng không yêu cầu D12 trong mâm); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm); T01 giữ nguyên 3 vùng Bắt buộc / Nên làm / Không làm.",
+    "T07: bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3); D08 có zone “tren-tay” là vùng ảo ngoài tray.zones (carried/auto, vẫn tính 1 điểm)."
   ],
   "caseData": {
     "fictional": true,
@@ -157,6 +159,13 @@ window.NPSIM_CONTENT = {
         }
       ],
       "correctOptionId": "A",
+      "explanation": "Anti-A có ngưng kết (+), Anti-B không ngưng kết (−), Control (−) → nhóm A. Anti-D có ngưng kết (+) → Rh D+.",
+      "rhNote": "Đọc kết hợp ABO + Rh: Anti-D (+) → Rh D+; Anti-D (−) → Rh D−. Kết quả card: Nhóm A, Rh D+.",
+      "sourceImages": [
+        "assets/lab/reference/kiem-tra-nhom-mau-tham-khao-1.png",
+        "assets/lab/reference/kiem-tra-nhom-mau-tham-khao-2.png"
+      ],
+      "redrawDecision": "R8a – vẽ card hư cấu; không dùng ảnh gốc có chữ “NG. V. HƯNG – 1942”. Bản 29/12/2026 thêm giếng Anti-D và panel cách đọc Rh D+ / Rh D−.",
       "rhQuestion": "Kết quả Rh từ giếng Anti-D là gì?",
       "rhOptions": [
         {
@@ -172,14 +181,7 @@ window.NPSIM_CONTENT = {
       "positiveWells": [
         "A",
         "D"
-      ],
-      "explanation": "Anti-A có ngưng kết (+), Anti-B không ngưng kết (−), Control (−) → nhóm A. Anti-D có ngưng kết (+) → Rh D+.",
-      "rhNote": "Đọc kết hợp ABO + Rh: Anti-D (+) → Rh D+; Anti-D (−) → Rh D−. Kết quả card: Nhóm A, Rh D+.",
-      "sourceImages": [
-        "assets/lab/reference/kiem-tra-nhom-mau-tham-khao-1.png",
-        "assets/lab/reference/kiem-tra-nhom-mau-tham-khao-2.png"
-      ],
-      "redrawDecision": "R8a – vẽ card hư cấu; không dùng ảnh gốc có chữ “NG. V. HƯNG – 1942”. Bản 29/12/2026 thêm giếng Anti-D và panel cách đọc Rh D+ / Rh D−."
+      ]
     },
     "crossMatch": {
       "mergedIntoStep": "P1-08",
@@ -1887,6 +1889,7 @@ window.NPSIM_CONTENT = {
           "title": "Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn",
           "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu → khóa lại → che đầu dây an toàn.",
           "hint": "Bấm các thao tác theo đúng thứ tự. Sai thứ tự hoặc để đầu dây hở/chạm bề mặt ngoài → cờ đỏ R11 (vi phạm vô khuẩn).",
+          "trayNote": "Bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3).",
           "points": 1,
           "critical": true,
           "aseptic": "critical",
@@ -4953,6 +4956,7 @@ window.NPSIM_CONTENT = {
         "title": "Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn",
         "goal": "Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu → khóa lại → che đầu dây an toàn.",
         "hint": "Bấm các thao tác theo đúng thứ tự. Sai thứ tự hoặc để đầu dây hở/chạm bề mặt ngoài → cờ đỏ R11 (vi phạm vô khuẩn).",
+        "trayNote": "Bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3).",
         "points": 1,
         "critical": true,
         "aseptic": "critical",
@@ -5822,7 +5826,7 @@ window.NPSIM_CONTENT = {
         "sourceStatus": "PDF BK-1 bước 4–5",
         "carried": true,
         "auto": true,
-        "note": "Đeo sẵn trên tay điều dưỡng – không cần lấy trong mâm/xe; vẫn tính 1 điểm dụng cụ."
+        "note": "Đeo sẵn trên tay điều dưỡng – không cần lấy trong mâm/xe; vẫn tính 1 điểm dụng cụ. Vùng “tren-tay” là vùng ảo ngoài tray.zones (carried/auto)."
       },
       {
         "id": "D09",
@@ -5892,8 +5896,8 @@ window.NPSIM_CONTENT = {
         "points": 1,
         "icon": "tape",
         "sourceStatus": "PDF BK-1 bước 4–5",
-        "note": "Cần kéo/chọn 3 lần (đủ 3 miếng) mới tính là đã lấy (minQty = 3).",
-        "pickStep": "P3-03"
+        "pickStep": "P3-03",
+        "note": "Cần kéo/chọn 3 lần (đủ 3 miếng) mới tính là đã lấy (minQty = 3)."
       },
       {
         "id": "D15",

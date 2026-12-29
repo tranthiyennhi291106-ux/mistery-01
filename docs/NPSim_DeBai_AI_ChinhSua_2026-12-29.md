@@ -594,7 +594,7 @@ Chỉ sửa trong `demo-crayon/` (không sửa `app/`, `data/`, `tools/`, `demo-
 | `demo-crayon/assets/references/xe-dung-cu-3-tang.png` | Ảnh tham chiếu xe dụng cụ 3 tầng (lưu từ khảo sát) |
 | `docs/NPSim_DeBai_AI_ChinhSua_2026-12-29.md` | Cập nhật trạng thái + mục 7 kết quả |
 
-### 7.2. Kết quả theo hạng mục
+### 7.2. Kết quả theo hạng mục *(đã bị thay thế bởi mục 7.7 — chỉ giữ để đối chiếu lịch sử)*
 
 | Hạng mục | Trạng thái | Chi tiết đã triển khai |
 |---|---|---|
@@ -607,7 +607,7 @@ Chỉ sửa trong `demo-crayon/` (không sửa `app/`, `data/`, `tools/`, `demo-
 | T01 | ⏸ Giữ nguyên | Giữ xếp 3 vùng “Bắt buộc / Nên làm / Không làm”; decoy đặt khác `never` → cờ đỏ R09 như cũ; chưa đổi câu chữ R09 / “Chào hỏi” |
 | T06 | ✅ Xong | Giữ `#f-fillPct`, `.range-input`, `data-step-input="fillPct"`, `min/max/step` 0/100/1, `#drip-readout`, action `drip-submit`/`drip-skip`, ngưỡng 50–67%, Y12. Thanh trượt dọc ngay cạnh bầu đếm giọt (track cao 112px trùng cột máu SVG), vạch `0%` / `½ (50%)` / `⅔ (67%)` / `100%`, tô vùng 50–67%, mực máu SVG + rail + readout đồng bộ realtime; trạng thái `is-low` (<50) / `is-in-range` (50–67) / `is-high` (>67) |
 
-### 7.3. Giả định `[ĐX]` đang áp dụng (cần xác nhận nếu muốn đổi)
+### 7.3. Giả định `[ĐX]` đang áp dụng *(đã bị thay thế bởi mục 7.7)*
 
 1. **P1-07:** giữ ca Rh D+; ký hiệu `Rh D+` / `Rh D−`; 2 câu hỏi con (ABO rồi Rh), vẫn 1 điểm và R07; Control (−) là điều kiện bắt buộc để kết luận.
 2. **Tên ĐD:** chỉ áp dụng cho nhãn túi máu P1-06, overlay card P1-07 và caption zoom; lưu trong `state` phiên hiện tại (sessionStorage), không ghi vào Sổ học tập/localStorage; khi bỏ trống ở P1-06 hiển thị mặc định gợi ý “Ngô Thị D”.
@@ -615,7 +615,7 @@ Chỉ sửa trong `demo-crayon/` (không sửa `app/`, `data/`, `tools/`, `demo-
 4. **T01:** giữ nguyên 3 vùng và logic R09 hiện tại.
 5. **P1-08:** giữ nguyên, chưa có yêu cầu bổ sung.
 
-### 7.4. Kiểm thử đã chạy
+### 7.4. Kiểm thử đã chạy *(đã bị thay thế bởi mục 7.7)*
 
 - `node --check` cả 10 file `demo-crayon/simulation/*.js`: đạt.
 - Bộ kiểm tra logic tạm (nạp `engine.js` + `content.js` bằng `vm`): **14/14 đạt** — bất biến dữ liệu (P1-03, P1-06, P1-07, P2-03, tray, P3-02/P3-03, T06, điểm 19/54, không còn “3–5 phút”/“tiếng bíp” trong các chặng) + engine (`trayMissing`/`missingTools` bỏ qua D08 `carried`, vẫn báo thiếu D10/D12, đủ mâm → 54 điểm).
@@ -654,3 +654,27 @@ Theo xác nhận của chủ dự án (“bỏ hẳn D12 khỏi Chặng 3”), c
 - **T07 (Chặng 4):** vẫn mô tả đuổi khí vào bồn hạt đậu theo BK-2 bước 7, nhưng **không còn yêu cầu `D12`** trong mâm nên không bị chặn.
 - **Kiểm thử:** `node --check` toàn bộ `demo-crayon/*.js` + `simulation/*.js` đạt; 14/14 kiểm tra logic dữ liệu/engine (D12 vắng mặt, 17 thật + 6 nhiễu, đủ mâm → `trayMissing = []`, điểm 53/53, T07 không bị chặn) đạt. 3 bộ test cũ (`tests/*.test.mjs`) kiểm tra `app/` (chưa đổi) vẫn đạt 24+18+12.
 - **Chưa làm theo yêu cầu “chỉ giải thích cụ thể”:** T01 (mục 3) và P1-08 / đồng bộ `app/` (mục 4) chỉ được giải thích chi tiết ở phần trả lời, không sửa mã.
+
+### 7.7. Vòng 3 (2026-12-29) — Đồng bộ A+B & chốt logic game
+
+Theo yêu cầu đồng bộ toàn bộ `demo-crayon/` (nhóm A) sang bản chính `app/`, `data/`, `tools/`, `tests/` và tài liệu (nhóm B), **nguồn chuẩn duy nhất** là `tools/build_content_v04.mjs` → `data/NPSim_Content_TruyenMau_v0.4.json` → `app/content.js` + copy sang `demo-crayon/simulation/content.js` (`diffcanon.mjs`: 0 khác biệt).
+
+| Nhóm | Hạng mục | Kết quả chốt |
+|---|---|---|
+| A | `demo-crayon/simulation/engine.js` | `breakdown()` trừ P3 theo tổng `item.points` của dụng cụ thiếu + thêm `missingPoints`; `loadSession()` (mode full) luôn ép `maxPoints = content.scoring.maxPointsTotal` (53) và `threshold`; `trayMissing`/`missingTools` bỏ qua `carried` (D08) |
+| A | `demo-crayon/simulation/app.js` | `fixToolsStepIndex()` + `goFixTools()` chọn `P3-02` nếu thiếu dụng cụ có `pickStep === 'P3-02'`, ngược lại `P3-03`; `advanceStep()` giữ `returnTo` khi đi P3-02 → P3-03 rồi mới quay lại Chặng 4; `init` ép `mode='full'`, `maxPoints=53` kể cả phiên cũ; guard `window.Crayon.showScreen` |
+| A | `demo-crayon/simulation/steps-m3a.js` | T07 hiển thị `step.trayNote` trên panel + `remember`: “Bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3)” |
+| B | Generator + nội dung | Patch P1/P2/P3/P4/T06/T07, scoring/tray/changelog/assumptions/home/result/openItems/items; 39 cờ (20 vàng + 19 đỏ), 39 bước, 23 `tray.items` (17 thật + 6 nhiễu), `updatedAt: 2026-12-29`, changelog `[14]`, assumption `[7]`; chú thích `changelog[7]/[9]/[12]` còn 17 dụng cụ/P3 18/tổng 53 |
+| B | Port `demo-crayon/simulation/*` sang `app/` | Thêm `kit.js`, `kit.css`, `assets/lab/dinh-nhom-mau-card.svg`; giữ khóa `npsim.session.v` / `npsim.journal.v1`; icon `assets/icon.svg`; khôi phục `briefingHtml()` cho bản chính; `.modal.is-zoom .zoom-img` max-height vừa khung 1280×720 trên cả hai bản |
+| B | Test & docs | Cập nhật `tests/engine.test.mjs` (24), `tests/flow.test.mjs` (19), `tests/flow23.test.mjs` (13), `tools/e2e_browser.mjs`, `demo-crayon/MINI-GAME-MAP.md`, `README.md` |
+
+**Chốt logic game:**
+- Bỏ hẳn **D12**; **17 dụng cụ thật**: 4 `trong-mam` (D01–D04), 8 `ngoai-mam` (D05, D06, D09, D10, D11, D13, D14, D16), 4 `ngoai-xe` (D07, D15, D17, D18), D08 `carried` / vùng ảo `tren-tay` (ngoài `tray.zones`); 6 nhiễu X01–X06 ở `do-nhieu`.
+- `P3-02` khóa D01–D05 (D01–D04 trong mâm, D05 ngoài mâm); `P3-03` cần 11 dụng cụ (D06, D07, D09–D11, D13–D18); D14 `minQty=3`; D10 optional 1 điểm, không chặn T08; **P3 = 18, tổng 53** (8 + 4 + 18 + 23); ngưỡng 80% = 42,4 → **43/53 ĐẠT, 42/53 RỚT**.
+- T07 chỉ yêu cầu **D04** (không còn D12); T05 → D04; T17 → D01 + D14×3; sai vùng/đồ nhiễu chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm.
+- Chế độ quay lại: `goFixTools` chọn đúng P3-02/P3-03 theo `pickStep`; hoàn tất P3-02 trong chế độ quay lại đi tiếp P3-03 (giữ `returnTo`) rồi mới trở lại bước Chặng 4.
+- T01 giữ nguyên hành vi; P1-08 giữ “Phiếu đối chiếu 5 đúng”; FR2–FR5/`ev-crossmatch` vẫn **CHỜ DUYỆT**, không sửa.
+
+**Kiểm thử cuối:**
+- Node: `engine.test.mjs` **24/24**, `flow.test.mjs` **19/19**, `flow23.test.mjs` **13/13**; `node --check` tất cả JS đã sửa đạt.
+- E2E Chrome headless: `node tools/e2e_browser.mjs` **544 kiểm tra / 0 lỗi**; `node tools/e2e_browser.mjs --crayon` **556 kiểm tra / 0 lỗi**.

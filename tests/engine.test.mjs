@@ -56,7 +56,7 @@ function withStorage(name, value, fn) {
   }
 }
 
-console.log('NPSim engine tests – nội dung v' + content.version + ' | mode:', content.scoring.mode, '| max 54 [ĐX]');
+console.log('NPSim engine tests – nội dung v' + content.version + ' | mode:', content.scoring.mode, '| max 53 [ĐX]');
 
 // ------------------------------------------------------------------ Chặng 1 (chế độ p1 mặc định)
 test('Chặng 1 (mặc định p1): không cờ → 8/8 = 100% ĐẠT', () => {
@@ -90,11 +90,11 @@ test('Cờ vàng đã sửa: bỏ treo nhưng vẫn −1 điểm; không sửa �
   assert.equal(E.score(s, content), 7);
   const r = E.evaluate(s, content);
   assert.equal(r.yellowCount, 1); assert.equal(r.yellowResolved, 1); assert.equal(r.yellowKept, 0);
-  // chế độ đầy đủ: Y05 đã sửa → 53/54 = 98,1% ĐẠT
+  // chế độ đầy đủ: Y05 đã sửa → 52/53 = 98,1% ĐẠT
   const fs = freshFull(); E.issueFlag(fs, content, 'Y05');
   assert.equal(E.resolveYellow(fs, content, 'Y05', 'bp-fixed'), true);
   const fr = E.evaluate(fs, content);
-  assert.equal(fr.score, 53); assert.equal(fr.percent, 98.1); assert.equal(fr.status, 'DAT');
+  assert.equal(fr.score, 52); assert.equal(fr.percent, 98.1); assert.equal(fr.status, 'DAT');
   assert.equal(fr.yellowResolved, 1); assert.equal(fr.byChallenge[1].score, 3);
 });
 
@@ -136,50 +136,50 @@ test('Cắm trùng mã cờ không nhân đôi khoản trừ; điểm không bao
   assert.equal(E.score(s, content), 4);
   s.maxPoints = 2;
   assert.equal(E.score(s, content), 0);
-  // chế độ đầy đủ: 4 vàng P1 + 4 vàng P2 + 12 vàng P4 = 20 cờ → 34/54
+  // chế độ đầy đủ: 4 vàng P1 + 4 vàng P2 + 12 vàng P4 = 20 cờ → 33/53
   const f = freshFull();
   for (let i = 1; i <= 20; i++) E.issueFlag(f, content, 'Y' + String(i).padStart(2, '0'));
   const r = E.evaluate(f, content);
   assert.equal(r.yellowCount, 20);
   assert.equal(r.byChallenge[0].score, 4);
   assert.equal(r.byChallenge[1].score, 0); // chặn dưới 0 dù 4 cờ = 4 điểm
-  assert.equal(r.byChallenge[2].score, 19); // không có cờ ở P3
+  assert.equal(r.byChallenge[2].score, 18); // không có cờ ở P3
   assert.equal(r.byChallenge[3].score, 11); // 23 − 12
-  assert.equal(r.score, 34);
-  assert.equal(r.percent, 63); // 34/54 = 62.96 → 63
+  assert.equal(r.score, 33);
+  assert.equal(r.percent, 62.3); // 33/53 = 62.26 → 62,3
   assert.equal(r.status, 'ROT');
-  assert.equal(r.reasons[0], 'Tỉ lệ 63% < ngưỡng 80%');
+  assert.equal(r.reasons[0], 'Tỉ lệ 62,3% < ngưỡng 80%');
 });
 
 // ------------------------------------------------------------------ Chế độ đầy đủ 4 chặng
-test('Full mode: 54 điểm = P1 8 + P2 4 + P3 19 + P4 23; không cờ → 54/54 = 100% ĐẠT', () => {
+test('Full mode: 53 điểm = P1 8 + P2 4 + P3 18 + P4 23; không cờ → 53/53 = 100% ĐẠT', () => {
   const s = freshFull();
-  assert.equal(s.mode, 'full'); assert.equal(s.maxPoints, 54); assert.equal(s.threshold, 0.8);
+  assert.equal(s.mode, 'full'); assert.equal(s.maxPoints, 53); assert.equal(s.threshold, 0.8);
   assert.ok(s.tray && s.tray.submitted === false);
   assert.equal(s.vitals.saved, false);
   const r = E.evaluate(s, content);
-  assert.equal(r.score, 54); assert.equal(r.maxPoints, 54); assert.equal(r.percent, 100); assert.equal(r.status, 'DAT');
-  assert.equal(r.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:19/19,P4:23/23');
+  assert.equal(r.score, 53); assert.equal(r.maxPoints, 53); assert.equal(r.percent, 100); assert.equal(r.status, 'DAT');
+  assert.equal(r.byChallenge.map((b) => b.id + ':' + b.score + '/' + b.maxPoints).join(','), 'P1:8/8,P2:4/4,P3:18/18,P4:23/23');
   assert.equal(r.byChallenge.map((b) => b.percent).join(','), '100,100,100,100');
-  assert.deepEqual(r.byChallenge.map((b) => b.maxPoints), [8, 4, 19, 23]);
+  assert.deepEqual(r.byChallenge.map((b) => b.maxPoints), [8, 4, 18, 23]);
   assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0); assert.equal(r.reasons.length, 0);
 });
 
-test('Full mode: 10 cờ vàng → 44/54 = 81,5% ĐẠT; thêm cờ thứ 11 → 43/54 = 79,6% RỚT', () => {
+test('Full mode: 10 cờ vàng → 43/53 = 81,1% ĐẠT; thêm cờ thứ 11 → 42/53 = 79,2% RỚT', () => {
   const s = freshFull();
   ['Y05', 'Y06', 'Y07', 'Y08', 'Y09', 'Y10', 'Y11', 'Y12', 'Y13', 'Y14'].forEach((id) => E.issueFlag(s, content, id));
   let r = E.evaluate(s, content);
-  assert.equal(r.score, 44); assert.equal(r.percent, 81.5); assert.equal(r.status, 'DAT');
+  assert.equal(r.score, 43); assert.equal(r.percent, 81.1); assert.equal(r.status, 'DAT');
   assert.equal(r.yellowCount, 10); assert.equal(r.yellowDeduction, 10);
   assert.equal(r.byChallenge[1].score, 0); assert.equal(r.byChallenge[1].percent, 0);
   assert.equal(r.byChallenge[3].score, 17); assert.equal(r.byChallenge[3].percent, 73.9);
   assert.equal(r.reasons.length, 0);
   E.issueFlag(s, content, 'Y15');
   r = E.evaluate(s, content);
-  assert.equal(r.score, 43); assert.equal(r.percent, 79.6); assert.equal(r.status, 'ROT');
+  assert.equal(r.score, 42); assert.equal(r.percent, 79.2); assert.equal(r.status, 'ROT');
   assert.equal(r.yellowCount, 11); assert.equal(r.redCount, 0);
   assert.equal(r.reasons.length, 1);
-  assert.equal(r.reasons[0], 'Tỉ lệ 79,6% < ngưỡng 80%');
+  assert.equal(r.reasons[0], 'Tỉ lệ 79,2% < ngưỡng 80%');
   assert.equal(r.byChallenge[3].score, 16); assert.equal(r.byChallenge[3].percent, 69.6);
 });
 
@@ -187,58 +187,52 @@ test('Full mode: cờ đỏ không trừ điểm nhưng ≥1 cờ đỏ → RỚ
   const s = freshFull();
   E.issueFlag(s, content, 'R10');
   let r = E.evaluate(s, content);
-  assert.equal(r.score, 54); assert.equal(r.percent, 100); assert.equal(r.status, 'ROT');
+  assert.equal(r.score, 53); assert.equal(r.percent, 100); assert.equal(r.status, 'ROT');
   assert.equal(r.redCount, 1); assert.equal(r.reasons[0], 'Có 1 cờ đỏ (lỗi điểm liệt): R10');
   assert.equal(r.byChallenge[3].score, 23); assert.equal(r.byChallenge[3].red, 1);
   E.issueFlag(s, content, 'R08');
   E.issueFlag(s, content, 'R19');
   r = E.evaluate(s, content);
-  assert.equal(r.score, 54); assert.equal(r.status, 'ROT'); assert.equal(r.redCount, 3);
+  assert.equal(r.score, 53); assert.equal(r.status, 'ROT'); assert.equal(r.redCount, 3);
   assert.equal(r.reasons[0], 'Có 3 cờ đỏ (lỗi điểm liệt): R10, R08, R19');
   assert.equal(r.byChallenge[2].red, 1); assert.equal(r.byChallenge[3].red, 2);
 });
 // ------------------------------------------------------------------ Mâm dụng cụ
-test('Mâm dụng cụ: đủ 18 dụng cụ thật (D10 + D14×3) → trayMissing rỗng; chưa chốt mâm thì thiếu chưa trừ điểm', () => {
+test('Mâm dụng cụ: đủ 16 dụng cụ cần lấy (+ D08 đeo sẵn) → trayMissing rỗng; chưa chốt mâm thì thiếu chưa trừ điểm', () => {
   const s = freshFull();
   let tray = fillTray(s);
-  assert.equal(Object.keys(tray.collected).length, 18);
+  assert.equal(Object.keys(tray.collected).length, 17);
   assert.equal(E.trayQty(s, 'D14'), 3);
   assert.equal(E.trayQty(s, 'D10'), 1);
+  assert.equal(E.trayQty(s, 'D08'), 1);
   assert.equal(E.trayMissing(s, content).length, 0);
   assert.equal(E.trayQty(s, 'X01'), 0);
-  // thiếu D10 (tùy chọn) + D12 nhưng chưa chốt mâm
+  // thiếu D10 (tùy chọn) nhưng chưa chốt mâm
   const s2 = freshFull();
-  fillTray(s2, { skip: ['D10', 'D12'] });
-  assert.equal(E.trayMissing(s2, content).map((m) => m.id).join(','), 'D10,D12');
+  fillTray(s2, { skip: ['D10'] });
+  assert.equal(E.trayMissing(s2, content).map((m) => m.id).join(','), 'D10');
   assert.equal(E.deduction(s2, content), 0);
   const r = E.evaluate(s2, content);
   assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0);
-  assert.equal(r.score, 54); assert.equal(r.percent, 100); assert.equal(r.status, 'DAT');
-  assert.equal(r.byChallenge[2].score, 19); assert.equal(r.byChallenge[2].missing, 0);
+  assert.equal(r.score, 53); assert.equal(r.percent, 100); assert.equal(r.status, 'DAT');
+  assert.equal(r.byChallenge[2].score, 18); assert.equal(r.byChallenge[2].missing, 0);
 });
 
-test('Mâm dụng cụ: chốt mâm thiếu D10 (tùy chọn) + D12 → −2 điểm, P3 17/19; lấy bù D12 còn −1', () => {
+test('Mâm dụng cụ: chốt mâm thiếu D10 (tùy chọn) → −1 điểm, P3 17/18; lấy bù → 18/18', () => {
   const s = freshFull();
-  const tray = fillTray(s, { skip: ['D10', 'D12'] });
+  const tray = fillTray(s, { skip: ['D10'] });
   tray.submitted = true;
-  assert.equal(E.deduction(s, content), 2);
+  assert.equal(E.deduction(s, content), 1);
   let r = E.evaluate(s, content);
-  assert.equal(r.missingCount, 2);
-  assert.equal(r.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have + ':' + m.optional).join(','), 'D10:1:0:true,D12:1:0:false');
-  assert.equal(r.trayDeduction, 2);
-  assert.equal(r.score, 52); assert.equal(r.percent, 96.3); assert.equal(r.status, 'DAT');
-  assert.equal(r.byChallenge[2].score, 17); assert.equal(r.byChallenge[2].missing, 2); assert.equal(r.byChallenge[2].percent, 89.5);
-  // lấy bù D12 → còn thiếu D10 (vẫn tính 1 điểm)
-  tray.collected.D12 = true; tray.qty.D12 = 1;
-  r = E.evaluate(s, content);
-  assert.equal(r.missingCount, 1); assert.equal(r.missingTools[0].id, 'D10');
-  assert.equal(r.trayDeduction, 1); assert.equal(r.score, 53); assert.equal(r.percent, 98.1);
-  assert.equal(r.byChallenge[2].score, 18); assert.equal(r.byChallenge[2].percent, 94.7);
-  // lấy bù D10 → đủ 19/19
+  assert.equal(r.missingCount, 1);
+  assert.equal(r.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have + ':' + m.optional + ':' + m.points).join(','), 'D10:1:0:true:1');
+  assert.equal(r.trayDeduction, 1);
+  assert.equal(r.score, 52); assert.equal(r.percent, 98.1); assert.equal(r.status, 'DAT');
+  assert.equal(r.byChallenge[2].score, 17); assert.equal(r.byChallenge[2].missing, 1); assert.equal(r.byChallenge[2].missingPoints, 1); assert.equal(r.byChallenge[2].percent, 94.4);
   tray.collected.D10 = true; tray.qty.D10 = 1;
   r = E.evaluate(s, content);
-  assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0); assert.equal(r.score, 54); assert.equal(r.percent, 100);
-  assert.equal(r.byChallenge[2].score, 19); assert.equal(r.byChallenge[2].percent, 100);
+  assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0); assert.equal(r.score, 53); assert.equal(r.percent, 100);
+  assert.equal(r.byChallenge[2].score, 18); assert.equal(r.byChallenge[2].missingPoints, 0); assert.equal(r.byChallenge[2].percent, 100);
 });
 
 test('Mâm dụng cụ: D14 cần đủ 3 miếng – thiếu vẫn chỉ −1 điểm cho dụng cụ D14, bổ sung động khi đã chốt', () => {
@@ -250,20 +244,20 @@ test('Mâm dụng cụ: D14 cần đủ 3 miếng – thiếu vẫn chỉ −1 �
   assert.equal(r.missingCount, 1);
   assert.equal(r.missingTools.map((m) => m.id + ':' + m.need + ':' + m.have).join(','), 'D14:3:1');
   assert.equal(r.trayDeduction, 1);
-  assert.equal(r.score, 53); assert.equal(r.percent, 98.1); assert.equal(r.status, 'DAT');
-  assert.equal(r.byChallenge[2].score, 18); assert.equal(r.byChallenge[2].missing, 1);
+  assert.equal(r.score, 52); assert.equal(r.percent, 98.1); assert.equal(r.status, 'DAT');
+  assert.equal(r.byChallenge[2].score, 17); assert.equal(r.byChallenge[2].missing, 1); assert.equal(r.byChallenge[2].missingPoints, 1);
   tray.qty.D14 = 3;
   r = E.evaluate(s, content);
-  assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0); assert.equal(r.score, 54); assert.equal(r.byChallenge[2].score, 19);
+  assert.equal(r.missingCount, 0); assert.equal(r.trayDeduction, 0); assert.equal(r.score, 53); assert.equal(r.byChallenge[2].score, 18);
 });
 
 // ------------------------------------------------------------------ Dụng cụ cần cho từng bước Chặng 4
 test('missingTools theo requiresToolIds từng bước; thiếu D10 (tùy chọn) không chặn T08', () => {
   const s = freshFull();
   const expected = {
-    T02: 'D07,D08', T05: 'D04', T06: 'D15,D04', T07: 'D12,D04', T08: 'D11',
+    T02: 'D07', T05: 'D04', T06: 'D15,D04', T07: 'D04', T08: 'D11',
     T09: 'D13,D16', T10: 'D09', T11: 'D03,D05', T12: 'D02', T13: 'D02',
-    T14: 'D09,D02', T15: 'D04,D02', T16: 'D04', T17: 'D01,D14', T19: 'D07,D08',
+    T14: 'D09,D02', T15: 'D04,D02', T16: 'D04', T17: 'D01,D14', T19: 'D07',
     T20: 'D04', T23: 'D17,D18,D16'
   };
   for (const id of Object.keys(expected)) {
@@ -312,7 +306,11 @@ test('Lưu / đọc / xóa phiên: đúng schema v0.4, full challengeIndex 0..3,
     assert.ok(loaded);
     assert.equal(loaded.schema, '0.4'); assert.equal(loaded.mode, 'full');
     assert.equal(loaded.challengeIndex, 2); assert.equal(loaded.stepIndex, 2);
-    assert.equal(loaded.tray.qty.D01, 1); assert.equal(loaded.maxPoints, 54);
+    assert.equal(loaded.tray.qty.D01, 1); assert.equal(loaded.maxPoints, 53);
+    // phiên cũ còn maxPoints 54 / threshold 0.7 → tự đồng bộ theo nội dung
+    E.saveSession(KEY, Object.assign({}, s, { maxPoints: 54, threshold: 0.7 }));
+    const migrated = E.loadSession(KEY, content);
+    assert.equal(migrated.maxPoints, 53); assert.equal(migrated.threshold, 0.8);
     // chặn schema cũ / sai kiểu
     E.saveSession(KEY, Object.assign({}, s, { schema: '0.3' }));
     assert.equal(E.loadSession(KEY, content), null);
@@ -388,7 +386,7 @@ test('Sổ học tập: tối đa 10 lượt, mới nhất đứng đầu, dữ 
 });
 
 // ------------------------------------------------------------------ Nội dung v0.4
-test('Nội dung v0.4: 39 cờ (20 vàng Y01–Y20 + 19 đỏ R01–R19), 39 bước, 54 điểm [ĐX]', () => {
+test('Nội dung v0.4: 39 cờ (20 vàng Y01–Y20 + 19 đỏ R01–R19), 39 bước, 53 điểm [ĐX]', () => {
   assert.equal(content.version, '0.4'); assert.equal(content.schemaVersion, '0.4');
   const seq = (p, n) => Array.from({ length: n }, (_, i) => p + String(i + 1).padStart(2, '0'));
   assert.equal(content.flagCatalog.length, 39);
@@ -403,39 +401,47 @@ test('Nội dung v0.4: 39 cờ (20 vàng Y01–Y20 + 19 đỏ R01–R19), 39 bư
   assert.equal(content.phases[4].kind, 'result');
   assert.equal(content.scoring.maxPointsP1, 8);
   assert.equal(content.scoring.maxPointsP2, 4);
-  assert.equal(content.scoring.maxPointsP3, 19);
+  assert.equal(content.scoring.maxPointsP3, 18);
   assert.equal(content.scoring.maxPointsP4, 23);
-  assert.equal(content.scoring.maxPointsTotal, 54);
+  assert.equal(content.scoring.maxPointsTotal, 53);
   assert.equal(content.scoring.passThreshold, 0.8);
   assert.equal(content.scoring.yellowFlag.deduction, 1);
   assert.equal(content.scoring.yellowFlag.unfixedDeduction, 1);
   assert.equal(content.scoring.yellowFlag.retryChances, 1);
   assert.equal(content.scoring.redFlag.deduction, 0);
   assert.equal(content.scoring.redFlag.retryChances, 0);
-  assert.deepEqual(content.scoring.breakdown.map((b) => b.id + ':' + b.maxPoints), ['P1:8', 'P2:4', 'P3:19', 'P4:23']);
+  assert.deepEqual(content.scoring.breakdown.map((b) => b.id + ':' + b.maxPoints), ['P1:8', 'P2:4', 'P3:18', 'P4:23']);
   assert.equal(content.scoring.tuningPending, true);
 });
 
-test('Mâm dụng cụ v0.4: 18 dụng cụ thật D01–D18 + 6 nhiễu X01–X06; D14 cần 3 miếng; D10 tùy chọn', () => {
+test('Mâm dụng cụ v0.4: 17 dụng cụ thật (4 trong-mâm, 8 ngoài-mâm, 4 ngoài-xe, D08 đeo sẵn) + 6 nhiễu X01–X06; D14 cần 3 miếng; D10 tùy chọn', () => {
   const items = content.tray.items;
-  assert.equal(items.length, 24);
-  assert.equal(content.tray.counts.total, 24);
-  assert.equal(content.tray.zones.length, 3);
-  assert.equal(content.tray.zones.map((z) => z.id).join(','), 'trong-khan-vo-khuan,ngoai-khan-sach,khong-lay');
+  assert.equal(items.length, 23);
+  assert.equal(content.tray.counts.total, 23);
+  assert.equal(content.tray.counts.real, 17);
+  assert.equal(content.tray.counts.distractors, 6);
+  assert.equal(content.tray.zones.length, 4);
+  assert.equal(content.tray.zones.map((z) => z.id).join(','), 'trong-mam,ngoai-mam,ngoai-xe,do-nhieu');
   const real = items.filter((it) => !it.distractor);
   const dist = items.filter((it) => it.distractor);
-  assert.deepEqual(real.map((it) => it.id), Array.from({ length: 18 }, (_, i) => 'D' + String(i + 1).padStart(2, '0')));
+  assert.deepEqual(real.map((it) => it.id), 'D01 D02 D03 D04 D05 D06 D07 D08 D09 D10 D11 D13 D14 D15 D16 D17 D18'.split(' '));
+  assert.ok(!real.some((it) => it.id === 'D12'), 'D12 đã bỏ khỏi danh mục');
   assert.deepEqual(dist.map((it) => it.id), Array.from({ length: 6 }, (_, i) => 'X' + String(i + 1).padStart(2, '0')));
-  assert.equal(real.filter((it) => it.zone === 'trong-khan-vo-khuan').length, 5);
-  assert.deepEqual(real.filter((it) => it.zone === 'trong-khan-vo-khuan').map((it) => it.id), ['D01', 'D02', 'D03', 'D04', 'D05']);
-  assert.equal(real.filter((it) => it.zone === 'ngoai-khan-sach').length, 13);
+  assert.deepEqual(real.filter((it) => it.zone === 'trong-mam').map((it) => it.id), ['D01', 'D02', 'D03', 'D04']);
+  assert.deepEqual(real.filter((it) => it.zone === 'ngoai-xe').map((it) => it.id), ['D07', 'D15', 'D17', 'D18']);
+  assert.equal(real.filter((it) => it.zone === 'ngoai-mam').length, 8);
   assert.ok(real.every((it) => it.points === 1 && it.text));
-  assert.ok(dist.every((it) => it.points === 0 && it.zone === 'khong-lay'));
+  assert.ok(dist.every((it) => it.points === 0 && it.zone === 'do-nhieu'));
+  const d08 = items.find((it) => it.id === 'D08');
+  assert.equal(d08.carried, true); assert.equal(d08.zone, 'tren-tay');
+  assert.ok(!content.tray.zones.some((z) => z.id === 'tren-tay'), 'tren-tay là vùng ảo ngoài tray.zones');
   const d14 = items.find((it) => it.id === 'D14');
   assert.equal(d14.minQty, 3);
   const d10 = items.find((it) => it.id === 'D10');
-  assert.equal(d10.optional, true); assert.equal(d10.zone, 'ngoai-khan-sach'); assert.equal(d10.points, 1);
+  assert.equal(d10.optional, true); assert.equal(d10.zone, 'ngoai-mam'); assert.equal(d10.points, 1);
   assert.equal(real.filter((it) => it.optional).map((it) => it.id).join(','), 'D10');
+  assert.deepEqual(content.challenge3.steps.find((x) => x.id === 'P3-02').requiredIds, ['D01', 'D02', 'D03', 'D04', 'D05']);
+  assert.equal(content.challenge3.steps.find((x) => x.id === 'P3-03').requiredIds.length, 11);
 });
 
 test('Chặng 2 v0.4: P2-01 HA 110/70, P2-02 mạch 86, P2-03 nhiệt 37,0 °C, P2-04 tùy chọn 0 điểm, baseline', () => {
@@ -477,7 +483,10 @@ test('Chặng 4 v0.4: đủ 12 cờ vàng + 11 cờ đỏ đúng bước, T19 ha
   assert.match(t01.decoys[0].warn, /dẫn dắt/);
   const t07 = stepOf('T07');
   assert.deepEqual(t07.sequence.map((x) => x.id), ['open', 'flush', 'close', 'cover']);
-  assert.ok(t07.requiresToolIds.includes('D12') && t07.requiresToolIds.includes('D04'));
+  assert.deepEqual(t07.requiresToolIds, ['D04']);
+  assert.ok(t07.trayNote && t07.trayNote.includes('thiết bị có sẵn'));
+  assert.ok(content.changelog.some((c) => c.includes('chốt logic game')));
+  assert.ok(content.assumptions.some((a) => a.includes('bồn hạt đậu')));
   assert.ok(stepOf('T17').requiresToolIds.includes('D14'));
   const t19 = stepOf('T19');
   assert.deepEqual(t19.branches.map((b) => b.id), ['monitor', 'oehlecker']);

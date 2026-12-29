@@ -3,58 +3,142 @@
   'use strict';
   var U = window.NPSimUI;
   var E = window.NPSimEngine;
+  var MG = window.MG;
   var S = window.NPSimSteps = window.NPSimSteps || {};
   var esc = U.esc;
 
   // =====================================================================
   // BƯỚC 1 – P1-01 · Vệ sinh tay trước khi giao tiếp
   // =====================================================================
+  function roomSvg() {
+    return '<svg viewBox="0 0 640 320" aria-hidden="true" preserveAspectRatio="xMidYMid meet">' +
+      '<rect width="640" height="320" fill="#eaf6f0"/>' +
+      '<rect y="248" width="640" height="72" fill="#f0e7d2"/>' +
+      '<line x1="0" y1="248" x2="640" y2="248" stroke="#d9cfb8" stroke-width="2"/>' +
+      // bồn rửa + tủ dưới
+      '<rect x="34" y="142" width="170" height="140" rx="10" fill="#fffdf6" stroke="#15222d" stroke-width="2.4"/>' +
+      '<rect x="42" y="150" width="74" height="56" rx="6" fill="#e1f5ec" stroke="#15222d" stroke-width="1.8"/>' +
+      '<rect x="122" y="150" width="74" height="56" rx="6" fill="#e1f5ec" stroke="#15222d" stroke-width="1.8"/>' +
+      '<path d="M54 128 h130 v14 h-130z" fill="#fffdf6" stroke="#15222d" stroke-width="2.2"/>' +
+      '<path d="M140 128 v-16 q0-10 10-10 h10" fill="none" stroke="#15222d" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M160 104 v10" stroke="#0c6b68" stroke-width="3" stroke-linecap="round"/>' +
+      // chai sát khuẩn treo tường
+      '<rect x="222" y="96" width="24" height="40" rx="6" fill="#fffdf6" stroke="#15222d" stroke-width="2.2"/>' +
+      '<rect x="228" y="86" width="12" height="10" rx="2" fill="#0c6b68" stroke="#15222d" stroke-width="1.8"/>' +
+      '<rect x="228" y="112" width="12" height="14" rx="2" fill="#d5f1e7"/>' +
+      // giường bệnh bên phải
+      '<rect x="392" y="252" width="228" height="30" rx="8" fill="#e8dfc9" stroke="#15222d" stroke-width="2.2"/>' +
+      '<rect x="384" y="196" width="244" height="58" rx="14" fill="#fffdf6" stroke="#15222d" stroke-width="2.4"/>' +
+      '<rect x="380" y="176" width="16" height="88" rx="5" fill="#cfe9df" stroke="#15222d" stroke-width="2.2"/>' +
+      '<rect x="404" y="206" width="86" height="34" rx="12" fill="#f3fbf7" stroke="#15222d" stroke-width="1.8"/>' +
+      // chăn phủ + bệnh nhân
+      '<path d="M492 208 q70 -12 136 6 v40 h-136z" fill="#bfe6d8" stroke="#15222d" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="500" cy="158" r="30" fill="#f7e3cf" stroke="#15222d" stroke-width="2.4"/>' +
+      '<path d="M472 150 q10 -24 36 -22 q22 2 24 22 q-30 -8 -60 0z" fill="#e9eef0" stroke="#15222d" stroke-width="2"/>' +
+      '<path d="M490 162 q4 4 8 0 M510 162 q4 4 8 0 M497 174 q8 6 16 0" fill="none" stroke="#15222d" stroke-width="2" stroke-linecap="round"/>' +
+      // bàn tay mình (điểm chạm)
+      '<g transform="translate(250 198)">' +
+        '<circle r="27" fill="#e1f5ec" stroke="#0c6b68" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<rect x="-10" y="-2" width="20" height="17" rx="7" fill="#fffdf4" stroke="#15222d" stroke-width="2"/>' +
+        '<rect x="-8.5" y="-14" width="4.6" height="13" rx="2.3" fill="#fffdf4" stroke="#15222d" stroke-width="1.8"/>' +
+        '<rect x="-2.3" y="-17" width="4.6" height="16" rx="2.3" fill="#fffdf4" stroke="#15222d" stroke-width="1.8"/>' +
+        '<rect x="3.9" y="-15" width="4.6" height="14" rx="2.3" fill="#fffdf4" stroke="#15222d" stroke-width="1.8"/>' +
+      '</g>' +
+    '</svg>';
+  }
+
   S['P1-01'] = {
     render: function (ctx) {
       var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P1-01');
       var f = E.findFlag(state, 'Y01');
       var locked = !!(f && f.status === 'open');
+      var washed = !!(st.washed || st.choice === 'correct');
       var flagHtml = locked ? U.flagCard(state, 'Y01', {
-        note: 'Cơ hội sửa (1 lần): rửa tay xong mới quay lại giao tiếp với người bệnh. Bỏ qua → giữ cờ tới cuối màn.',
-        actionsHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="hygiene-fix">Đi rửa tay ngay</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-action="hygiene-skip">Tiếp tục không rửa tay</button>'
+        message: step.yellowRule.message,
+        note: 'Cơ hội sửa (1 lần): ' + step.yellowRule.fixHint + ' Bỏ qua → giữ cờ tới cuối màn.',
+        actionsHtml: '<button type="button" class="btn btn-primary btn-sm" data-action="hygiene-fix">' + esc(step.yellowRule.fixLabel) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-action="hygiene-skip">' + esc(step.yellowRule.skipLabel) + '</button>'
       }) : '';
-      var cards =
-        '<div class="choice-grid">' +
-          '<button type="button" class="choice-card' + (st.choice === 'correct' ? ' is-chosen' : '') + '" data-action="hygiene" data-choice="correct" ' + (locked || st.choice === 'correct' ? 'disabled' : '') + '>' +
-            '<span class="cc-icon">' + U.icon('droplet') + '</span>' +
-            '<span class="cc-title">' + esc(step.labels.correct) + '</span>' +
-            '<span class="cc-desc">Rửa tay bằng xà phòng và nước (6 bước) hoặc dung dịch sát khuẩn tay nhanh trước khi giao tiếp với người bệnh.</span>' +
-          '</button>' +
-          '<button type="button" class="choice-card is-alt' + (st.choice === 'trap' ? ' is-wrong' : '') + '" data-action="hygiene" data-choice="trap" ' + (locked || st.choice === 'correct' ? 'disabled' : '') + '>' +
-            '<span class="cc-icon">' + U.icon('chat') + '</span>' +
-            '<span class="cc-title">' + esc(step.labels.trap) + '</span>' +
-            '<span class="cc-desc">Chào hỏi, giới thiệu bản thân và thông báo việc sắp làm theo AIDET.</span>' +
-          '</button>' +
-        '</div>';
+      var hygieneHtml = MG.pickItems(st, 'hyg', {
+        action: 'hygiene',
+        cols: 2,
+        label: 'Chọn vật dụng vệ sinh tay',
+        locked: locked || washed,
+        items: [
+          { id: 'wash', label: 'Rửa tay bằng xà phòng và nước', sub: 'Tại bồn rửa – 6 bước', icon: U.icon('droplet') },
+          { id: 'gel', label: 'Dung dịch sát khuẩn tay nhanh', sub: 'Chai sát khuẩn treo tường', icon: U.icon('hands') }
+        ]
+      });
+      var hots =
+        MG.targetBtn({ key: 'hyg', id: 'hand', label: 'Tay mình', sub: 'Chọn vật dụng rồi chạm vào đây', x: 39, y: 62, action: 'hygiene', attr: 'data-id', disabled: locked || washed, picked: washed }) +
+        MG.targetBtn({ key: 'hyg', id: 'patient', label: 'Ông Trịnh Văn B', sub: 'Giường 3 · bắt đầu giao tiếp', x: 80, y: 45, action: 'hygiene', attr: 'data-id' });
+      var html = flagHtml + hygieneHtml +
+        '<div class="mg-scene">' + roomSvg() + '<div class="mg-hot-layer">' + hots + '</div></div>' +
+        '<div class="mg-scene-cap small muted">Cảnh phòng D.401 (mô phỏng) · chọn vật dụng, rồi chạm “Tay mình”; tay sạch rồi mới chạm ông B.</div>';
       return '<div class="sheet single-panel stack">' +
         '<div class="stack" style="gap:6px">' +
-          '<div class="eyebrow">Tình huống</div>' +
-          '<p>Bạn bước vào phòng <b>D.401</b>, ông <b>Trịnh Văn B</b> đang tỉnh táo chờ truyền máu. <b>Việc đầu tiên</b> bạn làm trước khi giao tiếp với người bệnh là gì?</p>' +
+          '<div class="eyebrow">Tình huống · Phòng D.401</div>' +
+          '<p>Bạn bước vào phòng. Ông <b>Trịnh Văn B</b> đang tỉnh táo, chờ truyền máu.</p>' +
+          '<p><b>Bạn làm gì đầu tiên trước khi giao tiếp với người bệnh?</b></p>' +
         '</div>' +
-        cards + flagHtml +
-        '<p class="small muted">Gợi ý của bước: ' + esc(step.hint) + '</p>' +
+        MG.rhythm(html, {
+          guideTag: 'Thao tác',
+          guide: 'Chọn vật dụng vệ sinh tay, rồi chạm vào “Tay mình” để thực hiện. Sau đó mới chạm vào ông B để bắt đầu giao tiếp.',
+          feedback: st.fb,
+          remember: 'Tay chưa sạch thì chưa chào hỏi hay chạm vào người bệnh.',
+          hint: step.hint
+        }) +
       '</div>';
     },
     action: function (action, el, ctx) {
+      var step = ctx.step, state = ctx.state;
       var st = ctx.api.stepState('P1-01');
-      if (action === 'hygiene') {
-        if (E.findFlag(ctx.state, 'Y01') || st.choice === 'correct') return true;
-        var ch = el.getAttribute('data-choice');
-        if (ch === 'correct') {
-          st.choice = 'correct';
-          ctx.api.complete('Đã vệ sinh tay trước khi giao tiếp ✓');
-        } else {
-          st.choice = 'trap';
-          ctx.api.issueYellow('Y01');
+      var r = MG.action(action, el, ctx, st, { hyg: {} });
+      if (r) {
+        var f = E.findFlag(state, 'Y01');
+        var open = !!(f && f.status === 'open');
+        if (r.kind === 'pick' && r.mode === 'item') {
+          if (st.washed || st.choice === 'correct') return true;
+          var picked = null;
+          if (r.spec && r.spec.items) r.spec.items.forEach(function (it) { if (it.id === r.item) picked = it; });
+          var pickedLabel = picked ? picked.label : r.item;
+          st.fb = { kind: 'info', text: 'Đã chọn “' + pickedLabel + '” — chạm vào “Tay mình” để thực hiện.' };
           ctx.api.refresh();
-          U.toast('Cờ vàng Y01: chưa vệ sinh tay trước khi giao tiếp — bạn có 1 cơ hội sửa.', 'warn');
+          return true;
+        }
+        if (r.kind === 'pick' && r.mode === 'target') {
+          if (r.target === 'hand') {
+            if (st.washed || st.choice === 'correct') return true;
+            if (!r.item) {
+              st.fb = { kind: 'warn', text: 'Hãy chọn một vật dụng vệ sinh tay ở trên trước khi thực hiện.' };
+              ctx.api.refresh();
+              return true;
+            }
+            var withLabel = r.item === 'wash' ? 'rửa tay bằng xà phòng và nước' : 'dung dịch sát khuẩn tay nhanh';
+            st.washed = true; st.choice = 'correct'; st.washedWith = r.item;
+            st.fb = { kind: 'ok', text: 'Đã vệ sinh tay bằng ' + withLabel + ' ✓ Tay đã sạch — giờ mới quay lại giao tiếp với ông B.' };
+            ctx.api.refresh();
+            return true;
+          }
+          if (r.target === 'patient') {
+            if (st.washed || st.choice === 'correct') {
+              ctx.api.complete('Đã vệ sinh tay trước khi giao tiếp ✓');
+              return true;
+            }
+            if (open) {
+              st.fb = { kind: 'warn', text: 'Cờ vàng Y01 đang mở: hãy dùng thẻ cờ để chọn “' + step.yellowRule.fixLabel + '” hoặc “' + step.yellowRule.skipLabel + '”.' };
+              ctx.api.refresh();
+              return true;
+            }
+            if (f) return true;
+            st.choice = 'trap';
+            st.fb = { kind: 'err', text: step.yellowRule.message };
+            ctx.api.issueYellow('Y01');
+            ctx.api.refresh();
+            U.toast('Cờ vàng Y01: chưa vệ sinh tay trước khi giao tiếp — bạn có 1 cơ hội sửa.', 'warn');
+            return true;
+          }
         }
         return true;
       }
@@ -118,17 +202,24 @@
         });
       }
       var disableFinish = (st.said.length === 0) || open;
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="aidet-grid">' + cards + '</div>' +
         '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">AIDET</span>Tiến độ 5 thành tố</div>' +
           '<ul class="check-list">' + progress + '</ul>' +
-          (st.softMsg ? '<div class="inline-msg is-warn">⚠ ' + esc(st.softMsg) + '</div>' : '') +
+          (st.softMsg ? '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ ' + esc(st.softMsg) + '</div>' : '') +
           flagHtml +
           '<button type="button" class="btn btn-primary btn-block" data-action="aidet-finish" ' + (disableFinish ? 'disabled' : '') + '>Hoàn tất AIDET</button>' +
           '<p class="small muted">Thứ tự tự do. Thiếu D (thời gian) hoặc E (giải thích) → cờ vàng Y02, được nói bổ sung 1 lần. Thiếu A, I hoặc T → chỉ nhắc làm lại, chưa qua bước.</p>' +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Giao tiếp AIDET',
+        guide: 'Bấm từng thẻ để nói đủ 5 thành tố AIDET với ông B — thứ tự tùy ý. Thiếu D hoặc E sẽ mở cờ vàng Y02.',
+        feedback: st.fb,
+        remember: 'AIDET: Chào hỏi – Giới thiệu – Thời gian – Giải thích – Cảm ơn (thứ tự tự do, phải đủ 5).',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, st = ctx.api.stepState('P1-02');
@@ -137,12 +228,18 @@
         var id = el.getAttribute('data-id');
         if (st.said.indexOf(id) !== -1) return true;
         st.said.push(id); st.order.push(id); st.softMsg = null;
+        var byComp = {};
+        step.components.forEach(function (c) { byComp[c.id] = c; });
+        function compName(k) { return k + ' – ' + (byComp[k] ? byComp[k].label : k); }
         var y = E.findFlag(ctx.state, 'Y02');
         if (y && y.status === 'open') {
           var stillMissing = step.rules.requiredForFlag.filter(function (k) { return st.said.indexOf(k) === -1; });
           if (stillMissing.length === 0) {
             ctx.api.resolveYellow('Y02', 'say-missing');
+            st.fb = { kind: 'ok', text: 'Đã nói bổ sung đủ D/E — cờ vàng Y02 đã sửa (−1 điểm). Bấm “Hoàn tất AIDET”.' };
             U.toast('Đã sửa cờ vàng Y02 (−1 điểm). Bấm “Hoàn tất AIDET”.', 'warn');
+          } else {
+            st.fb = { kind: 'warn', text: 'Còn thiếu: ' + stillMissing.map(compName).join(', ') + '. Bấm thẻ còn thiếu để nói bổ sung (còn 1 cơ hội sửa).' };
           }
           ctx.api.refresh();
           return true;
@@ -151,6 +248,9 @@
         if (all && (!y || y.status !== 'open')) {
           ctx.api.complete('Đã nói đủ 5 thành tố AIDET ✓');
         } else {
+          var saidNames = step.rules.requiredForPass.filter(function (k) { return st.said.indexOf(k) !== -1; }).map(compName);
+          var missNames = step.rules.requiredForPass.filter(function (k) { return st.said.indexOf(k) === -1; }).map(compName);
+          st.fb = { kind: 'info', text: 'Đã nói: ' + saidNames.join(', ') + '. Còn thiếu: ' + missNames.join(', ') + '.' };
           ctx.api.refresh();
         }
         return true;
@@ -161,6 +261,7 @@
         var missDE = step.rules.requiredForFlag.filter(function (k) { return st.said.indexOf(k) === -1; });
         var missAIT = ['A', 'I', 'T'].filter(function (k) { return st.said.indexOf(k) === -1; });
         if (missDE.length) {
+          st.fb = { kind: 'err', text: step.messages.flag };
           ctx.api.issueYellow('Y02');
           ctx.api.refresh();
           U.toast('Cờ vàng Y02: thiếu thông báo/giải thích (D/E) — bạn có 1 cơ hội sửa.', 'warn');
@@ -289,7 +390,7 @@
         confirmHtml = '<p class="small muted">Chọn cách bắt đầu ở mục A để tiếp tục.</p>';
       }
 
-      return '<div class="two-col">' +
+      var html = '<div class="two-col">' +
         '<div class="stack">' +
           '<div class="sheet stack">' +
             '<div class="panel-title"><span class="num">A</span>Bạn bắt đầu định danh như thế nào?</div>' +
@@ -307,10 +408,17 @@
           wbHtml +
           '<ul class="check-list">' + reqHtml + '</ul>' +
           wbBtn +
-          (st.confirmMsg ? '<div class="inline-msg is-warn">⚠ ' + esc(st.confirmMsg) + '</div>' : '') +
+          (st.confirmMsg ? '<div class="inline-msg is-warn" role="status" aria-live="polite">⚠ ' + esc(st.confirmMsg) + '</div>' : '') +
           confirmHtml +
         '</div>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Định danh người bệnh',
+        guide: 'Hỏi trực tiếp ông B 4 thông tin bắt buộc, đối chiếu vòng đeo tay rồi chọn kết luận đúng ở mục C.',
+        feedback: st.fb,
+        remember: 'Người bệnh tỉnh táo → hỏi trực tiếp; hỏi năm sinh thay vì suy từ tuổi âm.',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step, state = ctx.state;
@@ -399,6 +507,7 @@
         st.wbChecked = true;
         st.wbMsg = step.wristband.matchNote;
         st.confirmMsg = null;
+        st.fb = { kind: 'ok', text: 'Đã đối chiếu vòng đeo tay — chọn kết luận đúng ở mục C.' };
         ctx.api.refresh();
         return true;
       }
@@ -443,76 +552,112 @@
   // =====================================================================
   // BƯỚC 4 – P1-04 · Đối chiếu hồ sơ – phiếu truyền máu – y lệnh
   // =====================================================================
+  function p1_04Specs(step) {
+    var sc = step.sheetCheck, oc = step.orderCheck;
+    return {
+      sheet: {
+        left: sc.fields.map(function (f) { return { id: f.id, label: f.label + ' — ' + f.chart, plain: f.label }; }),
+        right: sc.fields.map(function (f) { return { id: f.id, label: f.sheet }; }),
+        shuffle: true, shuffleSeed: 11,
+        leftLabel: 'Hồ sơ bệnh án', rightLabel: 'Phiếu truyền máu'
+      },
+      ord: {
+        items: oc.items.map(function (it) { return { id: it.id, label: it.label, desc: it.value }; }),
+        zones: oc.verdicts.map(function (vd) { return { id: vd, label: vd, tone: vd === 'Đúng' ? 'ok' : 'info' }; })
+      }
+    };
+  }
+  function p1_04Label(list, id) {
+    var out = id;
+    (list || []).forEach(function (x) {
+      if (x.id === id) out = x.plain || x.label || id;
+    });
+    return out;
+  }
+
   S['P1-04'] = {
     render: function (ctx) {
       var step = ctx.step;
       var st = ctx.api.stepState('P1-04');
-      st.sheet = st.sheet || {}; st.order = st.order || {};
+      var specs = p1_04Specs(step);
       var sc = step.sheetCheck, oc = step.orderCheck;
-      var sheetDone = sc.fields.filter(function (f) { return st.sheet[f.id]; }).length;
-      var orderDone = oc.items.filter(function (i) { return st.order[i.id]; }).length;
+      var links = MG.comp(st, 'sheet').links || {};
+      var zones = MG.comp(st, 'ord').zone || {};
+      var sheetDone = sc.fields.filter(function (f) { return links[f.id] === f.id; }).length;
+      var orderDone = oc.items.filter(function (it) { return !!zones[it.id]; }).length;
 
-      var rows = sc.fields.map(function (f) {
-        var done = !!st.sheet[f.id];
-        var status = done
-          ? '<span class="cr-mark">✓ Khớp</span>'
-          : '<button type="button" class="btn btn-secondary btn-sm" data-action="doc-sheet" data-id="' + f.id + '">Đối chiếu</button>';
-        return '<tr class="' + (done ? 'is-done' : '') + '">' +
-          '<td class="dt-label">' + esc(f.label) + '</td>' +
-          '<td class="dt-val">' + esc(f.chart) + '</td>' +
-          '<td class="dt-val">' + esc(f.sheet) + '</td>' +
-          '<td style="text-align:right;white-space:nowrap">' + status + '</td></tr>';
-      }).join('');
-
-      var items = oc.items.map(function (it) {
-        var v = st.order[it.id];
-        var btns = oc.verdicts.map(function (vd) {
-          return '<button type="button" class="verdict-btn' + (v === vd ? ' is-on' : '') + '" data-action="doc-verdict" data-id="' + it.id + '" data-val="' + esc(vd) + '">' + esc(vd) + '</button>';
-        }).join('');
-        return '<div class="ord-item"><div><div class="oi-label">' + esc(it.label) + '</div><div class="oi-val">' + esc(it.value) + '</div></div>' +
-          '<div class="verdict-group" role="group" aria-label="' + esc(it.label) + '">' + btns + '</div></div>';
-      }).join('');
-
-      return '<div class="two-col is-even">' +
-        '<div class="sheet">' +
+      var html = '<div class="two-col is-even">' +
+        '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">A</span>' + esc(sc.title.replace(/^A\.\s*/, '')) + '</div>' +
-          '<table class="doc-table"><thead><tr><th>Nội dung</th><th>Hồ sơ bệnh án</th><th>Phiếu truyền máu</th><th></th></tr></thead>' +
-          '<tbody>' + rows + '</tbody></table>' +
+          MG.match(st, 'sheet', specs.sheet) +
         '</div>' +
-        '<div class="sheet">' +
+        '<div class="sheet stack">' +
           '<div class="panel-title"><span class="num">B</span>' + esc(oc.title.replace(/^B\.\s*/, '')) + '</div>' +
           '<p class="panel-sub">' + esc(oc.prompt) + '</p>' +
-          '<div class="ord-list">' + items + '</div>' +
-          '<div class="wb-line" style="margin-top:12px">' + esc(oc.doctorLine) + '</div>' +
+          MG.sort(st, 'ord', specs.ord) +
+          '<div class="wb-line">' + esc(oc.doctorLine) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="submit-bar">' +
         '<div class="sb-status">Đã đối chiếu phiếu truyền máu: <b>' + sheetDone + '/' + sc.fields.length + '</b> trường · Đã kiểm tra y lệnh: <b>' + orderDone + '/' + oc.items.length + '</b> mục</div>' +
         '<button type="button" class="btn btn-primary" data-action="doc-submit">' + esc(step.labels.submit) + ' →</button>' +
       '</div>';
+      return MG.rhythm(html, {
+        guideTag: 'Đối chiếu hồ sơ',
+        guide: 'Ghép từng trường giữa “Hồ sơ bệnh án” và “Phiếu truyền máu”, rồi xếp từng y lệnh vào vùng “Đúng” hoặc “Sai”.',
+        feedback: st.fb,
+        remember: 'Phải đối chiếu đủ 6 trường phiếu truyền máu (R03) và kiểm tra đúng/sai 4 y lệnh (R04).',
+        hint: step.hint
+      });
     },
     action: function (action, el, ctx) {
       var step = ctx.step;
       var st = ctx.api.stepState('P1-04');
-      st.sheet = st.sheet || {}; st.order = st.order || {};
-
-      if (action === 'doc-sheet') {
-        st.sheet[el.getAttribute('data-id')] = true;
-        ctx.api.refresh();
-        return true;
-      }
-      if (action === 'doc-verdict') {
-        st.order[el.getAttribute('data-id')] = el.getAttribute('data-val');
+      var specs = p1_04Specs(step);
+      var r = MG.action(action, el, ctx, st, { sheet: specs.sheet, ord: specs.ord });
+      if (r) {
+        if (r.kind === 'match') {
+          if (r.op === 'select') {
+            st.fb = r.left
+              ? { kind: 'info', text: 'Đã chọn “' + p1_04Label(specs.sheet.left, r.left) + '” — chạm ô tương ứng ở cột “Phiếu truyền máu”.' }
+              : { kind: 'info', text: 'Đã bỏ chọn.' };
+          } else if (r.op === 'need-left') {
+            st.fb = { kind: 'warn', text: 'Hãy chọn một ô ở cột “Hồ sơ bệnh án” trước.' };
+          } else if (r.op === 'link') {
+            st.fb = { kind: 'info', text: 'Đã ghép: ' + p1_04Label(specs.sheet.left, r.left) + ' ↔ ' + p1_04Label(specs.sheet.right, r.right) + '.' };
+          } else if (r.op === 'unlink') {
+            st.fb = { kind: 'info', text: 'Đã bỏ ghép: ' + p1_04Label(specs.sheet.left, r.left) + '.' };
+          }
+        } else if (r.kind === 'sort') {
+          if (r.op === 'select') {
+            st.fb = r.comp && r.comp.sel === r.item
+              ? { kind: 'info', text: 'Đã chọn thẻ “' + p1_04Label(specs.ord.items, r.item) + '” — chạm vào vùng “Đúng” hoặc “Sai”.' }
+              : { kind: 'info', text: 'Đã bỏ chọn thẻ.' };
+          } else if (r.op === 'need-item') {
+            st.fb = { kind: 'warn', text: 'Chọn một thẻ y lệnh ở trên trước rồi chạm vùng “Đúng” hoặc “Sai”.' };
+          } else if (r.op === 'place') {
+            st.fb = { kind: 'info', text: 'Đã xếp “' + p1_04Label(specs.ord.items, r.item) + '” vào vùng “' + r.zone + '”.' };
+          } else if (r.op === 'remove') {
+            st.fb = { kind: 'info', text: 'Đã bỏ “' + p1_04Label(specs.ord.items, r.item) + '” khỏi vùng “' + (r.zone || '') + '”.' };
+          }
+        }
         ctx.api.refresh();
         return true;
       }
       if (action === 'doc-submit') {
         var sc = step.sheetCheck, oc = step.orderCheck;
-        var missingSheet = sc.fields.filter(function (f) { return !st.sheet[f.id]; });
-        var missingOrd = oc.items.filter(function (it) { return !st.order[it.id]; });
-        var wrongOrd = oc.items.filter(function (it) { return st.order[it.id] && st.order[it.id] !== it.correctVerdict; });
+        var links = MG.comp(st, 'sheet').links || {};
+        var zones = MG.comp(st, 'ord').zone || {};
+        var badSheet = sc.fields.filter(function (f) { return links[f.id] !== f.id; });
+        var missingOrd = oc.items.filter(function (it) { return !zones[it.id]; });
+        var wrongOrd = oc.items.filter(function (it) { return zones[it.id] && zones[it.id] !== it.correctVerdict; });
         var flags = [];
-        if (missingSheet.length) flags.push(ctx.api.issueRed('R03', { message: step.redRules.R03 }));
+        if (badSheet.length) {
+          flags.push(ctx.api.issueRed('R03', {
+            message: step.redRules.R03,
+            extra: 'Chưa đối chiếu: ' + badSheet.map(function (f) { return f.label; }).join(', ') + '.'
+          }));
+        }
         if (missingOrd.length || wrongOrd.length) {
           flags.push(ctx.api.issueRed('R04', {
             message: step.redRules.R04,

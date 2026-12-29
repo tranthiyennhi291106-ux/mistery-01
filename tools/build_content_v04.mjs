@@ -16,6 +16,67 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const challenge1 = clone(v03.challenge1);
 const phases = clone(v03.phases);
 const caseData = clone(v03.caseData);
+
+// --- Vòng 1 (29/12/2026): P1-03, P1-06 tên ĐD tự nhập, P1-07 Rh, caseData ---
+caseData.bloodBag.rhAssumed = false;
+caseData.bloodBag.note = 'Nhóm A, Rh D+ khớp card test hư cấu 4 giếng (Anti-A +, Anti-B −, Anti-D +, Control −).';
+caseData.nurse.note = 'Tên điều dưỡng lấy từ ô nhập P1-06 cho nhãn túi máu và thẻ test P1-07; “Ngô Thị D” là mặc định gợi ý cho các mục trước P1-06 (cover/hồ sơ/AIDET giữ tĩnh).';
+Object.assign(caseData.labTest, {
+  type: 'Định nhóm máu ABO & Rh tại giường',
+  imageAlt: 'Card test nhóm máu hư cấu của Trịnh Văn B – 1984 gồm 4 giếng: Anti-A có ngưng kết, Anti-B không ngưng kết, Anti-D có ngưng kết, Control không ngưng kết',
+  methodNote: 'Anti-A (+ ngưng kết), Anti-B (−), Anti-D (+ ngưng kết), Control (−)',
+  rhQuestion: 'Kết quả Rh từ giếng Anti-D là gì?',
+  rhOptions: [
+    { id: 'D+', text: 'Rh D+' },
+    { id: 'D-', text: 'Rh D−' }
+  ],
+  correctRhId: 'D+',
+  positiveWells: ['A', 'D'],
+  explanation: 'Anti-A có ngưng kết (+), Anti-B không ngưng kết (−), Control (−) → nhóm A. Anti-D có ngưng kết (+) → Rh D+.',
+  rhNote: 'Đọc kết hợp ABO + Rh: Anti-D (+) → Rh D+; Anti-D (−) → Rh D−. Kết quả card: Nhóm A, Rh D+.',
+  redrawDecision: 'R8a – vẽ card hư cấu; không dùng ảnh gốc có chữ “NG. V. HƯNG – 1942”. Bản 29/12/2026 thêm giếng Anti-D và panel cách đọc Rh D+ / Rh D−.'
+});
+const p103 = challenge1.steps[2];
+p103.questions[5].label = '“Ông có phải ông Trịnh Văn C không ạ?”';
+p103.confirmOptions[1].label = 'Trịnh Văn C';
+const p106 = challenge1.steps[5];
+p106.text = 'Ghi lên túi máu: họ tên + năm sinh, giờ truyền máu, số giọt, tên điều dưỡng thực hiện (tự nhập)';
+p106.hint = 'Nhãn túi máu cần đủ: họ tên và năm sinh, giờ truyền máu, số giọt, tên điều dưỡng thực hiện (nhập tự do, bắt buộc, tối đa 60 ký tự).';
+p106.fields[3] = {
+  id: 'nurse',
+  label: 'Tên điều dưỡng thực hiện',
+  type: 'text',
+  placeholder: 'VD: Ngô Thị D',
+  maxLength: 60,
+  validate: { kind: 'required', message: 'Vui lòng nhập tên điều dưỡng thực hiện.' }
+};
+p106.preview = 'Trịnh Văn B – 1984 · 09:00 · 20 giọt/phút · [tên điều dưỡng]';
+p106.yellowRule.message = 'Thông tin ghi lên túi máu còn thiếu hoặc chưa đúng. Cần đủ: họ tên + năm sinh, giờ truyền máu, số giọt, tên điều dưỡng thực hiện (không để trống).';
+const p107 = challenge1.steps[6];
+Object.assign(p107, {
+  title: 'Đọc kết quả test nhóm máu ABO & Rh',
+  text: 'Đọc kết quả test nhóm máu trên card hư cấu 4 giếng (Anti-A, Anti-B, Anti-D, Control): đọc kết hợp ABO + Rh — đúng pass, sai cờ đỏ',
+  goal: 'Quan sát card test 4 giếng (Anti-A +, Anti-B −, Anti-D +, Control −), chọn nhóm máu ABO và kết luận Rh.',
+  hint: 'Ngưng kết ở Anti-A (+) và Anti-D (+), không ngưng kết ở Anti-B (−) và Control (−) → nhóm máu nào, Rh gì?',
+  explanation: 'Anti-A có ngưng kết (+), Anti-B không ngưng kết (−), Control (−) → nhóm A. Anti-D có ngưng kết (+) → Rh D+.',
+  imageAlt: 'Card test nhóm máu hư cấu của Trịnh Văn B – 1984 gồm 4 giếng: Anti-A có ngưng kết, Anti-B không ngưng kết, Anti-D có ngưng kết, Control không ngưng kết',
+  rhQuestion: 'Kết quả Rh từ giếng Anti-D là gì?',
+  rhOptions: [
+    { id: 'D+', text: 'Rh D+' },
+    { id: 'D-', text: 'Rh D−' }
+  ],
+  correctRhId: 'D+',
+  rhNote: 'Đọc kết hợp ABO + Rh: Anti-D (+) → Rh D+; Anti-D (−) → Rh D−. Kết quả card: Nhóm A, Rh D+.'
+});
+p107.labels.needChoice = 'Hãy chọn 1 trong 4 đáp án nhóm máu.';
+p107.labels.needRh = 'Hãy chọn kết quả Rh (Anti-D).';
+p107.redRules.R07 = 'Bạn chọn sai kết quả test nhóm máu ({chosen}). Card test cho thấy Anti-A (+ ngưng kết), Anti-B (−), Anti-D (+ ngưng kết), Control (−) → kết quả đúng là Nhóm A, Rh D+.';
+challenge1.evidence[6].lines = [
+  'Anti-A (+ ngưng kết) · Anti-B (−)',
+  'Anti-D (+ ngưng kết) · Control (−)',
+  'Kết luận: nhóm A · Rh D+'
+];
+
 const vitals = {
   status: '[ĐX] mặc định M2 – chờ Gói 2 (C8, K1–K8) xác nhận',
   baseline: {
@@ -92,19 +153,23 @@ const newFlags = [
   { id: 'R19', kind: 'red', stepId: 'T23', short: 'Bỏ kim sai hộp/ghi hồ sơ thiếu-sai', message: 'Thu dọn, phân loại rác sai (kim không vào hộp vật sắc nhọn), không rửa tay hoặc ghi phiếu theo dõi thiếu/sai.' }
 ];
 newFlags.forEach((f) => flagCatalog.push(f));
+const fR07 = flagCatalog.find((f) => f.id === 'R07');
+if (fR07) fR07.message = 'Chọn sai kết quả test nhóm máu ABO hoặc Rh (card 4 giếng: Anti-A +, Anti-B −, Anti-D +, Control − → Nhóm A, Rh D+).';
+const fY07 = flagCatalog.find((f) => f.id === 'Y07');
+if (fY07) fY07.fixHint = 'Đặt nhiệt kế đúng vị trí, giữ đủ 2 phút và đọc 37,0 °C.';
 
 // ---------------------------------------------------------------------------
-// 2. Chấm điểm v0.4 [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54
+// 2. Chấm điểm v0.4 [ĐX]: P1 8 + P2 4 + P3 18 + P4 23 = 53
 // ---------------------------------------------------------------------------
 const scoring = clone(v03.scoring);
 scoring.maxPointsP2 = 4;
-scoring.maxPointsP3 = 19;
+scoring.maxPointsP3 = 18;
 scoring.maxPointsP4 = 23;
-scoring.maxPointsTotal = 54;
+scoring.maxPointsTotal = 53;
 scoring.breakdown = [
   { id: 'P1', label: 'Chặng 1 – Nhận định & 5 đúng', maxPoints: 8, rule: '8 bước × 1 điểm [ĐX]; trừ 1 điểm/cờ vàng.' },
   { id: 'P2', label: 'Chặng 2 – Sinh hiệu', maxPoints: 4, rule: 'P2-01, P2-02, P2-03, P2-05 × 1 điểm; P2-04 tùy chọn 0 điểm [ĐX].' },
-  { id: 'P3', label: 'Chặng 3 – Soạn mâm dụng cụ', maxPoints: 19, rule: '18 dụng cụ thật × 1 điểm + 1 điểm vệ sinh (khẩu trang, rửa tay) [ĐX]; thiếu dụng cụ → 0 điểm dụng cụ đó (trừ động).' },
+  { id: 'P3', label: 'Chặng 3 – Soạn mâm dụng cụ', maxPoints: 18, rule: '17 dụng cụ thật × 1 điểm + 1 điểm vệ sinh (khẩu trang, rửa tay) [ĐX]; thiếu dụng cụ → 0 điểm dụng cụ đó (trừ động).' },
   { id: 'P4', label: 'Chặng 4 – Kỹ thuật truyền máu', maxPoints: 23, rule: '23 bước × 1 điểm [ĐX]; cờ đỏ không trừ điểm nhưng cuối màn RỚT.' }
 ];
 scoring.scoreFormula = 'score = max(0, maxPoints − Σ cờ vàng − số dụng cụ thiếu trong mâm); ratio = score / maxPoints. P3 chỉ trừ dụng cụ thiếu sau khi đã chốt mâm (P3-03).';
@@ -112,39 +177,57 @@ scoring.notes = [
   'Cờ vàng: đã sửa → bỏ cờ, ghi −1 điểm; chưa sửa → giữ cờ, cuối màn vẫn −1 điểm/cờ.',
   'Cờ đỏ: cảnh báo nêu lỗi cụ thể, không trừ điểm, không có cơ hội sửa, cuối màn có ≥1 cờ đỏ → RỚT.',
   'Thiếu dụng cụ trong mâm: 0 điểm cho dụng cụ đó (trừ động khi chốt mâm) + chặn bước Chặng 4 cần dụng cụ; quay lại Chặng 3 lấy bổ sung.',
-  '[ĐX] Tổng điểm tối đa 54 (8+4+19+23) → ngưỡng 80% = 43,2 điểm: 10 cờ vàng còn 44/54 (81%) ĐẠT; 11 cờ vàng còn 43/54 (79,6%) RỚT. Chờ chủ dự án cân chỉnh khi chơi thử (TUNE-1, C1–C5).',
+  '[ĐX] Tổng điểm tối đa 53 (8+4+18+23) → ngưỡng 80% = 42,4 điểm: 10 cờ vàng còn 43/53 (81,1%) ĐẠT; 11 cờ vàng còn 42/53 (79,2%) RỚT. Chờ chủ dự án cân chỉnh khi chơi thử (TUNE-1, C1–C5).',
   'Mục tùy chọn: P2-04 không tính điểm/không trừ điểm [ĐX]; T21 vẫn tính 1 điểm trong 23 bước, bỏ qua → cờ vàng Y19 [ĐX]; D10 gối kê tay vẫn tính 1 điểm dụng cụ nhưng không chặn bước T08 [ĐX].',
-  'Số liệu (1 điểm/mục, −1/cờ vàng, 80%, tổng 54 điểm) là [ĐX] tạm tính – xem NPSim_QuyTac_CoVaChamDiem_v0.1.md §7.'
+  'Số liệu (1 điểm/mục, −1/cờ vàng, 80%, tổng 53 điểm) là [ĐX] tạm tính – xem NPSim_QuyTac_CoVaChamDiem_v0.1.md §7.'
 ];
 scoring.placeholder = false;
 scoring.status = '[ĐX] mặc định M2/M3 – chờ chủ dự án cân chỉnh khi chơi thử';
 
 // ---------------------------------------------------------------------------
-// 3. Mâm dụng cụ Chặng 3: 18 dụng cụ thật + 6 đồ nhiễu [ĐX]
+// 3. Mâm dụng cụ Chặng 3: 17 dụng cụ thật + 6 đồ nhiễu [ĐX]
+//    4 vùng kéo-thả; bỏ D12 (bồn hạt đậu là thiết bị có sẵn); D08 đeo sẵn trên tay
 // ---------------------------------------------------------------------------
 const tray = clone(v03.tray);
-tray.status = '[ĐX] – danh mục PDF giữ nguyên; đồ nhiễu & chính sách đặt nhầm là mặc định M2';
+tray.status = '[ĐX] – danh mục PDF đã bỏ D12 bồn hạt đậu theo xác nhận 29/12/2026; phân 4 vùng Chặng 3 + D08 đeo sẵn trên tay, vẫn tính 1 điểm.';
 tray.zones = [
-  { id: 'trong-khan-vo-khuan', label: 'Trong khăn – vô khuẩn', hint: '5 dụng cụ vô khuẩn (D01–D05)' },
-  { id: 'ngoai-khan-sach', label: 'Ngoài khăn – sạch', hint: '13 dụng cụ sạch (D06–D18)' },
-  { id: 'khong-lay', label: 'Không lấy (đồ nhiễu)', hint: 'Dụng cụ không thuộc bảng kiểm – 6 món' }
+  { id: 'trong-mam', label: 'Trong mâm (vô khuẩn)', hint: '4 dụng cụ vô khuẩn (D01–D04)' },
+  { id: 'ngoai-mam', label: 'Ngoài mâm (trên xe)', hint: '8 dụng cụ sạch (D05, D06, D09–D11, D13, D14, D16)' },
+  { id: 'ngoai-xe', label: 'Ngoài xe', hint: 'D07 máy đo HA + cây đo nhiệt độ · D15 trụ treo · D17 hộp vật sắc nhọn · D18 túi rác' },
+  { id: 'do-nhieu', label: 'Đồ nhiễu (không lấy)', hint: '6 món không thuộc bảng kiểm (X01–X06)' }
 ];
-tray.misplacePolicy = '[ĐX] Đặt dụng cụ vô khuẩn sang vùng sạch hoặc ngược lại: nhắc nhở, không trừ điểm, không ghi cờ – người chơi xếp lại (chờ Gói 3 – T4/Q8 xác nhận).';
-tray.scoringPolicy = '[ĐX] Đúng dụng cụ, đúng vùng, đủ số lượng → +1 điểm/dụng cụ; thiếu dụng cụ → 0 điểm dụng cụ đó + chặn bước dùng dụng cụ; lấy đồ nhiễu → 0 điểm, tự xếp vào Không lấy kèm nhắc nhở; D14 băng keo cần đủ 3 miếng.';
-tray.distractorPolicy = '[ĐX] Chọn đồ nhiễu ở bất kỳ vùng nào → hệ thống tự xếp vào “Không lấy” kèm nhắc nhở, không trừ điểm.';
+tray.misplacePolicy = '[ĐX] Đặt sai vùng: cảnh báo, không trừ điểm, không ghi cờ – trả thẻ về kệ để xếp lại. Đồ nhiễu phải được kéo/chọn vào vùng “Đồ nhiễu (không lấy)” – không tự động loại khi thả vùng khác.';
+tray.scoringPolicy = '[ĐX] Đúng dụng cụ, đúng vùng, đủ số lượng → +1 điểm/dụng cụ; D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, +1 điểm); thiếu dụng cụ → 0 điểm dụng cụ đó + chặn bước dùng dụng cụ; đồ nhiễu vào vùng “Đồ nhiễu” → 0 điểm; D14 băng keo cần đủ 3 miếng.';
+tray.distractorPolicy = '[ĐX] Đồ nhiễu (X01–X06) chỉ được xếp vào vùng “Đồ nhiễu (không lấy)”: thả/chọn sai vùng sẽ bị cảnh báo và trả về kệ, không tự động loại.';
 const trayIcons = {
   D01: 'gauze', D02: 'syringe', D03: 'cotton', D04: 'tubing', D05: 'forceps',
   D06: 'kit', D07: 'bp', D08: 'clock', D09: 'tourniquet', D10: 'pillow', D11: 'paper',
-  D12: 'basin', D13: 'glove', D14: 'tape', D15: 'pole', D16: 'handrub', D17: 'sharps', D18: 'trash'
+  D13: 'glove', D14: 'tape', D15: 'pole', D16: 'handrub', D17: 'sharps', D18: 'trash'
 };
+const trayZones = {
+  D01: 'trong-mam', D02: 'trong-mam', D03: 'trong-mam', D04: 'trong-mam',
+  D05: 'ngoai-mam', D06: 'ngoai-mam', D07: 'ngoai-xe', D08: 'tren-tay',
+  D09: 'ngoai-mam', D10: 'ngoai-mam', D11: 'ngoai-mam', D13: 'ngoai-mam',
+  D14: 'ngoai-mam', D15: 'ngoai-xe', D16: 'ngoai-mam', D17: 'ngoai-xe', D18: 'ngoai-xe'
+};
+const trayPickStep = {
+  P3_02: ['D01', 'D02', 'D03', 'D04', 'D05']
+};
+tray.items = tray.items.filter((it) => it.id !== 'D12');
 tray.items.forEach((it) => {
+  it.zone = trayZones[it.id] || it.zone;
   it.icon = trayIcons[it.id] || 'tool';
   delete it.image;
   it.sourceStatus = 'PDF BK-1 bước 4–5';
+  if (it.id === 'D08') {
+    it.carried = true;
+    it.auto = true;
+    it.note = 'Đeo sẵn trên tay điều dưỡng – không cần lấy trong mâm/xe; vẫn tính 1 điểm dụng cụ. Vùng “tren-tay” là vùng ảo ngoài tray.zones (carried/auto).';
+  }
+  if (!it.carried) it.pickStep = trayPickStep.P3_02.includes(it.id) ? 'P3-02' : 'P3-03';
   if (it.id === 'D10') { it.optional = true; it.note = 'Mục tùy chọn “nếu cần”: vẫn tính 1 điểm dụng cụ nhưng không chặn T08 [ĐX] – chờ Gói 3 (Q8/T3).'; }
-  if (it.id === 'D14') { it.note = 'Cần bấm thêm đủ 3 miếng mới tính là đã lấy (minQty = 3).'; }
+  if (it.id === 'D14') { it.note = 'Cần kéo/chọn 3 lần (đủ 3 miếng) mới tính là đã lấy (minQty = 3).'; }
   if (it.id === 'D18') { it.note = '[ĐX] Q8: dùng 1 túi gộp rác y tế/sinh hoạt; chờ chủ dự án chốt 1 hay 2 túi.'; }
-  if (it.id === 'D12') { it.note = 'Dùng cho bước 7 – đuổi khí vào bồn hạt đậu có dung dịch khử khuẩn.'; }
 });
 const distractors = [
   { id: 'X01', text: 'Túi chườm nóng', icon: 'heat', note: 'Đồ nhiễu hư cấu – không thuộc danh mục soạn mâm truyền máu [ĐX].' },
@@ -156,11 +239,11 @@ const distractors = [
 ];
 distractors.forEach((d) => {
   tray.items.push({
-    id: d.id, text: d.text, zone: 'khong-lay', minQty: 1, points: 0,
-    distractor: true, icon: d.icon, note: d.note, sourceStatus: '[ĐX] đồ nhiễu M2'
+    id: d.id, text: d.text, zone: 'do-nhieu', minQty: 1, points: 0,
+    distractor: true, icon: d.icon, note: d.note, sourceStatus: '[ĐX] đồ nhiễu M2', pickStep: 'P3-03'
   });
 });
-tray.counts = { real: 18, aseptic: 5, clean: 13, distractors: 6, total: 24, minQtyNotes: 'D14 cần 3 miếng; D10 tùy chọn [ĐX]' };
+tray.counts = { real: 17, aseptic: 4, clean: 8, outsideCart: 4, carried: 1, distractors: 6, total: 23, minQtyNotes: 'D14 cần 3 miếng; D10 tùy chọn [ĐX]; D08 đeo sẵn (auto)' };
 
 // ---------------------------------------------------------------------------
 // 4. CHẶNG 2 – Sinh hiệu (P2-01..P2-05) [ĐX] chờ Gói 2
@@ -251,13 +334,13 @@ const challenge2 = {
     {
       id: 'P2-03', order: 3, phase: 'P2', sourceRef: 'BK-2 bước 2; KS 2', template: 'measure-temp',
       title: 'Đo nhiệt độ', goal: 'Đặt nhiệt kế đúng vị trí, chờ đủ thời gian và đọc đúng kết quả nhiệt độ.',
-      hint: 'Đo nhiệt độ ở hõm nách: kẹp sát cánh tay, chờ 3–5 phút (hoặc đến khi có tiếng bíp) rồi đọc số. Sai → cờ vàng Y07, được sửa 1 lần.',
+      hint: 'Đo nhiệt độ ở hõm nách: kẹp sát cánh tay, giữ đủ 2 phút rồi đọc số. Sai → cờ vàng Y07, được sửa 1 lần.',
       points: 1, critical: false, aseptic: 'none', requiresToolIds: [], dependsOn: [], yellowId: 'Y07', wardTools: ['D07'],
       stages: [
         {
           id: 'site', label: 'Đặt nhiệt kế', prompt: 'Chọn cách đặt nhiệt kế đúng khi đo nhiệt độ cho ông B:',
           options: [
-            { id: 'axilla', text: 'Đặt nhiệt kế ở hõm nách, kẹp sát cánh tay, giữ 3–5 phút (hoặc đến khi có tiếng bíp)', correct: true },
+            { id: 'axilla', text: 'Đặt nhiệt kế ở hõm nách, kẹp sát cánh tay, giữ đủ 2 phút', correct: true },
             { id: 'quick', text: 'Đặt nhiệt kế vào hõm nách rồi rút ra đọc ngay', correct: false },
             { id: 'forehead-sweat', text: 'Đặt nhiệt kế lên trán người bệnh đang đổ mồ hôi', correct: false }
           ]
@@ -316,17 +399,19 @@ const challenge2 = {
 const challenge3 = {
   phaseId: 'P3',
   title: 'Soạn mâm dụng cụ',
-  subtitle: 'Mang khẩu trang, rửa tay · trải khăn · xếp dụng cụ vào 3 vùng',
+  subtitle: 'Mang khẩu trang, rửa tay · trải khăn · xếp dụng cụ vào 4 vùng',
   briefing: {
     heading: 'Chặng 3 – Soạn mâm dụng cụ',
-    intro: 'Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 18 dụng cụ thật vào đúng vùng (5 dụng cụ vô khuẩn trong khăn, 13 dụng cụ sạch ngoài khăn). Có 6 món đồ nhiễu không thuộc bảng kiểm – chọn sẽ tự xếp vào “Không lấy”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.',
+    intro: 'Bạn mang khẩu trang, rửa tay rồi trải khăn sạch và xếp 17 dụng cụ thật vào đúng vùng: 4 dụng cụ vô khuẩn trong mâm (D01–D04), 8 dụng cụ trên xe ngoài mâm (D05, D06, D09–D11, D13, D14, D16), 4 dụng cụ/máy ngoài xe (D07, D15, D17, D18); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng. Có 6 món đồ nhiễu (X01–X06) phải kéo vào vùng “Đồ nhiễu (không lấy)”. Thiếu dụng cụ sẽ chặn bước tương ứng ở Chặng 4 và bạn có thể quay lại lấy bổ sung.',
     facts: [
-      { label: 'Vùng 1', value: 'Trong khăn – vô khuẩn: D01–D05 (5 dụng cụ)' },
-      { label: 'Vùng 2', value: 'Ngoài khăn – sạch: D06–D18 (13 dụng cụ, D14 băng keo cần đủ 3 miếng)' },
-      { label: 'Vùng 3', value: 'Không lấy: 6 đồ nhiễu [ĐX]' },
-      { label: 'Phân bổ điểm [ĐX]', value: '18 dụng cụ × 1 điểm + 1 điểm vệ sinh = 19 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]' }
+      { label: 'Vùng 1', value: 'Trong mâm (vô khuẩn): D01–D04 (4 dụng cụ)' },
+      { label: 'Vùng 2', value: 'Ngoài mâm (trên xe): D05, D06, D09–D11, D13, D14, D16 (8 dụng cụ; D14 cần đủ 3 miếng)' },
+      { label: 'Vùng 3', value: 'Ngoài xe: D07, D15, D17, D18 (4 dụng cụ/máy)' },
+      { label: 'Vùng 4', value: 'Đồ nhiễu (không lấy): X01–X06 (6 món)' },
+      { label: 'Trên tay', value: 'D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm)' },
+      { label: 'Phân bổ điểm [ĐX]', value: '17 dụng cụ × 1 điểm + 1 điểm vệ sinh = 18 điểm; đặt nhầm vùng chỉ nhắc nhở, không trừ điểm [ĐX]' }
     ],
-    note: 'Đặt dụng cụ nhầm vùng: chỉ nhắc nhở, không trừ điểm [ĐX] (chờ Gói 3 – T4 xác nhận). Bỏ khẩu trang/rửa tay → cờ đỏ R08.'
+    note: 'Đặt dụng cụ nhầm vùng hoặc thả đồ nhiễu sai vùng: chỉ nhắc nhở, trả thẻ về kệ, không trừ điểm [ĐX]. Bỏ khẩu trang/rửa tay → cờ đỏ R08.'
   },
   steps: [
     {
@@ -344,21 +429,22 @@ const challenge3 = {
     },
     {
       id: 'P3-02', order: 2, phase: 'P3', sourceRef: 'BK-1 bước 4', template: 'tray-sort', stage: 'P3-02',
-      title: 'Trải khăn sạch, soạn dụng cụ vô khuẩn trong khăn', goal: 'Trải khăn sạch và xếp đủ 5 dụng cụ vô khuẩn (D01–D05) vào vùng “Trong khăn – vô khuẩn”.',
-      hint: 'Bấm chọn dụng cụ trên kệ rồi bấm vào vùng phù hợp. Đặt nhầm vùng chỉ bị nhắc nhở, không trừ điểm [ĐX]. Đủ 5 dụng cụ vô khuẩn trong khăn mới sang bước 3.',
+      title: 'Trải khăn sạch, soạn dụng cụ vô khuẩn trong mâm', goal: 'Trải khăn sạch, xếp 4 dụng cụ vô khuẩn (D01–D04) vào vùng “Trong mâm (vô khuẩn)” và D05 bình kềm vào vùng “Ngoài mâm (trên xe)”.',
+      hint: 'Kéo thẻ từ kệ vào vùng (hoặc chọn thẻ rồi bấm vùng). Đặt nhầm vùng chỉ bị nhắc nhở, không trừ điểm [ĐX]. Đủ D01–D04 trong mâm + D05 ngoài mâm mới sang bước 3.',
       points: 0, critical: false, aseptic: 'none', requiresToolIds: [], dependsOn: ['P3-01'],
-      requireZone: 'trong-khan-vo-khuan', requiredIds: ['D01', 'D02', 'D03', 'D04', 'D05'],
-      cta: 'Tiếp: Soạn dụng cụ ngoài khăn →',
-      feedbackDone: 'Đã trải khăn sạch và soạn đủ 5 dụng cụ vô khuẩn trong khăn ✓'
+      requiredIds: ['D01', 'D02', 'D03', 'D04', 'D05'],
+      cta: 'Tiếp: Soạn dụng cụ còn lại →',
+      feedbackDone: 'Đã trải khăn sạch, xếp D01–D04 vào trong mâm và D05 ra ngoài mâm ✓'
     },
     {
       id: 'P3-03', order: 3, phase: 'P3', sourceRef: 'BK-1 bước 5', template: 'tray-sort', stage: 'P3-03',
-      title: 'Soạn dụng cụ sạch ngoài khăn', goal: 'Xếp 13 dụng cụ sạch (D06–D18) vào vùng “Ngoài khăn – sạch” và loại bỏ đồ nhiễu vào “Không lấy”.',
-      hint: 'D14 băng keo cần bấm thêm đủ 3 miếng. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm dụng cụ [ĐX]. Đồ nhiễu tự vào “Không lấy”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.',
+      title: 'Soạn dụng cụ sạch còn lại & loại đồ nhiễu', goal: 'Xếp 7 dụng cụ còn lại vào “Ngoài mâm (trên xe)”, 4 dụng cụ/máy vào “Ngoài xe” và 6 đồ nhiễu vào “Đồ nhiễu (không lấy)”.',
+      hint: 'Kéo thẻ vào vùng hoặc chọn thẻ rồi bấm vùng. D14 băng keo cần kéo 3 lần. D10 gối kê tay là mục “nếu cần” nhưng vẫn tính điểm [ĐX]. Đồ nhiễu chỉ xếp vào vùng “Đồ nhiễu (không lấy)”. Đủ dụng cụ rồi bấm “Hoàn tất soạn mâm”.',
       points: 0, critical: false, aseptic: 'none', requiresToolIds: [], dependsOn: ['P3-01'],
-      requireZone: 'ngoai-khan-sach', cta: 'Hoàn tất soạn mâm',
+      cta: 'Hoàn tất soạn mâm',
       returnCta: 'Hoàn tất & quay lại Chặng 4',
-      feedbackDone: 'Đã soạn mâm dụng cụ và chốt danh sách dụng cụ lấy được ✓'
+      feedbackDone: 'Đã soạn mâm dụng cụ và chốt danh sách dụng cụ lấy được ✓',
+      requiredIds: ['D06', 'D07', 'D09', 'D10', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18']
     }
   ]
 };
@@ -465,8 +551,8 @@ challenge4.steps.push(
   {
     id: 'T06', order: 6, phase: 'P4', sourceRef: 'BK-2 bước 6', template: 'drip-chamber',
     title: 'Treo túi máu lên trụ, cho máu vào ½ hoặc 2/3 bầu đếm giọt',
-    goal: 'Treo túi máu lên trụ (D15) và điều chỉnh mức máu trong bầu đếm giọt từ ½ đến ⅔.',
-    hint: 'Kéo thanh điều chỉnh mức máu trong bầu đếm giọt (50%–67%) rồi bấm “Treo túi & kiểm tra bầu đếm giọt”. Quá ít hoặc quá đầy → cờ vàng Y12, được sửa 1 lần.',
+    goal: 'Treo túi máu lên trụ (D15) và điều chỉnh mức máu trong bầu đếm giọt từ ½ đến ⅔ bằng thanh trượt dọc ngay cạnh bầu đếm giọt.',
+    hint: 'Kéo thanh trượt dọc ngay cạnh bầu đếm giọt (hoặc dùng phím mũi tên) cho mức máu vào vùng ½–⅔ (50%–67%) rồi bấm “Treo túi & kiểm tra bầu đếm giọt”. Quá ít hoặc quá đầy → cờ vàng Y12, được sửa 1 lần.',
     points: 1, critical: false, aseptic: 'none', requiresToolIds: ['D15', 'D04'], dependsOn: ['T05'], yellowId: 'Y12',
     minPct: 50, maxPct: 67, defaultPct: 0, submitLabel: 'Treo túi & kiểm tra bầu đếm giọt',
     feedbackDone: 'Đã treo túi máu lên trụ và cho máu vào bầu đếm giọt trong khoảng ½–⅔ ✓',
@@ -475,13 +561,14 @@ challenge4.steps.push(
   {
     id: 'T07', order: 7, phase: 'P4', sourceRef: 'BK-2 bước 7', template: 'procedure-order', flagKind: 'red', flagId: 'R11',
     title: 'Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn',
-    goal: 'Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu (D12) → khóa lại → che đầu dây an toàn.',
+    goal: 'Thực hiện đúng thứ tự: mở khóa → đuổi khí vào bồn hạt đậu → khóa lại → che đầu dây an toàn.',
     hint: 'Bấm các thao tác theo đúng thứ tự. Sai thứ tự hoặc để đầu dây hở/chạm bề mặt ngoài → cờ đỏ R11 (vi phạm vô khuẩn).',
-    points: 1, critical: true, aseptic: 'critical', requiresToolIds: ['D12', 'D04'], dependsOn: ['T05', 'T06'], redId: 'R11',
+    trayNote: 'Bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3).',
+    points: 1, critical: true, aseptic: 'critical', requiresToolIds: ['D04'], dependsOn: ['T05', 'T06'], redId: 'R11',
     prompt: 'Đuổi khí dây truyền – chọn thao tác kế tiếp đúng thứ tự:',
     sequence: [
       { id: 'open', label: 'Mở khóa dây truyền' },
-      { id: 'flush', label: 'Cho khí/dịch chảy vào bồn hạt đậu (D12) có dung dịch khử khuẩn đến khi hết bọt khí' },
+      { id: 'flush', label: 'Cho khí/dịch chảy vào bồn hạt đậu có dung dịch khử khuẩn đến khi hết bọt khí' },
       { id: 'close', label: 'Khóa dây truyền lại' },
       { id: 'cover', label: 'Che/chụp đầu dây truyền an toàn, không để hở' }
     ],
@@ -761,7 +848,7 @@ const home = {
   heading: 'Truyền máu an toàn – từ nhận định đến kết quả',
   intro: 'Bạn là điều dưỡng thực hiện truyền máu cho ông Trịnh Văn B (nam, 1984, phòng D.401, giường 3, BN-0003; nôn ra máu – xuất huyết tiêu hóa). Hành trình gồm 4 chặng: Nhận định & 5 đúng → Sinh hiệu → Soạn mâm dụng cụ → Kỹ thuật truyền máu, rồi chốt ở Chặng 5 – Kết quả. Mọi lỗi được ghi bằng cờ vàng (trừ điểm, được sửa 1 lần) hoặc cờ đỏ (lỗi điểm liệt, không trừ điểm nhưng cuối màn RỚT).',
   facts: clone(v03.challenge1.briefing.facts).concat([
-    { label: 'Tổng điểm tối đa', value: '54 điểm [ĐX] · P1 8 + P2 4 + P3 19 + P4 23' }
+    { label: 'Tổng điểm tối đa', value: '53 điểm [ĐX] · P1 8 + P2 4 + P3 18 + P4 23' }
   ]),
   flagLegend: clone(v03.challenge1.briefing.flagsIntro),
   startCta: 'Bắt đầu Chặng 1',
@@ -776,12 +863,12 @@ const result = {
     DAT: 'Không có cờ đỏ và tỉ lệ điểm đạt ngưỡng 80% [ĐX].',
     ROT: 'Có ít nhất 1 cờ đỏ hoặc tỉ lệ điểm dưới ngưỡng 80% [ĐX].'
   },
-  scoreNote: 'Điểm = 54 − cờ vàng (−1/cờ) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng bất kỳ cờ đỏ nào cũng làm RỚT.',
-  pendingNote: 'Toàn bộ số liệu sinh hiệu, y lệnh, ngưỡng, danh mục đồ nhiễu, tốc độ giọt và cách tính điểm (54 điểm, −1/cờ vàng, ngưỡng 80%) là [ĐX] đang chờ chủ dự án cân chỉnh khi chơi thử và chờ Gói 2 (C8, K1–K8, Q3, Q7) / Gói 3 (T1–T7, Q6, Q8–Q10).',
+  scoreNote: 'Điểm = 53 − cờ vàng (−1/cờ) − dụng cụ thiếu trong mâm [ĐX]. Cờ đỏ không trừ điểm nhưng bất kỳ cờ đỏ nào cũng làm RỚT.',
+  pendingNote: 'Toàn bộ số liệu sinh hiệu, y lệnh, ngưỡng, danh mục đồ nhiễu, tốc độ giọt và cách tính điểm (53 điểm, −1/cờ vàng, ngưỡng 80%) là [ĐX] đang chờ chủ dự án cân chỉnh khi chơi thử và chờ Gói 2 (C8, K1–K8, Q3, Q7) / Gói 3 (T1–T7, Q6, Q8–Q10).',
   reviewHints: {
     P1: 'Ôn lại quy tắc định danh (hỏi trực tiếp, ≥ 2 định danh), AIDET, đối chiếu phiếu truyền máu – y lệnh – túi máu, đọc test nhóm máu và Phiếu “5 đúng”.',
     P2: 'Ôn kỹ thuật đo huyết áp, đếm mạch 30 giây × 2, đo nhiệt độ đúng vị trí và ngưỡng sinh hiệu bình thường [ĐX].',
-    P3: 'Ôn danh mục soạn mâm 5 dụng cụ vô khuẩn trong khăn + 13 dụng cụ sạch ngoài khăn, nguyên tắc vô khuẩn và cách loại đồ nhiễu.',
+    P3: 'Ôn danh mục soạn mâm: 4 dụng cụ vô khuẩn trong mâm + 8 dụng cụ sạch ngoài mâm + 4 dụng cụ/máy ngoài xe (D08 đồng hồ kim giây đeo sẵn trên tay), nguyên tắc vô khuẩn và cách loại 6 đồ nhiễu.',
     P4: 'Ôn thứ tự 23 bước kỹ thuật truyền máu, các thao tác vô khuẩn (đầu nối, thân kim, sát khuẩn ≥ 5 cm, gạc vô khuẩn), theo dõi 15 phút đầu và ghi hồ sơ.'
   },
   reflections: [
@@ -800,26 +887,34 @@ flow.scoringRule = 'Cờ vàng = −1 điểm/cờ (sửa được 1 lần; đã
 
 const openItems = clone(v03.openItems);
 openItems.push(
-  { id: 'TUNE-4', topic: 'Chốt tổng điểm & ngưỡng v0.4', question: 'Tổng 54 điểm [ĐX] (P1 8 + P2 4 + P3 19 + P4 23), ngưỡng 80% = 43,2 → 44/54 ĐẠT; 10 cờ vàng còn 44/54 (ĐẠT), 11 cờ vàng còn 43/54 (RỚT). Có giữ không?', status: 'cho-ban-khi-choi-thu-M2-M3', ref: 'NPSim_QuyTac_CoVaChamDiem_v0.1.md §7' },
+  { id: 'TUNE-4', topic: 'Chốt tổng điểm & ngưỡng v0.4', question: 'Tổng 53 điểm [ĐX] (P1 8 + P2 4 + P3 18 + P4 23), ngưỡng 80% = 42,4 → 43/53 ĐẠT; 10 cờ vàng còn 43/53 (ĐẠT), 11 cờ vàng còn 42/53 (RỚT). Có giữ không?', status: 'cho-ban-khi-choi-thu-M2-M3', ref: 'NPSim_QuyTac_CoVaChamDiem_v0.1.md §7' },
   { id: 'GOI-2', topic: 'Gói 2 – sinh hiệu & ngưỡng (C8, K1–K8, Q3, Q7)', question: 'Bảng kiểm kỹ thuật đo huyết áp, cách đếm mạch/đo nhiệt độ, ngưỡng bình thường, baseline 110/70 · 86 · 37,0 °C, đo 1 lần rồi xác nhận ở T02.', status: 'cho-goi-2' },
   { id: 'GOI-3', topic: 'Gói 3 – Chặng 4 (T1–T7, Q6, Q8–Q10)', question: 'Nội dung dặn dò T21, nhánh T19 (Oehlecker/theo dõi 15 phút), rác 1 hay 2 túi, tốc độ y lệnh 20 giọt/phút, danh mục điểm liệt & mức cờ R09–R19/Y09–Y20.', status: 'cho-goi-3' },
   { id: 'DX-M2-M3', topic: 'Xác nhận mặc định [ĐX] của M2–M3', question: 'P2-04 0 điểm không trừ; T21 vẫn 1 điểm trong 23 bước (bỏ qua → Y19); D10 gối kê tay vẫn tính 1 điểm dụng cụ nhưng không chặn T08; đặt nhầm dụng cụ chỉ nhắc nhở, không trừ điểm; 6 món đồ nhiễu; D18 dùng 1 túi gộp; T19 chấp nhận cả 2 nhánh; T20 y lệnh 20 giọt/phút; R08 cho bỏ khẩu trang/rửa tay.', status: 'cho-chu-du-an-xac-nhan' }
 );
 
-const changelog = clone(v03.changelog).concat([
-  'v0.4 (M2/M3): thêm Chặng 2 – Sinh hiệu (P2-01..P2-05; baseline [ĐX] HA 110/70 mmHg · mạch 86 lần/phút · nhiệt độ 37,0 °C; ngưỡng 90/60–140/90 · 60–100 · 36,5–37,5 °C), Chặng 3 – Soạn mâm (P3-01..P3-03; 18 dụng cụ thật + 6 đồ nhiễu, 3 vùng), Chặng 4 – Kỹ thuật truyền máu (T01–T23) và Chặng 5 – Kết quả đầy đủ.',
+const baseChangelog = clone(v03.changelog);
+baseChangelog[3] = 'Test nhóm máu: ảnh thật → card hư cấu assets/lab/dinh-nhom-mau-card.svg (4 giếng: Anti-A, Anti-B, Anti-D, Control); đọc kết hợp ABO + Rh (ABO 4 đáp án + Rh D+/D−; sai → cờ đỏ R07).';
+baseChangelog[5] = 'Túi máu: nhóm O → nhóm A; Rh D+ khớp card test 4 giếng (Anti-D +); y lệnh 09:00 · 20 giọt/phút · 250 ml · BS. Lê Minh K; tên điều dưỡng nhập tự do ở P1-06 (mặc định gợi ý “Ngô Thị D” cho các mục trước P1-06).';
+const changelog = baseChangelog.concat([
+  'v0.4 (M2/M3): thêm Chặng 2 – Sinh hiệu (P2-01..P2-05; baseline [ĐX] HA 110/70 mmHg · mạch 86 lần/phút · nhiệt độ 37,0 °C; ngưỡng 90/60–140/90 · 60–100 · 36,5–37,5 °C), Chặng 3 – Soạn mâm (P3-01..P3-03; 18 dụng cụ thật + 6 đồ nhiễu, 3 vùng), Chặng 4 – Kỹ thuật truyền máu (T01–T23) và Chặng 5 – Kết quả đầy đủ. [Đã cập nhật ở mục 12–13: Chặng 3 còn 17 dụng cụ thật (bỏ D12), 4 vùng kéo-thả.]',
   'Danh mục cờ v0.4: 39 mã – 20 cờ vàng (Y01–Y20) + 19 cờ đỏ (R01–R19); Y05–Y08 & R08 cho Chặng 2–3, Y09–Y20 & R09–R19 cho Chặng 4.',
-  'Chấm điểm [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54 điểm; trừ động dụng cụ thiếu sau khi chốt mâm (P3-03); cờ đỏ 0 điểm trừ; ngưỡng 80%.',
+  'Chấm điểm [ĐX]: P1 8 + P2 4 + P3 19 + P4 23 = 54 điểm; trừ động dụng cụ thiếu sau khi chốt mâm (P3-03); cờ đỏ 0 điểm trừ; ngưỡng 80%. [Đã cập nhật ở mục 13: P3 18 điểm, tổng 53 điểm.]',
   'Dữ liệu P2–P4 legacy v0.2 (placeholder, “bà”, ảnh assets/tools/*.png chưa có) đã thay bằng cấu hình mới cho steps-m2.js/steps-m3.js; icon dụng cụ vẽ SVG nội tuyến hư cấu.',
-  'Chặng 2 đo 1 lần, T02 xác nhận baseline (Q7 [ĐX]); T19 chấp nhận 2 nhánh; T20 y lệnh 20 giọt/phút; D18 1 túi gộp (Q8 [ĐX]).'
+  'Chặng 2 đo 1 lần, T02 xác nhận baseline (Q7 [ĐX]); T19 chấp nhận 2 nhánh; T20 y lệnh 20 giọt/phút; D18 1 túi gộp (Q8 [ĐX]).',
+  'Cập nhật demo-crayon 29/12/2026: P1-07 thêm giếng Anti-D + câu hỏi Rh, đọc kết hợp ABO + Rh, tên điều dưỡng P1-06 hiển thị trên thẻ test; P1-06 đổi tên điều dưỡng sang ô nhập text bắt buộc (trim, tối đa 60 ký tự); P2-03 đổi “3–5 phút / chờ tiếng bíp” thành giữ đủ 2 phút; P1-03 bỏ chữ “câu dẫn dắt” khỏi 2 nhãn; Chặng 3 chia 4 vùng kéo-thả (Trong mâm / Ngoài mâm / Ngoài xe / Đồ nhiễu), D08 đeo sẵn trên tay, D12 [ĐX] xếp Ngoài xe – đã bỏ ở mục 13; T06 thanh trượt dọc ngang tầm bầu đếm giọt.',
+  'Cập nhật demo-crayon 29/12/2026 (vòng 2 – xác nhận của chủ dự án): bỏ D12 bồn hạt đậu khỏi danh mục Chặng 3 (còn 17 dụng cụ thật: 4 trong mâm, 8 ngoài mâm, 4 ngoài xe + D08 đeo sẵn trên tay); P3 còn 18 điểm, tổng 53 điểm; T07 vẫn mô tả thao tác đuổi khí vào bồn hạt đậu (thiết bị có sẵn) nhưng không còn yêu cầu D12 trong mâm.',
+  'Đồng bộ nguồn chuẩn & app 29/12/2026 (A+B): chốt logic game (bỏ D12, 17 dụng cụ thật, P3 18, tổng 53, ngưỡng 80% = 42,4 → 43/53 ĐẠT – 42/53 RỚT); T07 ghi chú bồn hạt đậu là thiết bị có sẵn, không thuộc mâm dụng cụ; D08 zone “tren-tay” là vùng ảo ngoài tray.zones; sửa phiên cũ còn maxPoints 54; breakdown trừ theo item.points; goFixTools chọn đúng P3-02/P3-03.'
 ]);
 const assumptions = [
   'Chặng 1 giữ nguyên nội dung Gói 1 + vòng 2 (25/12/2026) và 8 bước đã kiểm thử M1.',
   '4 dòng 2–5 của “5 đúng” vẫn là đề xuất [ĐX] (chip CHỜ DUYỆT) – R7 giữ giả định, chờ chuyên gia duyệt (Gói 3).',
   'M2/M3 dùng mặc định [ĐX] khi chưa có Gói 2 (C8, K1–K8, Q3, Q7) & Gói 3 (T1–T7, Q6, Q8–Q10): sinh hiệu baseline & ngưỡng; 6 đồ nhiễu; đặt nhầm dụng cụ chỉ nhắc nhở không trừ điểm; P2-04 0 điểm; T21 1 điểm (bỏ qua → Y19); D10 tính điểm nhưng không chặn T08; D18 1 túi gộp; T19 cho phép cả 2 nhánh; T20 20 giọt/phút; toàn bộ cờ Y05–Y20/R08–R19.',
   'Ảnh dụng cụ thật (assets/tools/*.png) chưa có → dùng icon SVG nội tuyến hư cấu cho mâm dụng cụ; không dùng ảnh thật.',
-  'Tổng điểm 54, −1/cờ vàng, 80% và các số liệu lâm sàng là [ĐX] tạm tính – sẽ cân chỉnh khi chủ dự án chơi thử.',
-  'P3 chỉ trừ dụng cụ thiếu sau khi chốt mâm ở P3-03; quay lại Chặng 3 lấy bổ sung sẽ được tính lại (trừ động).'
+  'Tổng điểm 53, −1/cờ vàng, 80% và các số liệu lâm sàng là [ĐX] tạm tính – sẽ cân chỉnh khi chủ dự án chơi thử.',
+  'P3 chỉ trừ dụng cụ thiếu sau khi chốt mâm ở P3-03; quay lại Chặng 3 lấy bổ sung sẽ được tính lại (trừ động).',
+  'Demo-crayon 29/12/2026 (vòng 2): D12 bồn hạt đậu đã bỏ khỏi danh mục Chặng 3 theo xác nhận của chủ dự án (còn 17 dụng cụ thật; T07 vẫn mô tả đuổi khí vào bồn hạt đậu nhưng không yêu cầu D12 trong mâm); D08 đồng hồ kim giây đeo sẵn trên tay điều dưỡng (auto, vẫn tính 1 điểm); T01 giữ nguyên 3 vùng Bắt buộc / Nên làm / Không làm.',
+  'T07: bồn hạt đậu có dung dịch khử khuẩn là thiết bị có sẵn tại khu vực thực hành, không thuộc mâm dụng cụ (Chặng 3); D08 có zone “tren-tay” là vùng ảo ngoài tray.zones (carried/auto, vẫn tính 1 điểm).'
 ];
 
 const interactions = clone(v03.interactions.filter((i) => !/^int-(p2|p3|step)/.test(i.id)));
@@ -835,11 +930,17 @@ const newItems = [];
   newItems.push(it);
 });
 const items = clone(v03.items.filter((i) => /^P1-/.test(i.id))).concat(newItems);
+{
+  const it06 = items.find((i) => i.id === 'P1-06');
+  if (it06) it06.text = p106.text;
+  const it07 = items.find((i) => i.id === 'P1-07');
+  if (it07) { it07.title = p107.title; it07.text = p107.text; }
+}
 
 const out = {
   schemaVersion: '0.4',
   version: '0.4',
-  updatedAt: '2026-12-26',
+  updatedAt: '2026-12-29',
   status: 'M2-M3-da-trien-khai-theo-DX',
   procedureId: v03.procedureId,
   title: 'Quy trình truyền máu – Dữ liệu nội dung v0.4 (Chặng 1–4 + Kết quả, mặc định [ĐX])',
