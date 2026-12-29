@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="389.5 349.5 1300 1300" width="512" height="512" role="img" aria-labelledby="icon-title icon-desc">
+  <title id="icon-title">NPSim — Bảng kiểm Truyền máu</title>
+  <desc id="icon-desc">Biểu tượng bảng kiểm y tế màu đỏ với hai mục đã đánh dấu và một trái tim.</desc>
+  <g fill="none" stroke="#e63a36" stroke-width="37.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bảng kiểm -->
+    <path d="M 1193 591 H 1334 A 50 50 0 0 1 1384 641 V 1134.5"/>
+    <path d="M 806 591 H 665 A 50 50 0 0 0 615 641 V 1483.5 A 50 50 0 0 0 665 1533.5 H 1155"/>
+    <!-- Kẹp trên -->
+    <path d="M 1093 547.5 H 1166.5 A 26.5 26.5 0 0 1 1193 574 V 675.5 A 26.5 26.5 0 0 1 1166.5 702 H 832.5 A 26.5 26.5 0 0 1 806 675.5 V 574 A 26.5 26.5 0 0 1 832.5 547.5 H 905 A 95 95 0 0 1 1093 547.5 Z"/>
+    <!-- Dòng 1 -->
+    <path d="M 774 896.8 L 800.5 923.3 L 858.5 864.8 M 925.7 891.5 H 1222.3"/>
+    <!-- Dòng 2 -->
+    <path d="M 774 1074.8 L 800.5 1101.3 L 858.5 1042.8 M 925.7 1071.5 H 1222.3"/>
+    <!-- Trái tim -->
+    <path d="M 1289.5 1528.25 C 1340 1490 1463.25 1398.5 1463.25 1313.5 C 1463.25 1286.75 1444 1221.75 1374 1221.75 C 1343.5 1221.75 1298 1244.75 1289.5 1274.25 C 1281 1244.75 1235.5 1221.75 1205 1221.75 C 1135 1221.75 1115.75 1286.75 1115.75 1313.5 C 1115.75 1398.5 1239 1490 1289.5 1528.25 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" preserveAspectRatio="none">
+  <linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#ed927b"/><stop offset=".33" stop-color="#ffcc91"/><stop offset=".58" stop-color="#fff0b0"/><stop offset="1" stop-color="#ecbe9c"/></linearGradient>
+  <rect width="500" height="500" fill="url(#sky)"/>
+</svg>

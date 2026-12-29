@@ -1,0 +1,886 @@
+{
+  "schemaVersion": "0.2-draft",
+  "procedureId": "truyen-mau",
+  "title": "Quy trình truyền máu – Dữ liệu nội dung nháp (theo cơ chế v0.2)",
+  "sourceDoc": "docs/references/BK TRUYỀN MÁU -2026.pdf",
+  "sourceSpec": "docs/NPSim_BK_TruyenMau_Checklist_Mechanic_v0.2.md",
+  "status": "draft-cho-chuyen-gia-duyet",
+  "disclaimer": "Tình huống và toàn bộ dữ liệu (người bệnh, nhóm máu, túi máu, sinh hiệu, y lệnh, kết quả xét nghiệm) là hư cấu/placeholder, chỉ dùng cho học tập. Không thay thế thực hành lâm sàng có giám sát.",
+  "assumptions": [
+    "Sinh hiệu được đo một lần ở Chặng 2 (P2) và lưu làm baseline; bước 2 của P4 dùng lại baseline (chỉ xác nhận/ghi nhận), tránh bắt người chơi đo lại 3 lần — chờ chủ dự án chốt (xem openQuestions #10).",
+    "Các mục [KS]/[ĐX] chưa có nội dung chính thức (5 đúng, ảnh kết quả xét nghiệm, sự kiện bất thường, ngưỡng sinh hiệu, y lệnh giọt/phút, mẫu ghi hồ sơ) đang để placeholder và được đánh dấu blockedUntilAnswered.",
+    "Thứ tự bước P4 bám đúng bảng kiểm kỹ thuật 23 bước; mục 21 (dặn dò, 'nếu được') để optional=true và không chặn mục 22."
+  ],
+  "caseData": {
+    "placeholder": true,
+    "patient": {
+      "name": "Lê Thị M. (hư cấu)",
+      "age": 52,
+      "sex": "nữ",
+      "bed": "3",
+      "room": "205",
+      "diagnosis": "Thiếu máu mức độ nặng sau xuất huyết tiêu hóa (hư cấu – chờ chuyên gia chốt)",
+      "wristband": "Lê Thị M. – 01/01/1974 (hư cấu)",
+      "idCode": "BN-0003 (hư cấu)"
+    },
+    "bloodBag": {
+      "id": "HC-0001 (hư cấu)",
+      "type": "Hồng cầu khối (hư cấu)",
+      "bloodGroup": "O (hư cấu)",
+      "rh": "D+ (hư cấu)",
+      "volumeMl": 250,
+      "expiry": "31/12/2026 (hư cấu)"
+    },
+    "order": {
+      "text": "Truyền 1 đơn vị hồng cầu khối HC-0001 (hư cấu); tốc độ theo y lệnh",
+      "orderDripRate": "{{order_drip_rate}} (placeholder – chờ chuyên gia chốt)",
+      "orderRateNote": "Chưa có giá trị giọt/phút chính thức; không tự bịa số lâm sàng."
+    },
+    "baselineVitals": {
+      "bloodPressure": "110/70 mmHg (placeholder)",
+      "pulse": "86 lần/phút (placeholder)",
+      "temperature": "37,0 °C (placeholder)",
+      "respiratoryRate": "18 lần/phút (placeholder)",
+      "spo2": "98% (placeholder)"
+    },
+    "bedsideTest": {
+      "type": "Phản ứng chéo tại giường / xét nghiệm nhóm máu tại giường (xem openQuestions #2)",
+      "resultImage": "assets/lab/bedside-test-result-placeholder.png",
+      "result": "Hòa hợp / phù hợp (placeholder – chờ ảnh kết quả thật)"
+    }
+  },
+  "phases": [
+    { "id": "P1", "name": "Nhận định & 5 đúng", "order": 1 },
+    { "id": "P2", "name": "Sinh hiệu", "order": 2 },
+    { "id": "P3", "name": "Soạn mâm dụng cụ", "order": 3 },
+    { "id": "P4", "name": "Kỹ thuật truyền máu", "order": 4 }
+  ],
+  "flow": {
+    "mode": "mot-luot",
+    "description": "Một lượt gồm 4 chặng chơi (P1→P2→P3→P4) rồi đến Chặng 5 – Kết quả (tính điểm, điểm liệt, vi phạm vô khuẩn, reflection).",
+    "scoringRule": "Cộng điểm hành động đúng theo item/tray; sai hoặc bỏ qua mục critical=true → RỚT; vi phạm aseptic='critical' → RỚT.",
+    "reuseBaselineAtStep": { "step": "T02", "from": "P2", "mode": "confirm-baseline" },
+    "trayConsequence": "Thiếu dụng cụ trong mâm → bước tương ứng bị chặn và báo 'Thiếu dụng cụ: …'; người chơi quay lại Chặng 3 để lấy."
+  },
+  "scene": {
+    "description": "Phòng bệnh nội trú 2D nhìn ngang: giường số 3 cạnh cửa sổ; xe dụng cụ 2 tầng bên phải; trụ treo bên trái giường; bồn rửa tay ở góc phòng; bồn hạt đậu trên xe dụng cụ; hộp vật sắc nhọn và túi rác gần cửa. Hình ảnh minh họa, không mô tả người bệnh thật.",
+    "targets": [
+      { "id": "patient", "label": "Người bệnh", "actions": ["ask", "observe", "measure", "examine", "perform"] },
+      { "id": "patient_arm", "label": "Cánh tay / vùng tiêm", "actions": ["observe", "examine", "perform"] },
+      { "id": "chart", "label": "Hồ sơ bệnh án & y lệnh", "actions": ["chart", "perform"] },
+      { "id": "blood_bag", "label": "Túi máu (nhãn hư cấu)", "actions": ["observe", "perform"] },
+      { "id": "iv_pole", "label": "Trụ treo", "actions": ["perform"] },
+      { "id": "drip_chamber", "label": "Bầu đếm giọt", "actions": ["observe", "perform"] },
+      { "id": "tubing", "label": "Bộ dây truyền máu", "actions": ["perform"] },
+      { "id": "tray", "label": "Xe dụng cụ / khay soạn mâm", "actions": ["perform"] },
+      { "id": "pea_basin", "label": "Bồn hạt đậu có dung dịch khử khuẩn", "actions": ["perform"] },
+      { "id": "sink", "label": "Bồn rửa tay", "actions": ["perform"] },
+      { "id": "waste_station", "label": "Hộp vật sắc nhọn + túi rác y tế/sinh hoạt", "actions": ["perform"] },
+      { "id": "lab_result", "label": "Ảnh kết quả xét nghiệm tại giường", "actions": ["chart", "observe"] }
+    ]
+  },
+  "items": [
+    {
+      "id": "P1-01", "sourceRef": "BK-2 bước 1; KS 1", "phase": "P1", "order": 1,
+      "text": "Xác định đúng người bệnh: hỏi mở (họ tên + năm sinh), đối chiếu vòng tay và hồ sơ; báo và giải thích việc sắp làm",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": [], "requiresTools": [], "interactionId": "int-p1-identify", "template": "dialogue",
+      "feedbackWrong": "Hỏi dẫn dắt hoặc thiếu 1 trong 2 thông tin định danh/chưa đối chiếu vòng tay – hồ sơ thì chưa xác định được người bệnh.",
+      "feedbackDone": "Đã xác định đúng người bệnh bằng hỏi mở + đối chiếu vòng tay/hồ sơ và giải thích việc sắp làm."
+    },
+    {
+      "id": "P1-02", "sourceRef": "BK-1 bước 1", "phase": "P1", "order": 2,
+      "text": "Kiểm tra phiếu truyền máu, y lệnh và túi máu",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": ["P1-01"], "requiresTools": [], "interactionId": "int-p1-check-docs", "template": "document-compare",
+      "feedbackWrong": "Lệch trường thông tin → chưa khớp, phải kiểm tra lại; nếu lệch thật phải chọn 'Dừng lại – báo bác sĩ'.",
+      "feedbackDone": "Đã đối chiếu phiếu truyền máu – y lệnh – nhãn túi máu: khớp họ tên, nhóm máu, mã túi, hạn dùng, thể tích, tốc độ y lệnh (dữ liệu hư cấu).",
+      "flags": ["placeholder"]
+    },
+    {
+      "id": "P1-03", "sourceRef": "BK-1 bước 2; KS 1", "phase": "P1", "order": 3,
+      "text": "Xem kết quả xét nghiệm tại giường: nhóm máu / phản ứng chéo → xác nhận nhóm máu, đối chiếu hồ sơ và nhãn túi máu",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": ["P1-01"], "requiresTools": [], "interactionId": "int-p1-lab-result", "template": "image-zoom-select",
+      "feedbackWrong": "Chọn sai ô phản ứng/kết luận hoặc không đối chiếu đủ 3 nơi (kết quả – hồ sơ – nhãn túi máu).",
+      "feedbackDone": "Đã đọc ảnh kết quả tại giường, chọn đúng kết luận và đối chiếu khớp hồ sơ + nhãn túi máu (ảnh placeholder).",
+      "flags": ["placeholder", "needsExpertReview", "blockedUntilAnswered"]
+    },
+    {
+      "id": "P1-04", "sourceRef": "KS 1", "phase": "P1", "order": 4,
+      "text": "Điền Phiếu đối chiếu '5 đúng' từ bằng chứng đã thu",
+      "kind": "form", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": ["P1-02", "P1-03"], "requiresTools": [], "interactionId": "int-p1-five-rights", "template": "evidence-form",
+      "feedbackWrong": "Dòng thiếu bằng chứng vẫn tối; xác nhận sai một ô 'đúng' bị đánh dấu lỗi (đề xuất: sai 5 đúng = điểm liệt).",
+      "feedbackDone": "Đã điền đủ 5 ô 'đúng' kèm bằng chứng từ ≥ 2 nguồn (nội dung 5 đúng đang chờ chủ dự án cung cấp).",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    },
+    {
+      "id": "P1-05", "sourceRef": "KS 1; [ĐX]", "phase": "P1", "order": 5,
+      "text": "Tình huống có điều kiện: khi phát hiện bất thường trong nhận định (lệch nhóm máu, thiếu thông tin…) → chọn 'Dừng lại – báo bác sĩ'",
+      "kind": "contingency", "conditional": true, "trigger": "abnormal-found", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": ["P1-02", "P1-03"], "requiresTools": [], "interactionId": "int-p1-abnormal", "template": "safety-decision",
+      "feedbackWrong": "Bấm 'vẫn tiếp tục truyền' khi có bất thường → lỗi nghiêm trọng (RỚT).",
+      "feedbackDone": "Đã chọn hành động an toàn: dừng lại và báo bác sĩ.",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    },
+    {
+      "id": "P2-01", "sourceRef": "BK-2 bước 2; KS 2", "phase": "P2", "order": 1,
+      "text": "Đo huyết áp (mini-game kỹ thuật đo huyết áp)",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": [], "requiresTools": ["D07"], "interactionId": "int-p2-bp", "template": "measure-bp",
+      "feedbackWrong": "Sai kỹ thuật đo (tư thế, quấn băng, vị trí, bơm/xả, đọc số…) → nhắc kỹ thuật, cho làm lại; bảng kiểm kỹ thuật đo HA đang chờ cung cấp.",
+      "feedbackDone": "Đã đo huyết áp: 110/70 mmHg (placeholder) và lưu vào baseline.",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    },
+    {
+      "id": "P2-02", "sourceRef": "BK-2 bước 2; KS 2", "phase": "P2", "order": 2,
+      "text": "Đếm mạch",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": [], "requiresTools": ["D08"], "interactionId": "int-p2-pulse", "template": "count-pulse",
+      "feedbackWrong": "Đếm lệch nhịp hoặc nhập sai kết quả → cho đếm lại.",
+      "feedbackDone": "Đã đếm mạch: 86 lần/phút (placeholder) và lưu vào baseline.",
+      "flags": ["placeholder"]
+    },
+    {
+      "id": "P2-03", "sourceRef": "BK-2 bước 2; KS 2", "phase": "P2", "order": 3,
+      "text": "Đo nhiệt độ",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": [], "requiresTools": ["D07"], "interactionId": "int-p2-temp", "template": "measure-temp",
+      "feedbackWrong": "Đặt nhiệt kế sai vị trí hoặc đọc/ghi sai số → nhắc và cho làm lại.",
+      "feedbackDone": "Đã đo nhiệt độ: 37,0 °C (placeholder) và lưu vào baseline.",
+      "flags": ["placeholder"]
+    },
+    {
+      "id": "P2-04", "sourceRef": "BK-2 bước 2", "phase": "P2", "order": 4,
+      "text": "Hỏi và hỗ trợ người bệnh tiêu tiểu (nếu được)",
+      "kind": "step", "optional": true, "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": [], "requiresTools": [], "interactionId": "int-p2-void", "template": "dialogue-action",
+      "feedbackWrong": "Bỏ qua hoàn toàn hoặc chỉ nói 'nằm yên' mà không hỏi nhu cầu tiểu tiện.",
+      "feedbackDone": "Đã hỏi và hỗ trợ người bệnh tiêu tiện trước khi truyền máu (mục tùy chọn 'nếu được').",
+      "flags": ["optional"]
+    },
+    {
+      "id": "P2-05", "sourceRef": "KS 2; [ĐX]", "phase": "P2", "order": 5,
+      "text": "Ghi sinh hiệu & so ngưỡng → lưu baseline cho bước 19",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["P2-01", "P2-02", "P2-03"], "requiresTools": [], "interactionId": "int-p2-record", "template": "vitals-form",
+      "feedbackWrong": "Chưa ghi giá trị đã đo hoặc ghi sai; giá trị bất thường phải hiện cờ và kích hoạt tình huống bất thường (nội dung chờ bổ sung).",
+      "feedbackDone": "Đã ghi sinh hiệu vào bảng và so ngưỡng; giá trị được lưu làm mốc so sánh ở bước 19.",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    },
+    {
+      "id": "P3-01", "sourceRef": "BK-1 bước 3", "phase": "P3", "order": 1,
+      "text": "Mang khẩu trang, rửa tay",
+      "kind": "step", "points": 1, "critical": false, "criticalNote": "Đề xuất RỚT hoặc trừ điểm – [HỎI]",
+      "aseptic": "critical",
+      "dependsOn": [], "requiresTools": [], "interactionId": "int-p3-hygiene", "template": "hygiene-step",
+      "feedbackWrong": "Bỏ qua bước mang khẩu trang/rửa tay trước khi soạn dụng cụ → ghi nhận vi phạm vô khuẩn (mức RỚT hoặc trừ điểm – chờ chốt).",
+      "feedbackDone": "Đã mang khẩu trang và rửa tay trước khi soạn dụng cụ vô khuẩn."
+    },
+    {
+      "id": "P3-02", "sourceRef": "BK-1 bước 4", "phase": "P3", "order": 2,
+      "text": "Trải khăn sạch, soạn dụng cụ vô khuẩn trong khăn (5 dòng dụng cụ)",
+      "kind": "tray-summary", "trayZone": "trong-khan-vo-khuan", "points": 0, "critical": false, "aseptic": "none",
+      "dependsOn": ["P3-01"], "requiresTools": [], "interactionId": null,
+      "feedbackWrong": "Còn thiếu dụng cụ vô khuẩn trong khăn; đặt nhầm dụng cụ vô khuẩn sang vùng sạch → [HỎI] RỚT hay trừ điểm.",
+      "feedbackDone": "Đã trải khăn sạch và soạn đủ 5 dòng dụng cụ vô khuẩn trong khăn."
+    },
+    {
+      "id": "P3-03", "sourceRef": "BK-1 bước 5", "phase": "P3", "order": 3,
+      "text": "Soạn dụng cụ sạch ngoài khăn (13 dòng dụng cụ)",
+      "kind": "tray-summary", "trayZone": "ngoai-khan-sach", "points": 0, "critical": false, "aseptic": "none",
+      "dependsOn": ["P3-01"], "requiresTools": [], "interactionId": null,
+      "feedbackWrong": "Còn thiếu dụng cụ sạch ngoài khăn; dụng cụ thiếu sẽ chặn bước sử dụng về sau.",
+      "feedbackDone": "Đã soạn đủ dụng cụ sạch ngoài khăn (trừ mục tùy chọn 'nếu cần' nếu chưa lấy)."
+    },
+    {
+      "id": "T01", "sourceRef": "BK-2 bước 1", "phase": "P4", "order": 1,
+      "text": "Chào hỏi, xác định đúng người bệnh, báo và giải thích việc sắp làm",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": [], "requiresTools": [], "interactionId": "int-step-01", "template": "dialogue",
+      "feedbackWrong": "Hỏi dẫn dắt; không giải thích; không đối chiếu vòng tay; chỉ hỏi 1 thông tin định danh.",
+      "feedbackDone": "Đã chào hỏi, xác định đúng người bệnh và giải thích việc sắp làm (củng cố lại bước nhận định)."
+    },
+    {
+      "id": "T02", "sourceRef": "BK-2 bước 2", "phase": "P4", "order": 2,
+      "text": "Đo huyết áp, đếm mạch, đo nhiệt độ, cho người bệnh tiêu tiểu (nếu được)",
+      "kind": "step", "reuseBaselineFrom": "P2", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T01"], "requiresTools": ["D07", "D08"], "interactionId": "int-step-02", "template": "confirm-baseline",
+      "feedbackWrong": "Bỏ qua bước kiểm tra sinh hiệu trước khi truyền hoặc không ghi nhận baseline đã có.",
+      "feedbackDone": "Đã xác nhận sinh hiệu baseline từ Chặng 2 (không bắt đo lại 3 lần) và ghi nhận vào bước 2.",
+      "note": "Mặc định dùng lại baseline Chặng 2; nếu chủ dự án muốn đo 2 lần thì đổi template thành 3 mini-game đo như P2 – chờ chốt (openQuestions #10)."
+    },
+    {
+      "id": "T03", "sourceRef": "BK-2 bước 3", "phase": "P4", "order": 3,
+      "text": "Để lộ vùng tiêm, xác định vị trí tiêm truyền (lưu ý chọn tĩnh mạch to, rõ, ít di động)",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T02"], "requiresTools": [], "interactionId": "int-step-03", "template": "select-spot",
+      "feedbackWrong": "Chọn mạch nhỏ/gần khớp/ngoằn ngoèo – cần tĩnh mạch to, rõ, ít di động.",
+      "feedbackDone": "Đã để lộ vùng tiêm và chọn vị trí tĩnh mạch to, rõ, ít di động."
+    },
+    {
+      "id": "T04", "sourceRef": "BK-2 bước 4", "phase": "P4", "order": 4,
+      "text": "Lắc đều túi máu nhẹ nhàng",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T03"], "requiresTools": [], "interactionId": "int-step-04", "template": "shake",
+      "feedbackWrong": "Không lắc hoặc lắc quá mạnh (nguy cơ vỡ hồng cầu) – chỉ lắc nhẹ nhàng.",
+      "feedbackDone": "Đã lắc đều túi máu nhẹ nhàng."
+    },
+    {
+      "id": "T05", "sourceRef": "BK-2 bước 5", "phase": "P4", "order": 5,
+      "text": "Cắm dây truyền máu vào túi máu",
+      "kind": "step", "points": 1, "critical": false, "criticalNote": "Có thể (vô khuẩn) – [HỎI]",
+      "aseptic": "critical",
+      "dependsOn": ["T04"], "requiresTools": ["D04"], "interactionId": "int-step-05", "template": "connect",
+      "feedbackWrong": "Chạm tay vào đầu nối/để đầu nối chạm bề mặt ngoài → vi phạm vô khuẩn (mức RỚT theo §7.1).",
+      "feedbackDone": "Đã cắm dây truyền máu vào túi máu đúng cổng, giữ vô khuẩn đầu nối."
+    },
+    {
+      "id": "T06", "sourceRef": "BK-2 bước 6", "phase": "P4", "order": 6,
+      "text": "Treo túi máu lên trụ, cho máu vào ½ hoặc 2/3 bầu đếm giọt",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T05"], "requiresTools": ["D15", "D04"], "interactionId": "int-step-06", "template": "hang-gauge",
+      "feedbackWrong": "Bóp quá đầy (>2/3) hoặc quá ít (<1/2) – cần trong khoảng ½ đến 2/3 bầu đếm giọt.",
+      "feedbackDone": "Đã treo túi máu lên trụ và cho máu vào 2/3 bầu đếm giọt (trong khoảng ½–2/3)."
+    },
+    {
+      "id": "T07", "sourceRef": "BK-2 bước 7", "phase": "P4", "order": 7,
+      "text": "Đuổi khí vào bồn hạt đậu có chứa dung dịch khử khuẩn, khóa lại, che chở đầu dây truyền an toàn",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "critical",
+      "dependsOn": ["T05", "T06"], "requiresTools": ["D12", "D04"], "interactionId": "int-step-07", "template": "procedure-order",
+      "feedbackWrong": "Để đầu dây hở/chạm bề mặt ngoài hoặc sai thứ tự xả khí → khóa → che đầu dây → vi phạm vô khuẩn.",
+      "feedbackDone": "Đã đuổi khí vào bồn hạt đậu, khóa lại và che đầu dây truyền an toàn."
+    },
+    {
+      "id": "T08", "sourceRef": "BK-2 bước 8", "phase": "P4", "order": 8,
+      "text": "Lót giấy và đặt gối kê tay dưới vùng tiêm (nếu cần)",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T07"], "requiresTools": ["D11"], "interactionId": "int-step-08", "template": "drag-drop",
+      "feedbackWrong": "Bỏ qua lót giấy/đặt gối kê tay khi cần.",
+      "feedbackDone": "Đã lót giấy và đặt gối kê tay dưới vùng tiêm."
+    },
+    {
+      "id": "T09", "sourceRef": "BK-2 bước 9", "phase": "P4", "order": 9,
+      "text": "Sát khuẩn tay. Mang găng sạch",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "critical",
+      "dependsOn": ["T08"], "requiresTools": ["D13", "D16"], "interactionId": "int-step-09", "template": "hygiene-step",
+      "feedbackWrong": "Mang găng trước rồi mới sát khuẩn tay → vi phạm vô khuẩn (RỚT).",
+      "feedbackDone": "Đã sát khuẩn tay rồi mang găng sạch đúng thứ tự."
+    },
+    {
+      "id": "T10", "sourceRef": "BK-2 bước 10", "phase": "P4", "order": 10,
+      "text": "Buộc garrot cách nơi tiêm 10–15 cm",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T09"], "requiresTools": ["D09"], "interactionId": "int-step-10", "template": "select-spot",
+      "feedbackWrong": "Đặt garrot quá gần (<10 cm) hoặc quá xa (>15 cm).",
+      "feedbackDone": "Đã buộc garrot cách nơi tiêm 12 cm (trong khoảng 10–15 cm)."
+    },
+    {
+      "id": "T11", "sourceRef": "BK-2 bước 11", "phase": "P4", "order": 11,
+      "text": "Sát khuẩn vùng tiêm rộng 5 cm",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "critical",
+      "dependsOn": ["T10"], "requiresTools": ["D03", "D05"], "interactionId": "int-step-11", "template": "swipe-circle",
+      "feedbackWrong": "Vùng sát khuẩn <5 cm; xoay ngược; chạm lại vùng đã sát khuẩn → vi phạm vô khuẩn (RỚT).",
+      "feedbackDone": "Đã sát khuẩn vùng tiêm rộng 5 cm theo vòng xoắn ốc từ trong ra ngoài."
+    },
+    {
+      "id": "T12", "sourceRef": "BK-2 bước 12", "phase": "P4", "order": 12,
+      "text": "Dùng bơm tiêm gắn kim truyền máu vào",
+      "kind": "step", "points": 1, "critical": false, "criticalNote": "Có thể (vô khuẩn) – [HỎI]",
+      "aseptic": "critical",
+      "dependsOn": ["T11"], "requiresTools": ["D02"], "interactionId": "int-step-12", "template": "connect",
+      "feedbackWrong": "Chạm thân kim khi gắn vào bơm tiêm → vi phạm vô khuẩn (RỚT).",
+      "feedbackDone": "Đã gắn kim truyền máu (18–21 G) vào bơm tiêm mà không chạm thân kim."
+    },
+    {
+      "id": "T13", "sourceRef": "BK-2 bước 13", "phase": "P4", "order": 13,
+      "text": "Căng da, để mặt vát kim lên trên, đâm kim qua da góc 30–40°, hạ góc tiêm xuống, luồn kim vào tĩnh mạch 2/3 chiều dài kim",
+      "kind": "step", "points": 1, "critical": true, "criticalNote": "Có (đề xuất) – [HỎI]",
+      "aseptic": "none",
+      "dependsOn": ["T12"], "requiresTools": ["D02"], "interactionId": "int-step-13", "template": "angle-mini-game",
+      "feedbackWrong": "Góc sai ngoài 30–40°; luồn nông/quá sâu (không đạt 2/3 chiều dài kim); quên căng da; để mặt vát sai hướng.",
+      "feedbackDone": "Đã thực hiện đúng trình tự mô phỏng: căng da → mặt vát kim lên trên → góc 35° (30–40°) → hạ góc → luồn kim 2/3 chiều dài.",
+      "note": "Chỉ mô phỏng nhận biết thao tác trên 2D, không thay thế thực hành lâm sàng; cần chuyên gia duyệt mô tả."
+    },
+    {
+      "id": "T14", "sourceRef": "BK-2 bước 14", "phase": "P4", "order": 14,
+      "text": "Lùi nòng, kiểm tra có máu, tháo garrot",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T13"], "requiresTools": ["D09", "D02"], "interactionId": "int-step-14", "template": "procedure-order",
+      "feedbackWrong": "Tháo garrot trước khi kiểm tra máu trở về.",
+      "feedbackDone": "Đã lùi nòng, thấy máu báo về trong bơm tiêm rồi tháo garrot đúng thứ tự."
+    },
+    {
+      "id": "T15", "sourceRef": "BK-2 bước 15", "phase": "P4", "order": 15,
+      "text": "Tháo bơm tiêm, lắp dây truyền máu vào kim an toàn",
+      "kind": "step", "points": 1, "critical": true, "criticalNote": "Có (vô khuẩn) – [HỎI]",
+      "aseptic": "critical",
+      "dependsOn": ["T14"], "requiresTools": ["D04", "D02"], "interactionId": "int-step-15", "template": "connect",
+      "feedbackWrong": "Chạm đầu nối/thân kim khi tháo bơm tiêm, lắp dây truyền → vi phạm vô khuẩn (RỚT).",
+      "feedbackDone": "Đã tháo bơm tiêm (giữ kim cố định), lắp dây truyền máu vào kim an toàn và thải bỏ bơm tiêm, kim đúng nơi."
+    },
+    {
+      "id": "T16", "sourceRef": "BK-2 bước 16", "phase": "P4", "order": 16,
+      "text": "Mở khóa cho máu chảy vào với tốc độ chậm",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T15"], "requiresTools": ["D04"], "interactionId": "int-step-16", "template": "toggle-rate",
+      "feedbackWrong": "Mở hết cỡ (nhanh) thay vì mở khóa ở mức chậm.",
+      "feedbackDone": "Đã mở khóa cho máu chảy vào chậm và quan sát giọt."
+    },
+    {
+      "id": "T17", "sourceRef": "BK-2 bước 17", "phase": "P4", "order": 17,
+      "text": "Cố định đốc kim, che thân kim bằng gạc vô khuẩn (băng keo cá nhân), cố định dây truyền an toàn",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "critical",
+      "dependsOn": ["T16"], "requiresTools": ["D01", "D14"], "interactionId": "int-step-17", "template": "drag-drop",
+      "feedbackWrong": "Che hở kim; dùng gạc không vô khuẩn; băng keo <3 miếng; không cố định dây truyền → vi phạm vô khuẩn (RỚT) nếu gạc không vô khuẩn.",
+      "feedbackDone": "Đã cố định đốc kim, che thân kim bằng gạc vô khuẩn (băng keo cá nhân) và cố định dây truyền an toàn."
+    },
+    {
+      "id": "T18", "sourceRef": "BK-2 bước 18", "phase": "P4", "order": 18,
+      "text": "Tháo găng tay",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "minor",
+      "asepticNote": "Không tháo găng đúng lúc/chạm vật không sạch khi mang găng: Trừ điểm hoặc RỚT – [HỎI]",
+      "dependsOn": ["T17"], "requiresTools": [], "interactionId": "int-step-18", "template": "hygiene-step",
+      "feedbackWrong": "Quên tháo găng hoặc tháo sai cách.",
+      "feedbackDone": "Đã tháo găng tay đúng cách."
+    },
+    {
+      "id": "T19", "sourceRef": "BK-2 bước 19", "phase": "P4", "order": 19,
+      "text": "Làm phản ứng sinh vật (Oehlecker) hoặc theo dõi tri giác, dấu sinh hiệu, dấu hiệu bất thường trong 15 phút đầu",
+      "sourceTextOriginal": "Làm phản ứng sinh vật ( Ochlecber): Chảy theo y lệnh khoảng 20ml máu; Chảy chậm lại 8-10 giọt/phút trong 5 phút; Chảy theo y lệnh khoảng 20ml máu; Chảy chậm lại 8-10 giọt/phút trong 5 phút; Hoặc theo dõi tri giác, dấu sinh hiệu, dấu hiệu bất thường ở người bệnh trong 15 phút đầu (tính từ bắt đầu truyền máu vào đến 15 phút)",
+      "kind": "step", "points": 1, "critical": true, "aseptic": "none",
+      "dependsOn": ["T18"], "requiresTools": ["D07", "D08"], "interactionId": "int-step-19", "template": "timed-monitor",
+      "feedbackWrong": "Bỏ qua theo dõi; bỏ lỡ dấu hiệu bất thường; không so với baseline → điểm liệt (an toàn).",
+      "feedbackDone": "Đã theo dõi phản ứng trong 15 phút đầu (hoặc nhánh Oehlecker), so sánh với baseline và ghi nhận không có bất thường (placeholder).",
+      "flags": ["placeholder", "needsExpertReview", "blockedUntilAnswered"]
+    },
+    {
+      "id": "T20", "sourceRef": "BK-2 bước 20", "phase": "P4", "order": 20,
+      "text": "Điều chỉnh giọt theo y lệnh",
+      "kind": "step", "points": 1, "critical": false, "criticalNote": "§6.2 liệt kê 'Điều chỉnh tốc độ giọt theo y lệnh' là ứng viên điểm liệt nhưng §5.2 ghi 'Không' – [HỎI]",
+      "aseptic": "none",
+      "dependsOn": ["T19"], "requiresTools": ["D04"], "interactionId": "int-step-20", "template": "adjust-rate",
+      "feedbackWrong": "Đặt tốc độ giọt sai so với y lệnh (giá trị y lệnh đang là placeholder).",
+      "feedbackDone": "Đã điều chỉnh tốc độ giọt khớp y lệnh {{order_drip_rate}} (placeholder).",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    },
+    {
+      "id": "T21", "sourceRef": "BK-2 bước 21", "phase": "P4", "order": 21,
+      "text": "Dặn dò người bệnh những điều cần thiết (nếu được)",
+      "kind": "step", "optional": true, "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T20"], "requiresTools": [], "interactionId": "int-step-21", "template": "dialogue",
+      "feedbackWrong": "Bỏ qua hoặc dặn dò thiếu dấu hiệu cần báo (mục tùy chọn 'nếu được' – không chặn bước 22).",
+      "feedbackDone": "Đã dặn dò người bệnh những điều cần thiết (báo dấu hiệu bất thường, không tự chỉnh tốc độ, gọi nhân viên khi cần).",
+      "flags": ["optional"]
+    },
+    {
+      "id": "T22", "sourceRef": "BK-2 bước 22", "phase": "P4", "order": 22,
+      "text": "Báo cho người bệnh biết việc đã xong, giúp người bệnh tiện nghi",
+      "kind": "step", "points": 1, "critical": false, "aseptic": "none",
+      "dependsOn": ["T20"], "requiresTools": [], "interactionId": "int-step-22", "template": "dialogue-action",
+      "feedbackWrong": "Bỏ qua việc thông báo/hỗ trợ người bệnh tiện nghi.",
+      "feedbackDone": "Đã báo cho người bệnh biết việc đã xong và giúp người bệnh được thoải mái, tiện nghi."
+    },
+    {
+      "id": "T23", "sourceRef": "BK-2 bước 23", "phase": "P4", "order": 23,
+      "text": "Thu dọn dụng cụ, rửa tay, ghi hồ sơ",
+      "kind": "step", "points": 1, "critical": false, "criticalNote": "Có thể (đề xuất: ghi hồ sơ + vật sắc nhọn) – [HỎI]",
+      "aseptic": "minor",
+      "dependsOn": ["T22"], "requiresTools": ["D17", "D18", "D16"], "interactionId": "int-step-23", "template": "cleanup-sequence",
+      "feedbackWrong": "Bỏ kim sai hộp; rửa tay không đúng; ghi sai/không ghi hồ sơ; không đối chiếu số liệu với baseline.",
+      "feedbackDone": "Đã phân loại rác đúng nơi (vật sắc nhọn → hộp đựng vật sắc nhọn; rác y tế/sinh hoạt đúng túi), rửa tay và ghi phiếu theo dõi từ số liệu đã đo.",
+      "flags": ["placeholder", "blockedUntilAnswered"]
+    }
+  ],
+  "tray": {
+    "zones": [
+      { "id": "trong-khan-vo-khuan", "label": "Trong khăn – vô khuẩn" },
+      { "id": "ngoai-khan-sach", "label": "Ngoài khăn – sạch" },
+      { "id": "khong-lay", "label": "Không lấy (dụng cụ không thuộc bảng kiểm / đồ nhiễu)" }
+    ],
+    "misplacePolicy": "Đặt dụng cụ vô khuẩn sang vùng sạch hoặc ngược lại: [HỎI] RỚT hay chỉ trừ điểm.",
+    "items": [
+      { "id": "D01", "text": "Gạc che kim (băng keo cá nhân)", "zone": "trong-khan-vo-khuan", "minQty": 1, "usedAtSteps": [17], "points": 1, "image": "assets/tools/gac-che-kim.png" },
+      { "id": "D02", "text": "Bơm tiêm, kim (cỡ 18–21 G)", "zone": "trong-khan-vo-khuan", "minQty": 1, "usedAtSteps": [12, 13, 14, 15], "points": 1, "image": "assets/tools/bom-tiem-kim.png" },
+      { "id": "D03", "text": "Hộp gòn vô khuẩn, chai dung dịch sát khuẩn (cồn 70°) hoặc alcohol pads", "zone": "trong-khan-vo-khuan", "minQty": 1, "usedAtSteps": [11], "points": 1, "image": "assets/tools/hop-gon-con70.png" },
+      { "id": "D04", "text": "Bộ dây truyền máu", "zone": "trong-khan-vo-khuan", "minQty": 1, "usedAtSteps": [5, 6, 7, 15, 16, 20], "points": 1, "image": "assets/tools/bo-day-truyen-mau.png" },
+      { "id": "D05", "text": "Bình kềm sát trùng da", "zone": "trong-khan-vo-khuan", "minQty": 1, "usedAtSteps": [11], "points": 1, "image": "assets/tools/binh-kem-sat-trung.png" },
+      { "id": "D06", "text": "Hộp thuốc chống sốc", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [], "usedFor": "xử trí phản ứng (tình huống bất thường, bổ sung sau)", "points": 1, "image": "assets/tools/hop-thuoc-chong-soc.png" },
+      { "id": "D07", "text": "Máy đo huyết áp, cây đo nhiệt độ", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [2, 19], "usedAtPhases": ["P2"], "points": 1, "image": "assets/tools/may-do-ha-nhiet-do.png" },
+      { "id": "D08", "text": "Đồng hồ có kim giây", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [2, 19], "usedAtPhases": ["P2"], "points": 1, "image": "assets/tools/dong-ho-kim-giay.png" },
+      { "id": "D09", "text": "Dây garrot", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [10, 14], "points": 1, "image": "assets/tools/day-garrot.png" },
+      { "id": "D10", "text": "Gối kê tay (nếu cần)", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [8], "optional": true, "note": "Nguồn ghi 'nếu cần' – [HỎI] có tính điểm không?", "points": 1, "image": "assets/tools/goi-ke-tay.png" },
+      { "id": "D11", "text": "Giấy lót tay", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [8], "points": 1, "image": "assets/tools/giay-lot-tay.png" },
+      { "id": "D12", "text": "Bồn hạt đậu có chứa dung dịch khử khuẩn", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [7], "points": 1, "image": "assets/tools/bon-hat-dau.png" },
+      { "id": "D13", "text": "Găng tay sạch", "zone": "ngoai-khan-sach", "minQty": 1, "unit": "đôi", "usedAtSteps": [9, 18], "points": 1, "image": "assets/tools/gang-tay-sach.png" },
+      { "id": "D14", "text": "Băng keo (ít nhất 3 miếng)", "zone": "ngoai-khan-sach", "minQty": 3, "usedAtSteps": [17], "points": 1, "image": "assets/tools/bang-keo.png" },
+      { "id": "D15", "text": "Trụ treo", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [6], "points": 1, "image": "assets/tools/tru-treo.png" },
+      { "id": "D16", "text": "Chai dung dịch sát khuẩn tay nhanh", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [9, 23], "points": 1, "image": "assets/tools/chai-sat-khuan-tay.png" },
+      { "id": "D17", "text": "Hộp đựng vật sắc nhọn", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [23], "usedFor": "thải bỏ kim/vật sắc nhọn", "points": 1, "image": "assets/tools/hop-vat-sac-nhon.png" },
+      { "id": "D18", "text": "Túi đựng rác thải y tế, sinh hoạt", "zone": "ngoai-khan-sach", "minQty": 1, "usedAtSteps": [23], "note": "[HỎI] 1 hay 2 túi?", "points": 1, "image": "assets/tools/tui-rac-y-te-sinh-hoat.png" }
+    ]
+  },
+  "vitals": {
+    "baseline": ["bloodPressure", "pulse", "temperature"],
+    "compareAtStep": 19,
+    "thresholds": {
+      "placeholder": true,
+      "bloodPressure": "chờ chuyên gia cung cấp ngưỡng",
+      "pulse": "chờ chuyên gia cung cấp ngưỡng",
+      "temperature": "chờ chuyên gia cung cấp ngưỡng"
+    },
+    "valuesPlaceholder": {
+      "bloodPressure": "110/70 mmHg",
+      "pulse": "86 lần/phút",
+      "temperature": "37,0 °C"
+    },
+    "note": "Sinh hiệu nền lưu từ Chặng 2 và hiển thị lại khi theo dõi ở bước 19; giá trị/ngưỡng đều là placeholder."
+  },
+  "events": [],
+  "eventsNote": "Chỗ cắm tình huống bất thường (sốt, ớn lạnh, khó thở, ngứa, đau ngực…, hành động xử trí đúng) – chờ chủ dự án/chuyên gia bổ sung; chỉ cần thêm bản ghi vào mảng này, không sửa engine.",
+  "scoring": {
+    "pointPerItem": 1,
+    "passThreshold": 0.8,
+    "criticalRule": "wrong_or_skipped => ROT",
+    "asepticRule": "aseptic_violation_critical => ROT",
+    "statuses": ["DAT", "CHUA_DAT", "ROT"],
+    "statusRules": {
+      "DAT": "Không sai/thiếu mục điểm liệt, không vi phạm vô khuẩn, điểm >= ngưỡng",
+      "CHUA_DAT": "Không rớt nhưng điểm < ngưỡng",
+      "ROT": "Có >= 1 lỗi điểm liệt HOẶC >= 1 vi phạm vô khuẩn mức critical"
+    },
+    "modes": {
+      "luyen-tap": "Hiện nhãn điểm liệt, có gợi ý, được quay lại checkpoint",
+      "kiem-tra": "Ẩn nhãn điểm liệt, không gợi ý, không quay lại checkpoint (sau MVP)"
+    },
+    "placeholder": true
+  },
+  "interactions": [
+    {
+      "id": "int-p1-identify", "action": "ask", "target": "patient", "template": "dialogue",
+      "label": "Xác định đúng người bệnh (hỏi mở + vòng tay + hồ sơ) và giải thích việc sắp làm",
+      "response": "Người bệnh xác nhận họ tên và năm sinh; vòng tay và hồ sơ khớp nhau; nghe giải thích về việc truyền máu.",
+      "dataCard": { "source": "Bệnh nhân / Vòng tay / Hồ sơ", "method": "Hỏi + Đọc hồ sơ", "value": "Đúng người bệnh: Lê Thị M., 01/01/1974 (hư cấu); đã giải thích việc sắp làm" },
+      "placeholder": true,
+      "details": {
+        "requireOpenQuestion": true,
+        "requireTwoIdentifiers": ["Họ tên", "Năm sinh"],
+        "needWristbandAndChart": true,
+        "options": [
+          { "id": "p1-greet", "text": "Chào bà, tôi là điều dưỡng chăm sóc bà hôm nay ạ.", "correct": true, "feedback": "Lời chào phù hợp." },
+          { "id": "p1-open-name", "text": "Bà cho tôi xin họ tên và năm sinh của bà ạ?", "correct": true, "feedback": "Câu hỏi mở, lấy 2 thông tin định danh." },
+          { "id": "p1-leading", "text": "Bà là bà Lê Thị M. phải không ạ?", "correct": false, "feedback": "Câu hỏi dẫn dắt dễ gật đầu sai – hãy hỏi mở." },
+          { "id": "p1-explain", "text": "Bác sĩ chỉ định truyền máu cho bà; tôi sẽ theo dõi sát trong lúc truyền ạ.", "correct": true, "feedback": "Báo và giải thích việc sắp làm." }
+        ]
+      }
+    },
+    {
+      "id": "int-p1-check-docs", "action": "chart", "target": "chart", "template": "document-compare",
+      "label": "Mở phiếu truyền máu, y lệnh, nhãn túi máu để đối chiếu",
+      "response": "Ba nguồn thông tin đã mở; cần xác nhận các trường khớp nhau trước khi tiếp tục.",
+      "dataCard": { "source": "Phiếu truyền máu / Y lệnh / Nhãn túi máu", "method": "Đọc hồ sơ", "value": "Khớp: Lê Thị M. (hư cấu), nhóm máu O, túi HC-0001, hạn 31/12/2026, 250 mL, tốc độ theo y lệnh" },
+      "placeholder": true,
+      "details": {
+        "matchFields": ["Họ tên", "Nhóm máu", "Mã túi", "Hạn dùng", "Thể tích", "Tốc độ y lệnh"],
+        "documents": [
+          { "id": "phieu-truyen-mau", "label": "Phiếu truyền máu", "fields": { "Họ tên": "Lê Thị M. (hư cấu)", "Nhóm máu": "O (hư cấu)", "Mã túi": "HC-0001 (hư cấu)", "Hạn dùng": "31/12/2026 (hư cấu)", "Thể tích": "250 mL (hư cấu)", "Tốc độ y lệnh": "{{order_drip_rate}}" } },
+          { "id": "y-lenh", "label": "Y lệnh truyền máu", "fields": { "Họ tên": "Lê Thị M. (hư cấu)", "Chế phẩm": "Hồng cầu khối (hư cấu)", "Mã túi": "HC-0001 (hư cấu)", "Hạn dùng": "31/12/2026 (hư cấu)", "Thể tích": "250 mL (hư cấu)", "Tốc độ y lệnh": "{{order_drip_rate}}" } },
+          { "id": "nhan-tui-mau", "label": "Nhãn túi máu", "fields": { "Họ tên": "Lê Thị M. (hư cấu)", "Nhóm máu": "O (hư cấu)", "Mã túi": "HC-0001 (hư cấu)", "Hạn dùng": "31/12/2026 (hư cấu)", "Thể tích": "250 mL (hư cấu)", "Tốc độ y lệnh": "—" } }
+        ],
+        "safeActionIfMismatch": "Dừng lại – báo bác sĩ"
+      }
+    },
+    {
+      "id": "int-p1-lab-result", "action": "chart", "target": "lab_result", "template": "image-zoom-select",
+      "label": "Xem ảnh kết quả xét nghiệm tại giường (zoom được), click ô phản ứng và chọn kết luận",
+      "response": "Kết quả xét nghiệm tại giường: hòa hợp/phù hợp với hồ sơ và nhãn túi máu (placeholder).",
+      "dataCard": { "source": "Ảnh kết quả xét nghiệm tại giường", "method": "Quan sát + Đọc hồ sơ", "value": "Kết quả: hòa hợp; nhóm máu O (placeholder)" },
+      "placeholder": true,
+      "needsExpertReview": true,
+      "details": {
+        "image": "assets/lab/bedside-test-result-placeholder.png",
+        "zoom": true,
+        "steps": ["Mở ảnh → zoom", "Click ô có ngưng kết/phản ứng", "Chọn kết luận nhóm máu", "So với hồ sơ + nhãn túi máu", "Xác nhận"],
+        "testType": "phản ứng chéo tại giường / thử nhóm máu tại giường (xem openQuestions #2)",
+        "expertNote": "Cần ảnh kết quả thật và chốt mô phỏng thử nhóm máu, phản ứng chéo hay cả hai."
+      }
+    },
+    {
+      "id": "int-p1-five-rights", "action": "chart", "target": "chart", "template": "evidence-form",
+      "label": "Điền Phiếu đối chiếu '5 đúng' từ bằng chứng đã thu",
+      "response": "Phiếu đối chiếu 5 đúng đã được điền (nội dung placeholder – chờ chủ dự án cung cấp).",
+      "dataCard": { "source": "Hồ sơ / Phiếu / Túi máu / Lời bệnh nhân / Kết quả test", "method": "Đọc hồ sơ + Hỏi", "value": "5 đúng: chưa có định nghĩa chính thức" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "rights": [
+          { "slot": 1, "label": "[Chờ nội dung 5 đúng #1]", "evidenceSlots": 2 },
+          { "slot": 2, "label": "[Chờ nội dung 5 đúng #2]", "evidenceSlots": 2 },
+          { "slot": 3, "label": "[Chờ nội dung 5 đúng #3]", "evidenceSlots": 2 },
+          { "slot": 4, "label": "[Chờ nội dung 5 đúng #4]", "evidenceSlots": 2 },
+          { "slot": 5, "label": "[Chờ nội dung 5 đúng #5]", "evidenceSlots": 2 }
+        ],
+        "rule": "Mỗi ô chỉ sáng khi có bằng chứng từ >=2 nguồn khác nhau và người chơi tự xác nhận."
+      }
+    },
+    {
+      "id": "int-p1-abnormal", "action": "ask", "target": "chart", "template": "safety-decision",
+      "label": "Tình huống có điều kiện: phát hiện bất thường trong nhận định",
+      "response": "Đã chọn hành động an toàn: dừng lại và báo bác sĩ.",
+      "dataCard": { "source": "Tình huống bất thường (placeholder)", "method": "Quyết định an toàn", "value": "Dừng lại – báo bác sĩ" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "trigger": "abnormal-found (ví dụ lệch nhóm máu, thiếu thông tin)",
+        "options": [
+          { "id": "stop-report", "text": "Dừng lại – báo bác sĩ", "correct": true, "feedback": "Hành động an toàn." },
+          { "id": "continue", "text": "Vẫn tiếp tục truyền", "correct": false, "feedback": "Lỗi nghiêm trọng: tiếp tục truyền khi có bất thường." }
+        ]
+      }
+    },
+    {
+      "id": "int-p2-bp", "action": "measure", "target": "patient", "template": "measure-bp",
+      "label": "Đo huyết áp (mini-game kỹ thuật)",
+      "response": "Huyết áp: 110/70 mmHg (placeholder).",
+      "dataCard": { "source": "Bệnh nhân", "method": "Đo", "value": "Huyết áp 110/70 mmHg (placeholder)" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "steps": ["Chọn tư thế người bệnh", "Quấn băng đo đúng vị trí", "Xác định vị trí nghe/đặt màng", "Bơm và xả hơi", "Đọc số và ghi giá trị"],
+        "note": "Cần bảng kiểm kỹ thuật đo huyết áp của chủ dự án để chấm mini-game."
+      }
+    },
+    {
+      "id": "int-p2-pulse", "action": "measure", "target": "patient", "template": "count-pulse",
+      "label": "Đếm mạch (bấm đếm theo nhịp trong thời gian hiển thị)",
+      "response": "Mạch: 86 lần/phút (placeholder).",
+      "dataCard": { "source": "Bệnh nhân", "method": "Đo", "value": "Mạch 86 lần/phút (placeholder)" },
+      "placeholder": true,
+      "details": { "countDurationSeconds": 30, "displaySeconds": "chờ chốt", "device": "Đồng hồ có kim giây/D08" }
+    },
+    {
+      "id": "int-p2-temp", "action": "measure", "target": "patient", "template": "measure-temp",
+      "label": "Đo nhiệt độ",
+      "response": "Nhiệt độ: 37,0 °C (placeholder).",
+      "dataCard": { "source": "Bệnh nhân", "method": "Đo", "value": "Nhiệt độ 37,0 °C (placeholder)" },
+      "placeholder": true,
+      "details": { "steps": ["Đặt nhiệt kế đúng vị trí", "Chờ (tua nhanh)", "Đọc số", "Ghi giá trị"], "device": "Cây đo nhiệt độ/D07" }
+    },
+    {
+      "id": "int-p2-void", "action": "ask", "target": "patient", "template": "dialogue-action",
+      "label": "Hỏi và hỗ trợ người bệnh tiêu tiểu (nếu được)",
+      "response": "Người bệnh được hỏi và hỗ trợ đi tiểu trước khi truyền máu.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Hỏi", "value": "Đã hỏi/hỗ trợ tiêu tiểu trước truyền máu (tùy chọn 'nếu được')" },
+      "optional": true,
+      "details": {
+        "options": [
+          { "id": "void-ask", "text": "Bà có muốn đi tiểu trước khi bắt đầu truyền máu không ạ?", "correct": true, "feedback": "Hỏi nhu cầu tiêu tiểu giúp người bệnh thoải mái." },
+          { "id": "void-wrong", "text": "Bà cứ nằm yên, không cần đi đâu cả.", "correct": false, "feedback": "Chưa hỏi nhu cầu tiêu tiểu." }
+        ],
+        "supportActions": ["Dìu/hỗ trợ người bệnh đi tiểu", "Chỉ chỗ/nhờ hỗ trợ phù hợp"]
+      }
+    },
+    {
+      "id": "int-p2-record", "action": "measure", "target": "patient", "template": "vitals-form",
+      "label": "Ghi sinh hiệu & so ngưỡng → lưu baseline",
+      "response": "Sinh hiệu đã ghi vào bảng, so ngưỡng và lưu làm baseline cho bước 19.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Đo + Ghi hồ sơ", "value": "HA 110/70; mạch 86; nhiệt độ 37,0 °C (placeholder) – không có cờ bất thường" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "fields": ["bloodPressure", "pulse", "temperature"],
+        "savesAs": "baseline",
+        "thresholds": "chờ chuyên gia cung cấp",
+        "abnormalTriggersEvent": true
+      }
+    },
+    {
+      "id": "int-p3-hygiene", "action": "perform", "target": "sink", "template": "hygiene-step",
+      "label": "Mang khẩu trang, rửa tay",
+      "response": "Đã mang khẩu trang và rửa tay trước khi soạn dụng cụ.",
+      "dataCard": { "source": "Khu vực chuẩn bị", "method": "Thực hiện thao tác", "value": "Đã mang khẩu trang + rửa tay" },
+      "details": {
+        "aseptic": "critical",
+        "steps": [
+          { "id": "mask", "label": "Mang khẩu trang" },
+          { "id": "handwash", "label": "Rửa tay (hoặc nút rửa tay nhanh)" }
+        ]
+      }
+    },
+    {
+      "id": "int-step-01", "action": "ask", "target": "patient", "template": "dialogue",
+      "label": "Chào hỏi, xác định đúng người bệnh, báo và giải thích việc sắp làm",
+      "response": "Người bệnh xác nhận đúng họ tên + năm sinh; vòng tay/hồ sơ khớp; nghe giải thích.",
+      "dataCard": { "source": "Bệnh nhân / Vòng tay / Hồ sơ", "method": "Hỏi", "value": "Đã xác định đúng người bệnh và giải thích việc sắp làm" },
+      "details": {
+        "requireOpenQuestion": true,
+        "options": [
+          { "id": "s1-greet", "text": "Chào bà, tôi là điều dưỡng đang chăm sóc bà hôm nay ạ.", "correct": true, "feedback": "Lời chào phù hợp." },
+          { "id": "s1-open", "text": "Bà cho tôi xin họ tên và năm sinh ạ?", "correct": true, "feedback": "Hỏi mở, đủ 2 thông tin định danh." },
+          { "id": "s1-leading", "text": "Bà là bà Lê Thị M. phải không ạ?", "correct": false, "feedback": "Hỏi dẫn dắt dễ gật đầu sai." },
+          { "id": "s1-explain", "text": "Tôi sẽ truyền máu theo y lệnh và theo dõi bà trong suốt quá trình ạ.", "correct": true, "feedback": "Giải thích việc sắp làm." }
+        ]
+      }
+    },
+    {
+      "id": "int-step-02", "action": "measure", "target": "patient", "template": "confirm-baseline",
+      "label": "Xác nhận sinh hiệu baseline từ Chặng 2 (đo HA, đếm mạch, đo nhiệt độ, hỏi tiêu tiểu)",
+      "response": "Sinh hiệu baseline từ Chặng 2: HA 110/70; mạch 86; nhiệt độ 37,0 °C (placeholder) – đã ghi nhận cho bước 2.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Đo (dùng lại baseline)", "value": "Baseline Chặng 2: HA 110/70; mạch 86; nhiệt độ 37,0 °C (placeholder)" },
+      "placeholder": true,
+      "details": {
+        "reuseFrom": "P2",
+        "showBaseline": ["bloodPressure", "pulse", "temperature"],
+        "offerRemeasureIfAbnormal": true,
+        "note": "Tránh cảm giác đo 2 lần; nếu chủ dự án chốt đo lại thì đổi template thành 3 mini-game như P2."
+      }
+    },
+    {
+      "id": "int-step-03", "action": "perform", "target": "patient_arm", "template": "select-spot",
+      "label": "Để lộ vùng tiêm, chọn vị trí tĩnh mạch to, rõ, ít di động",
+      "response": "Đã chọn vị trí tĩnh mạch to, rõ, ít di động ở cẳng tay.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Quan sát + Thao tác", "value": "Vị trí tiêm: tĩnh mạch to, rõ, ít di động (placeholder)" },
+      "details": {
+        "options": [
+          { "id": "vein-good", "label": "Tĩnh mạch to, rõ, ít di động (cẳng tay)", "correct": true, "feedback": "Phù hợp." },
+          { "id": "vein-small", "label": "Tĩnh mạch nhỏ, ngoằn ngoèo", "correct": false, "feedback": "Chưa phù hợp: cần tĩnh mạch to, rõ, ít di động." },
+          { "id": "vein-joint", "label": "Vùng gấp khớp (khuỷu tay)", "correct": false, "feedback": "Chưa ưu tiên: vùng gấp khớp dễ di chuyển kim." }
+        ]
+      }
+    },
+    {
+      "id": "int-step-04", "action": "perform", "target": "blood_bag", "template": "shake",
+      "label": "Lắc đều túi máu nhẹ nhàng",
+      "response": "Túi máu được lắc nhẹ nhàng, huyết tương và hồng cầu hòa trộn đều.",
+      "dataCard": { "source": "Túi máu", "method": "Thực hiện thao tác", "value": "Đã lắc đều túi máu nhẹ nhàng" },
+      "details": { "gesture": "drag-shake", "mustShakeBeforeUse": true, "tooStrongFeedback": "Lắc quá mạnh có thể làm vỡ hồng cầu – chỉ lắc nhẹ nhàng." }
+    },
+    {
+      "id": "int-step-05", "action": "perform", "target": "blood_bag", "template": "connect",
+      "label": "Cắm dây truyền máu vào túi máu",
+      "response": "Đầu gai của bộ dây truyền máu đã cắm vào cổng túi máu, giữ vô khuẩn.",
+      "dataCard": { "source": "Túi máu / Bộ dây truyền", "method": "Thực hiện thao tác", "value": "Đã cắm dây truyền máu vào túi máu" },
+      "details": { "from": "spike_D04", "to": "blood_bag_port", "aseptic": "critical", "violation": "Chạm tay vào đầu nối hoặc để đầu nối chạm bề mặt ngoài → RỚT" }
+    },
+    {
+      "id": "int-step-06", "action": "perform", "target": "iv_pole", "template": "hang-gauge",
+      "label": "Treo túi máu lên trụ, cho máu vào ½ hoặc 2/3 bầu đếm giọt",
+      "response": "Túi máu đã treo lên trụ; máu dâng đến 2/3 bầu đếm giọt.",
+      "dataCard": { "source": "Trụ treo / Bầu đếm giọt", "method": "Thực hiện thao tác", "value": "Túi máu treo trên trụ; mức máu trong bầu đếm giọt đạt ½–2/3" },
+      "details": { "steps": ["Kéo túi máu lên móc trụ", "Bóp/giữ cho máu dâng đến vạch ½–2/3 bầu đếm giọt"], "acceptRange": ["1/2", "2/3"] }
+    },
+    {
+      "id": "int-step-07", "action": "perform", "target": "pea_basin", "template": "procedure-order",
+      "label": "Đuổi khí vào bồn hạt đậu, khóa lại, che chở đầu dây truyền an toàn",
+      "response": "Đã đuổi khí vào bồn hạt đậu, khóa dây và che đầu dây truyền an toàn.",
+      "dataCard": { "source": "Bồn hạt đậu / Bộ dây truyền", "method": "Thực hiện thao tác", "value": "Đã đuổi khí vào bồn hạt đậu, khóa lại, che đầu dây an toàn" },
+      "details": {
+        "steps": ["Mở khóa dây truyền", "Đuổi khí vào bồn hạt đậu có dung dịch khử khuẩn đến hết bọt khí", "Khóa lại", "Che chở đầu dây truyền an toàn"],
+        "aseptic": "critical",
+        "violation": "Để đầu dây hở/chạm bề mặt ngoài → RỚT"
+      }
+    },
+    {
+      "id": "int-step-08", "action": "perform", "target": "patient_arm", "template": "drag-drop",
+      "label": "Lót giấy và đặt gối kê tay dưới vùng tiêm (nếu cần)",
+      "response": "Đã lót giấy và đặt gối kê tay dưới vùng tiêm.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Thực hiện thao tác", "value": "Đã lót giấy và đặt gối kê tay dưới vùng tiêm (gối: nếu cần)" },
+      "details": { "items": [ { "id": "D11", "label": "Giấy lót tay", "required": true }, { "id": "D10", "label": "Gối kê tay (nếu cần)", "required": false } ] }
+    },
+    {
+      "id": "int-step-09", "action": "perform", "target": "sink", "template": "hygiene-step",
+      "label": "Sát khuẩn tay. Mang găng sạch",
+      "response": "Đã sát khuẩn tay nhanh rồi mang găng tay sạch.",
+      "dataCard": { "source": "Khu vực chuẩn bị", "method": "Thực hiện thao tác", "value": "Đã sát khuẩn tay rồi mang găng sạch" },
+      "details": {
+        "ordered": true,
+        "steps": [ { "id": "rub", "label": "Sát khuẩn tay nhanh (D16)" }, { "id": "gloves", "label": "Mang găng tay sạch (D13)" } ],
+        "violation": "Mang găng trước rồi mới sát khuẩn tay → RỚT"
+      }
+    },
+    {
+      "id": "int-step-10", "action": "perform", "target": "patient_arm", "template": "select-spot",
+      "label": "Buộc garrot cách nơi tiêm 10–15 cm",
+      "response": "Garrot được buộc cách nơi tiêm 12 cm (trong khoảng 10–15 cm).",
+      "dataCard": { "source": "Bệnh nhân", "method": "Thực hiện thao tác", "value": "Vị trí garrot: cách nơi tiêm 10–15 cm" },
+      "details": {
+        "rangeCm": [10, 15],
+        "options": [
+          { "id": "garrot-12", "label": "Cách nơi tiêm 12 cm", "correct": true, "feedback": "Đúng: trong khoảng 10–15 cm." },
+          { "id": "garrot-5", "label": "Cách nơi tiêm 5 cm", "correct": false, "feedback": "Quá gần (<10 cm)." },
+          { "id": "garrot-20", "label": "Cách nơi tiêm 20 cm", "correct": false, "feedback": "Quá xa (>15 cm)." }
+        ]
+      }
+    },
+    {
+      "id": "int-step-11", "action": "perform", "target": "patient_arm", "template": "swipe-circle",
+      "label": "Sát khuẩn vùng tiêm rộng 5 cm",
+      "response": "Đã sát khuẩn vùng tiêm theo vòng xoắn ốc từ trong ra ngoài, bán kính 5 cm.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Thực hiện thao tác", "value": "Đã sát khuẩn vùng tiêm rộng 5 cm" },
+      "details": {
+        "minRadiusCm": 5,
+        "pattern": "xoắn ốc từ trong ra ngoài",
+        "violations": ["Vùng <5 cm", "Xoay ngược", "Chạm lại vùng đã sát khuẩn"],
+        "aseptic": "critical"
+      }
+    },
+    {
+      "id": "int-step-12", "action": "perform", "target": "tray", "template": "connect",
+      "label": "Dùng bơm tiêm gắn kim truyền máu vào",
+      "response": "Kim truyền máu (18–21 G) đã gắn vào bơm tiêm, không chạm thân kim.",
+      "dataCard": { "source": "Khay dụng cụ", "method": "Thực hiện thao tác", "value": "Đã gắn kim truyền máu (18–21 G) vào bơm tiêm" },
+      "details": { "from": "needle_D02", "to": "syringe_D02", "aseptic": "critical", "violation": "Chạm thân kim → RỚT" }
+    },
+    {
+      "id": "int-step-13", "action": "perform", "target": "patient_arm", "template": "angle-mini-game",
+      "label": "Căng da, mặt vát kim lên trên, đâm kim góc 30–40°, hạ góc, luồn kim 2/3 chiều dài",
+      "response": "Đã thực hiện đúng trình tự mô phỏng: căng da → mặt vát kim lên trên → góc 35° → hạ góc → luồn kim 2/3 chiều dài.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Thực hiện thao tác", "value": "Đã đâm kim góc 30–40°, hạ góc, luồn kim vào tĩnh mạch 2/3 chiều dài kim (mô phỏng)" },
+      "needsExpertReview": true,
+      "details": {
+        "steps": ["Căng da vùng tiêm", "Để mặt vát kim hướng lên trên", "Chọn góc đâm kim 30–40°", "Hạ góc tiêm xuống", "Luồn kim vào tĩnh mạch 2/3 chiều dài kim"],
+        "angleRangeDeg": [30, 40],
+        "bevelDirection": "up",
+        "insertDepthFraction": "2/3",
+        "safetyNote": "Chỉ mô phỏng nhận biết thao tác trên 2D; không thay thế thực hành lâm sàng."
+      }
+    },
+    {
+      "id": "int-step-14", "action": "perform", "target": "patient_arm", "template": "procedure-order",
+      "label": "Lùi nòng, kiểm tra có máu, tháo garrot",
+      "response": "Lùi nòng thấy máu báo về trong bơm tiêm; sau đó tháo garrot.",
+      "dataCard": { "source": "Bệnh nhân / Bơm tiêm", "method": "Thực hiện thao tác", "value": "Đã lùi nòng, kiểm tra máu trở về, tháo garrot" },
+      "details": { "steps": ["Lùi nòng bơm tiêm", "Kiểm tra có máu báo về trong bơm tiêm", "Tháo garrot"] }
+    },
+    {
+      "id": "int-step-15", "action": "perform", "target": "patient_arm", "template": "connect",
+      "label": "Tháo bơm tiêm, lắp dây truyền máu vào kim an toàn",
+      "response": "Đã tháo bơm tiêm (giữ kim cố định), lắp dây truyền máu vào kim an toàn.",
+      "dataCard": { "source": "Bệnh nhân / Bộ dây truyền", "method": "Thực hiện thao tác", "value": "Đã tháo bơm tiêm, lắp dây truyền máu vào kim an toàn" },
+      "details": {
+        "steps": ["Tháo bơm tiêm (giữ kim cố định)", "Lắp dây truyền máu vào kim an toàn", "Thải bỏ bơm tiêm, kim an toàn"],
+        "from": "tubing_D04", "to": "needle",
+        "aseptic": "critical", "violation": "Chạm đầu nối/thân kim → RỚT"
+      }
+    },
+    {
+      "id": "int-step-16", "action": "perform", "target": "drip_chamber", "template": "toggle-rate",
+      "label": "Mở khóa cho máu chảy vào với tốc độ chậm",
+      "response": "Đã mở khóa dây truyền cho máu chảy vào chậm.",
+      "dataCard": { "source": "Bộ dây truyền / Bầu đếm giọt", "method": "Thực hiện thao tác", "value": "Đã mở khóa cho máu chảy vào với tốc độ chậm" },
+      "details": { "targetRate": "slow", "tooFastFeedback": "Máu chảy quá nhanh – cần mở khóa ở mức chậm." }
+    },
+    {
+      "id": "int-step-17", "action": "perform", "target": "patient_arm", "template": "drag-drop",
+      "label": "Cố định đốc kim, che thân kim bằng gạc vô khuẩn (băng keo cá nhân), cố định dây truyền an toàn",
+      "response": "Đã cố định đốc kim, che thân kim bằng gạc vô khuẩn và cố định dây truyền an toàn.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Thực hiện thao tác", "value": "Đã cố định đốc kim, che thân kim bằng gạc vô khuẩn, cố định dây truyền an toàn" },
+      "details": {
+        "ordered": true,
+        "items": [
+          { "id": "fix-hub", "label": "Cố định đốc kim", "required": true },
+          { "id": "cover-needle", "label": "Che thân kim bằng gạc vô khuẩn (băng keo cá nhân) – D01", "required": true },
+          { "id": "fix-tubing", "label": "Cố định dây truyền an toàn – D14", "required": true }
+        ],
+        "aseptic": "critical", "violation": "Dùng gạc không vô khuẩn/che hở kim → RỚT"
+      }
+    },
+    {
+      "id": "int-step-18", "action": "perform", "target": "sink", "template": "hygiene-step",
+      "label": "Tháo găng tay",
+      "response": "Đã tháo găng tay đúng cách.",
+      "dataCard": { "source": "Khu vực chuẩn bị", "method": "Thực hiện thao tác", "value": "Đã tháo găng tay đúng cách" },
+      "details": { "steps": [ { "id": "remove-gloves", "label": "Tháo găng tay đúng cách" } ], "pendingPolicy": "Vi phạm: trừ điểm hoặc RỚT – [HỎI]" }
+    },
+    {
+      "id": "int-step-19", "action": "perform", "target": "patient", "template": "timed-monitor",
+      "label": "Theo dõi phản ứng sinh vật (Oehlecker) / theo dõi 15 phút đầu (mô phỏng)",
+      "response": "Trong 15 phút đầu: người bệnh tỉnh táo, dấu sinh hiệu ổn định so với baseline (placeholder), không ghi nhận dấu hiệu bất thường.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Quan sát + Đo", "value": "Đã theo dõi tri giác, dấu sinh hiệu, dấu hiệu bất thường trong 15 phút đầu (placeholder)" },
+      "placeholder": true,
+      "needsExpertReview": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "branches": [
+          { "id": "oehlecker", "label": "Nhánh 1 – Phản ứng sinh vật (Oehlecker)", "steps": ["Chảy theo y lệnh khoảng 20 mL máu", "Chảy chậm lại 8–10 giọt/phút trong 5 phút"], "note": "PDF có thể lặp lại 2 ý này – chờ chốt" },
+          { "id": "monitor-15", "label": "Nhánh 2 – Theo dõi 15 phút đầu", "steps": ["Theo dõi tri giác", "Theo dõi dấu sinh hiệu (so với baseline)", "Phát hiện dấu hiệu bất thường"], "note": "Tính từ bắt đầu truyền máu vào đến 15 phút" }
+        ],
+        "simulatedMinutes": 15,
+        "fastForward": true,
+        "compareWithBaseline": true,
+        "eventHook": "events[]",
+        "sourceText": "Làm phản ứng sinh vật ( Ochlecber): Chảy theo y lệnh khoảng 20ml máu; Chảy chậm lại 8-10 giọt/phút trong 5 phút; Chảy theo y lệnh khoảng 20ml máu; Chảy chậm lại 8-10 giọt/phút trong 5 phút; Hoặc theo dõi tri giác, dấu sinh hiệu, dấu hiệu bất thường ở người bệnh trong 15 phút đầu (tính từ bắt đầu truyền máu vào đến 15 phút)"
+      }
+    },
+    {
+      "id": "int-step-20", "action": "perform", "target": "drip_chamber", "template": "adjust-rate",
+      "label": "Điều chỉnh giọt theo y lệnh",
+      "response": "Đã chỉnh tốc độ giọt theo y lệnh (giá trị minh họa – placeholder).",
+      "dataCard": { "source": "Y lệnh / Bầu đếm giọt", "method": "Thực hiện thao tác", "value": "Đã điều chỉnh tốc độ giọt theo y lệnh {{order_drip_rate}}" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": { "orderRate": "{{order_drip_rate}}", "unit": "giọt/phút", "note": "Giá trị y lệnh thật chờ chủ dự án/chuyên gia cung cấp." }
+    },
+    {
+      "id": "int-step-21", "action": "ask", "target": "patient", "template": "dialogue",
+      "label": "Dặn dò người bệnh những điều cần thiết",
+      "response": "Người bệnh đã nghe và xác nhận các lời dặn.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Hỏi", "value": "Đã dặn dò người bệnh những điều cần thiết" },
+      "optional": true,
+      "details": {
+        "options": [
+          { "id": "s21-report", "text": "Bà báo ngay cho nhân viên y tế nếu thấy khó chịu, sốt, rét run, khó thở…", "correct": true, "feedback": "Dặn báo dấu hiệu bất thường." },
+          { "id": "s21-no-adjust", "text": "Bà không tự ý chỉnh tốc độ truyền hoặc tháo dây ạ.", "correct": true, "feedback": "Dặn không tự chỉnh tốc độ/tháo dây." },
+          { "id": "s21-call", "text": "Khi cần, bà bấm chuông gọi nhân viên giúp đỡ.", "correct": true, "feedback": "Hướng dẫn gọi hỗ trợ." },
+          { "id": "s21-wrong", "text": "Bà cứ ngủ đi, không cần để ý gì đâu.", "correct": false, "feedback": "Chưa phù hợp: cần dặn theo dõi và báo dấu hiệu bất thường." }
+        ]
+      }
+    },
+    {
+      "id": "int-step-22", "action": "ask", "target": "patient", "template": "dialogue-action",
+      "label": "Báo cho người bệnh biết việc đã xong, giúp người bệnh tiện nghi",
+      "response": "Người bệnh được thông báo việc truyền máu đã xong và được hỗ trợ tư thế thoải mái.",
+      "dataCard": { "source": "Bệnh nhân", "method": "Hỏi + Thao tác", "value": "Đã báo việc đã xong và giúp người bệnh tiện nghi" },
+      "details": {
+        "dialogueOptions": [
+          { "id": "s22-done", "text": "Bà ơi, việc truyền máu đã xong rồi ạ. Bà có thấy khó chịu gì không?", "correct": true, "feedback": "Thông báo việc đã xong và hỏi thăm." },
+          { "id": "s22-wrong", "text": "Xong rồi, bà nằm đó nhé.", "correct": false, "feedback": "Chưa thể hiện sự quan tâm, hỗ trợ." }
+        ],
+        "comfortActions": ["Sắp xếp tư thế thoải mái", "Đắp chăn/giúp người bệnh tiện nghi", "Để chuông gọi trong tầm tay"]
+      }
+    },
+    {
+      "id": "int-step-23", "action": "perform", "target": "waste_station", "template": "cleanup-sequence",
+      "label": "Thu dọn dụng cụ, rửa tay, ghi hồ sơ",
+      "response": "Đã thu dọn dụng cụ đúng nơi, rửa tay và ghi hồ sơ theo số liệu đã đo.",
+      "dataCard": { "source": "Khu vực thu dọn / Hồ sơ", "method": "Thực hiện thao tác", "value": "Đã thu dọn dụng cụ, rửa tay, ghi hồ sơ" },
+      "placeholder": true,
+      "blockedUntilAnswered": true,
+      "details": {
+        "steps": [
+          { "id": "sharps", "label": "Bỏ kim/vật sắc nhọn vào hộp đựng vật sắc nhọn (D17)", "bin": "sharps" },
+          { "id": "medical-waste", "label": "Bỏ rác thải y tế vào túi rác y tế (D18)", "bin": "medical" },
+          { "id": "household-waste", "label": "Bỏ rác sinh hoạt vào túi rác sinh hoạt (D18)", "bin": "household" },
+          { "id": "handwash", "label": "Rửa tay (D16 / bồn rửa)", "bin": "sink" },
+          { "id": "document", "label": "Ghi hồ sơ theo số liệu đã đo (đối chiếu baseline)", "bin": "chart" }
+        ],
+        "chartForm": "chờ chủ dự án cung cấp mẫu ghi hồ sơ",
+        "criticalNote": "Đề xuất ghi hồ sơ + vật sắc nhọn là điểm liệt – [HỎI]"
+      }
+    }
+  ],
+  "openQuestions": [
+    { "id": 1, "question": "5 đúng gồm đúng những gì? Nguồn nào cung cấp bằng chứng cho từng cái? Có cái nào là điểm liệt?", "status": "open", "blocks": ["P1-04", "int-p1-five-rights"] },
+    { "id": 2, "question": "Mô phỏng thử nhóm máu, phản ứng chéo tại giường, hay cả hai? Ảnh kết quả thật? Cách đọc (ô ngưng kết, ABO + Rh)?", "status": "open", "blocks": ["P1-03", "int-p1-lab-result"] },
+    { "id": 3, "question": "Danh sách điểm liệt cuối cùng + điểm mỗi mục + ngưỡng đạt?", "status": "open" },
+    { "id": 4, "question": "Danh sách hành vi vi phạm vô khuẩn và mức xử lý (RỚT ngay / trừ điểm)?", "status": "open" },
+    { "id": 5, "question": "Tình huống bất thường: sinh hiệu bất thường nào, kích hoạt lúc nào; phản ứng truyền máu (dấu hiệu, xử trí đúng, dùng hộp thuốc chống sốc)?", "status": "open", "blocks": ["events", "P1-05", "P2-05", "T19", "T23"] },
+    { "id": 6, "question": "Bảng kiểm kỹ thuật đo huyết áp (các bước con để chấm mini-game)?", "status": "open", "blocks": ["P2-01", "int-p2-bp"] },
+    { "id": 7, "question": "Ảnh dụng cụ (tên file, số lượng, đồ nhiễu) + quy ước dụng cụ 'nếu cần' có tính điểm không?", "status": "open", "blocks": ["tray.items", "D10"] },
+    { "id": 8, "question": "Bước 19: dùng Oehlecker, theo dõi 15 phút, hay cả hai? 2 dòng lặp có phải chủ ý? Y lệnh mẫu (giọt/phút, thể tích)?", "status": "open", "blocks": ["T19", "T20", "int-step-19", "int-step-20"] },
+    { "id": 9, "question": "Ca bệnh hư cấu: tên, tuổi, lý do truyền, nhóm máu, túi máu, y lệnh, kết quả test (nhãn 'hư cấu' rõ ràng)?", "status": "open", "blocks": ["caseData"] },
+    { "id": 10, "question": "Đo sinh hiệu 1 lần hay 2 lần (Chặng 2 trước soạn mâm và bước 2 trong 23 bước)?", "status": "open", "blocks": ["T02", "int-step-02"] },
+    { "id": 11, "question": "Hai bảng kiểm (soạn mâm + kỹ thuật) chấm chung một lượt hay tách?", "status": "open", "blocks": ["flow"] }
+  ]
+}

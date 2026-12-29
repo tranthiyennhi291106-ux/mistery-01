@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPSim – Style Tile v0.1 · Sổ điều dưỡng sống</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-normal);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12, 107, 104, 0.10), transparent 60%),
+      radial-gradient(900px 420px at -5% 10%, rgba(176, 33, 58, 0.06), transparent 60%),
+      var(--paper);
+  }
+  a { color: var(--brand-strong); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+  .eyebrow {
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--brand-strong);
+    margin: 0 0 var(--space-2);
+  }
+  h1, h2, h3 { line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); margin: 0; }
+  h2 { font-size: var(--text-h1); font-weight: var(--weight-bold); }
+  h3 { font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+  p { margin: 0; }
+  .muted { color: var(--ink-2); }
+  .mono { font-family: var(--font-mono); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 44px 44px 38px;
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -110px; top: -110px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--blood) 0 42%, #d8556a 42% 58%, transparent 59%);
+    opacity: .10;
+  }
+  .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: var(--brand);
+    color: var(--on-brand);
+    display: grid; place-items: center;
+    font-weight: var(--weight-black); font-size: 18px; letter-spacing: -0.02em;
+    box-shadow: 0 2px 0 var(--brand-strong);
+  }
+  .brand-name { font-weight: var(--weight-bold); font-size: 18px; }
+  .brand-sub { font-size: var(--text-caption); color: var(--ink-2); }
+  .hero h1 { font-size: clamp(34px, 4.6vw, 52px); font-weight: var(--weight-black); line-height: 1.08; }
+  .hero h1 em { font-style: normal; color: var(--brand); }
+  .hero .lede { margin-top: 18px; font-size: var(--text-lead); color: var(--ink-2); max-width: 54ch; line-height: var(--leading-relaxed); }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .meta-card {
+    position: relative;
+    background: var(--surface-2);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+  }
+  .meta-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; }
+  .meta-card dt { color: var(--ink-3); font-weight: var(--weight-semibold); white-space: nowrap; }
+  .meta-card dd { margin: 0; color: var(--ink); }
+
+  /* ---------- Section ---------- */
+  section { margin-top: 44px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+  .sec-head p { color: var(--ink-2); max-width: 62ch; margin-top: 6px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-paper);
+    padding: 26px;
+  }
+  .grid { display: grid; gap: 16px; }
+
+  /* ---------- Palette ---------- */
+  .palette { grid-template-columns: repeat(6, 1fr); }
+  .swatch {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .swatch .chip { height: 78px; position: relative; display: block; border-radius: 0; padding: 0; }
+  .swatch .chip::after {
+    content: attr(data-role);
+    position: absolute; left: 10px; bottom: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: var(--radius-pill);
+    background: rgba(255,255,255,.88); color: var(--ink);
+  }
+  .swatch .info { padding: 10px 12px 12px; font-size: 12.5px; line-height: 1.45; }
+  .swatch .info strong { display: block; font-size: 13.5px; }
+  .swatch .info code { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+  .rule-list { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
+  .rule-list li { display: flex; gap: 10px; align-items: flex-start; }
+  .rule-list .dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; margin-top: 8px; background: var(--brand); }
+  .rule-list .dot.blood { background: var(--blood); }
+
+  /* ---------- Typography ---------- */
+  .type-grid { grid-template-columns: 1.25fr 1fr; align-items: start; }
+  .type-display { font-size: var(--text-display); font-weight: var(--weight-black); line-height: 1.08; letter-spacing: -0.02em; }
+  .type-spec { display: grid; gap: 12px; }
+  .type-row { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .type-row .tag { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+  .specimen-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 20px;
+  }
+  .vital-demo { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+  .vital-demo .v { flex: 1 1 120px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .vital-demo .v span { display: block; font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .vital-demo .v b { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+  .vital-demo .v small { font-family: var(--font-mono); color: var(--ink-3); font-size: 12px; margin-left: 4px; }
+
+  /* ---------- Chips & tags ---------- */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; line-height: 1;
+    padding: 7px 11px; border-radius: var(--radius-pill);
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .chip.brand { background: var(--brand-tint); color: var(--brand-strong); }
+  .chip.ok { background: var(--ok-tint); color: var(--ok-strong); }
+  .chip.warn { background: var(--warn-tint); color: var(--warn-strong); }
+  .chip.blood { background: var(--blood-tint); color: var(--blood-strong); }
+  .chip.info { background: var(--info-tint); color: var(--info); }
+  .chip.gray { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
+  .chip.pending {
+    background: var(--surface-2); color: var(--ink-3);
+    border: 1px dashed var(--line-strong); font-family: var(--font-mono);
+    font-size: 11.5px; letter-spacing: .04em; padding: 6px 10px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    font: inherit; font-weight: 600; font-size: 15px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, .action-card:focus-visible, .doc-tab:focus-visible {
+    outline: 3px solid var(--focus-ring); outline-offset: 2px;
+  }
+  .btn.primary { background: var(--brand); color: var(--on-brand); box-shadow: 0 2px 0 var(--brand-strong); }
+  .btn.primary:hover { background: var(--brand-strong); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); box-shadow: 0 2px 0 var(--line); }
+  .btn.secondary:hover { background: var(--surface-2); }
+  .btn.ghost { background: transparent; color: var(--brand-strong); }
+  .btn.ghost:hover { background: var(--brand-soft); }
+  .btn.danger { background: var(--blood); color: var(--on-blood); box-shadow: 0 2px 0 var(--blood-strong); }
+  .btn.danger:hover { background: var(--blood-strong); }
+  .btn[disabled] { background: var(--surface-2); color: var(--ink-3); border-color: var(--line); box-shadow: none; cursor: not-allowed; }
+  .btn-note { font-size: 13px; color: var(--ink-3); }
+
+  /* ---------- Stamps ---------- */
+  .stamp-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .stamp {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: var(--weight-black); font-size: 20px; letter-spacing: .06em;
+    padding: 10px 18px; border-radius: var(--radius-sm);
+    border: 2.5px solid currentColor;
+    transform: rotate(-2deg);
+    background: var(--surface);
+    box-shadow: var(--shadow-stamp);
+  }
+  .stamp.ok { color: var(--ok-strong); background: var(--ok-tint); }
+  .stamp.warn { color: var(--warn-strong); background: var(--warn-tint); }
+  .stamp.blood { color: var(--blood-strong); background: var(--blood-tint); }
+
+  /* ---------- Stepper ---------- */
+  .stepper { display: flex; align-items: center; gap: 0; flex-wrap: wrap; row-gap: 10px; }
+  .step { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+  .step .num {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-family: var(--font-mono); font-size: 12.5px;
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+  }
+  .step.done { color: var(--ink-2); }
+  .step.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .step.current { color: var(--brand-strong); }
+  .step.current .num { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 0 0 4px var(--brand-tint); }
+  .step-link { width: 34px; height: 2px; background: var(--line); margin: 0 10px; border-radius: 2px; }
+  .step-link.done { background: var(--ok); }
+
+  /* ---------- Checklist rows ---------- */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 11px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--surface);
+    font-size: 14.5px;
+  }
+  .check-item + .check-item { margin-top: 8px; }
+  .check-item .box {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; margin-top: 1px;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    border: 1.5px solid var(--line-strong); color: transparent;
+    font-family: var(--font-mono);
+  }
+  .check-item .txt { flex: 1; }
+  .check-item .txt small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 1px; }
+  .check-item.done { background: var(--ok-tint); border-color: #b9dcc4; }
+  .check-item.done .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .check-item.current { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-tint); }
+  .check-item.current .box { border-color: var(--brand); border-style: dashed; color: var(--brand); }
+  .check-item.locked { background: var(--surface-2); color: var(--ink-3); }
+  .check-item.locked .box { background: var(--surface-2); border-color: var(--line); }
+  .check-item.pending { border-style: dashed; }
+
+  /* ---------- Evidence tokens ---------- */
+  .evidence-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ev {
+    position: relative;
+    display: inline-flex; flex-direction: column; gap: 2px;
+    min-width: 172px;
+    padding: 10px 12px 10px 24px;
+    background: var(--ev-tint);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-paper);
+    font-size: 13.5px;
+  }
+  .ev::before {
+    content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 4px;
+    border-radius: 4px; background: var(--ev-color);
+  }
+  .ev b { font-size: 13px; color: var(--ink); }
+  .ev span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+  .ev em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ev-color); }
+
+  /* ---------- Document tabs ---------- */
+  .doc-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .doc-tab {
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    padding: 9px 14px; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--surface-2); color: var(--ink-2);
+    border: 1px solid var(--line); border-bottom: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .doc-tab::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tab-color, var(--info)); }
+  .doc-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 -3px 0 var(--tab-color, var(--info)) inset; }
+  .doc-body {
+    border: 1px solid var(--line); border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+    background: var(--surface); padding: 18px 20px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 22px;
+  }
+  .doc-body .f { font-size: 13px; }
+  .doc-body .f small { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 700; margin-bottom: 2px; }
+  .doc-body .f b { font-weight: 600; }
+  .doc-body .f.mono b { font-family: var(--font-mono); }
+
+  /* ---------- Action tray ---------- */
+  .action-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .action-card {
+    display: flex; align-items: flex-start; gap: 10px; text-align: left;
+    font: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 12px 12px 12px 12px; cursor: pointer; min-height: 72px;
+    box-shadow: var(--shadow-paper);
+    transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+  .action-card:hover { border-color: var(--brand); transform: translateY(-1px); }
+  .action-card .key {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px;
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    background: var(--brand-tint); color: var(--brand-strong);
+  }
+  .action-card small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+  /* ---------- Banners ---------- */
+  .banner {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    border: 1px solid; font-size: 14px; line-height: 1.45;
+  }
+  .banner + .banner { margin-top: 10px; }
+  .banner .ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; font-family: var(--font-mono); }
+  .banner b { display: block; font-size: 14.5px; }
+  .banner.correct { background: var(--ok-tint); border-color: #b5dbc1; }
+  .banner.correct .ico { background: var(--ok); }
+  .banner.wrong { background: var(--warn-tint); border-color: #e9cf9c; }
+  .banner.wrong .ico { background: var(--warn); }
+  .banner.blocked { background: var(--info-tint); border-color: #c2d3ea; }
+  .banner.blocked .ico { background: var(--info); }
+  .banner.aseptic { background: var(--blood-tint); border-color: #eab5c0; }
+  .banner.aseptic .ico { background: var(--blood); }
+  .banner.aseptic b { color: var(--blood-strong); }
+
+  /* ---------- Mini shell mock ---------- */
+  .mock {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    overflow: hidden;
+    box-shadow: var(--shadow-lifted);
+  }
+  .mock-top {
+    height: 56px; background: var(--surface); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  }
+  .mock-top .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .mock-top .ttl { font-weight: 700; font-size: 14px; }
+  .mock-top .ttl small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+  .mock-top .grow { flex: 1; }
+  .mock-top .pill { font-family: var(--font-mono); font-size: 12px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px 11px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
+  .mock-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; padding: 14px; }
+  .mock-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-paper); }
+  .mock-card h4 { margin: 0 0 10px; font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mock-card h4 span { font-weight: 600; font-size: 11.5px; color: var(--ink-3); font-family: var(--font-mono); }
+  .lab-frame {
+    position: relative; border-radius: var(--radius-sm); overflow: hidden;
+    background: linear-gradient(160deg, #f7e9ec, #fdf6f7 55%, #f2f6f7);
+    border: 1px solid var(--line);
+    aspect-ratio: 16 / 9;
+    display: grid; place-items: center;
+  }
+  .lab-frame .zoom { position: absolute; top: 10px; right: 10px; }
+  .lab-frame .pending { position: absolute; left: 10px; bottom: 10px; }
+  .lab-dots { display: flex; gap: 14px; align-items: flex-end; }
+  .lab-dots .well { width: 58px; text-align: center; }
+  .lab-dots .drop {
+    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 6px;
+    border: 2px solid rgba(21,34,45,.14);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.7), inset 0 -2px 4px rgba(21,34,45,.08);
+  }
+  .lab-dots .drop.a { background: radial-gradient(circle at 40% 35%, #f4a7b4, #d05a70 55%, #b0213a); }
+  .lab-dots .drop.b { background: radial-gradient(circle at 40% 35%, #f9d9a6, #e6b55c 55%, #b78222); }
+  .lab-dots .drop.c { background: radial-gradient(circle at 40% 35%, #f3f5f6, #dfe5e8 60%, #cfd6da); }
+  .lab-dots .well span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .mock-disclaimer {
+    background: var(--paper-deep); border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-2); padding: 7px 16px; display: flex; gap: 8px; align-items: center;
+  }
+  .mock-disclaimer b { font-weight: 700; color: var(--ink-2); }
+
+  /* ---------- Motion demo ---------- */
+  .motion-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .motion-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; font-size: 13px; color: var(--ink-2); }
+  .motion-card b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+  .motion-stage { height: 44px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .m-check {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--ok); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    animation: pop 2.4s var(--ease-spring) infinite;
+  }
+  .m-shake {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--warn-tint); border: 2px solid var(--warn);
+    animation: shake 2s var(--ease-in-out) infinite;
+  }
+  .m-pulse {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--blood); opacity: .85;
+    animation: pulse 1.8s var(--ease-in-out) infinite;
+  }
+  .m-bar { height: 8px; width: 64px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .m-bar i { display: block; height: 100%; width: 40%; background: var(--brand); border-radius: 99px; animation: slide 2.2s var(--ease-in-out) infinite alternate; }
+  @keyframes pop { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 24% { transform: scale(1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 10% { transform: translateX(-4px); } 20% { transform: translateX(4px); } 30% { transform: translateX(-3px); } 40% { transform: translateX(2px); } 50% { transform: translateX(0); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(176, 33, 58, .35); } 50% { box-shadow: 0 0 0 9px rgba(176, 33, 58, 0); } }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(160%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .m-check, .m-shake, .m-pulse, .m-bar i { animation: none; }
+  }
+
+  .foot { margin-top: 40px; font-size: 13px; color: var(--ink-3); text-align: center; }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; padding: 30px; }
+    .palette { grid-template-columns: repeat(3, 1fr); }
+    .type-grid, .mock-body { grid-template-columns: 1fr; }
+    .action-row, .motion-row { grid-template-columns: repeat(2, 1fr); }
+    .doc-body { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .palette { grid-template-columns: repeat(2, 1fr); }
+    .action-row, .motion-row, .doc-body { grid-template-columns: 1fr; }
+    .wrap { padding: 18px 14px 60px; }
+  }
+  @media (forced-colors: active) {
+    .btn, .action-card, .check-item, .ev, .panel, .mock-card { border: 1px solid CanvasText; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div>
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">NP</div>
+        <div>
+          <div class="brand-name">NPSim · Nursing Process Simulator</div>
+          <div class="brand-sub">Wireframe + Style Tile v0.1 · Bảng kiểm Truyền máu 2026</div>
+        </div>
+      </div>
+      <p class="eyebrow">Hướng thiết kế đề xuất [ĐX]</p>
+      <h1>Sổ điều dưỡng <em>sống</em></h1>
+      <p class="lede">Bảng kiểm không phải tài liệu đọc kèm — nó là bàn chơi. Người chơi không bấm “xem đáp án”: họ cầm hồ sơ, cầm túi máu, đối chiếu từng dòng và tự tay tích ô.</p>
+      <div class="hero-chips">
+        <span class="chip brand">Game 2D trên web</span>
+        <span class="chip gray">Desktop 1280×720</span>
+        <span class="chip gray">Luyện tập → Kiểm tra</span>
+        <span class="chip gray">Sinh viên Điều dưỡng</span>
+      </div>
+    </div>
+    <aside class="meta-card" aria-label="Tóm tắt hướng thiết kế">
+      <dl>
+        <dt>Phong cách</dt><dd>Flat vector 2D, nét mực, giấy hồ sơ ấm</dd>
+        <dt>Chữ</dt><dd>Be Vietnam Pro · IBM Plex Mono cho số liệu</dd>
+        <dt>Màu chính</dt><dd>Teal áo scrub + giấy ngà; đỏ chỉ dành cho máu &amp; lỗi nghiêm trọng</dd>
+        <dt>Nhịp chơi</dt><dd>Một ca trực 5 chặng: Nhận định → Sinh hiệu → Soạn mâm → Kỹ thuật → Kết quả</dd>
+        <dt>Nguyên tắc</dt><dd>Màu có nghĩa · Phản hồi 3 tầng · Bằng chứng là thẻ giấy</dd>
+      </dl>
+    </aside>
+  </header>
+
+  <!-- ============ PALETTE ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">01 · Màu sắc</p>
+        <h2>Màu có nghĩa, không trang trí</h2>
+        <p>Nền giấy ấm giảm mỏi mắt khi đọc lâu; teal là thương hiệu &amp; hành động; đỏ là tín hiệu an toàn — không dùng cho nút thường.</p>
+      </div>
+      <span class="chip pending">[CHỜ DUYỆT] bảng màu</span>
+    </div>
+    <div class="panel">
+      <div class="grid palette">
+        <div class="swatch"><div class="chip" style="background:var(--paper)" data-role="Nền"></div><div class="info"><strong>Giấy hồ sơ</strong><code>--paper · #F3EFE6</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--ink)" data-role="Mực"></div><div class="info"><strong>Mực chính</strong><code>--ink · #15222D</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--brand)" data-role="Chính"></div><div class="info"><strong>Teal áo scrub</strong><code>--brand · #0C6B68</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--brand-tint)" data-role="Nhấn"></div><div class="info"><strong>Teal nhạt</strong><code>--brand-tint · #E0F0EE</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--blood)" data-role="Máu"></div><div class="info"><strong>Đỏ máu</strong><code>--blood · #B0213A</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--blood-tint)" data-role="Nguy hiểm"></div><div class="info"><strong>Đỏ nhạt</strong><code>--blood-tint · #FBE7EB</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--ok)" data-role="Đúng"></div><div class="info"><strong>Xanh đúng</strong><code>--ok · #1D7A3F</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--ok-tint)" data-role="Hoàn tất"></div><div class="info"><strong>Xanh nhạt</strong><code>--ok-tint · #E1F2E6</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--warn)" data-role="Cảnh báo"></div><div class="info"><strong>Hổ phách</strong><code>--warn · #A35A06</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--warn-tint)" data-role="Chưa đạt"></div><div class="info"><strong>Hổ phách nhạt</strong><code>--warn-tint · #FBEFD8</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--info)" data-role="Tài liệu"></div><div class="info"><strong>Xanh hồ sơ</strong><code>--info · #2A5B9C</code></div></div>
+        <div class="swatch"><div class="chip" style="background:var(--line-strong)" data-role="Chờ"></div><div class="info"><strong>Viền chờ</strong><code>--line-strong · #B7B3A7</code></div></div>
+      </div>
+      <ul class="rule-list">
+        <li><span class="dot blood"></span><span><b>Đỏ chỉ xuất hiện ở 4 chỗ:</b> chế phẩm máu, lỗi điểm liệt, vi phạm vô khuẩn, con dấu <b>RỚT</b>. Không dùng đỏ cho nút thường, banner trang trí hay biểu tượng cảm xúc.</span></li>
+        <li><span class="dot"></span><span><b>Màu không bao giờ là tín hiệu duy nhất:</b> mọi trạng thái đúng/sai/cảnh báo luôn đi kèm biểu tượng (✓ ✗ ⚠ ⛔) và chữ.</span></li>
+        <li><span class="dot"></span><span><b>Nguồn bằng chứng có “tab màu” riêng</b> (hồ sơ · phiếu truyền · y lệnh · nhãn túi · kết quả XN · lời bệnh nhân) và luôn kèm tên nguồn — người chơi nhận ra nguồn bằng màu + chữ.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ TYPOGRAPHY ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">02 · Chữ</p>
+        <h2>Rõ như phiếu bệnh án, mềm như sổ tay</h2>
+        <p>Be Vietnam Pro được thiết kế cho tiếng Việt (dấu đầy đủ, không italic giả). Số liệu, mã túi, thời gian dùng IBM Plex Mono để thẳng cột và dễ đọc.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="grid type-grid">
+        <div>
+          <div class="type-display">Đúng người bệnh,<br>đúng từng giọt máu.</div>
+          <p class="muted" style="margin-top:14px; max-width:46ch;">Chữ tiêu đề đậm, tracking hơi siết; thân bài 16px, giãn dòng 1.5; không viết hoa toàn bộ quá một dòng.</p>
+          <div class="specimen-card" style="margin-top:18px;">
+            <div class="eyebrow" style="color:var(--ink-3); margin-bottom:8px;">Mẫu bảng sinh hiệu</div>
+            <div class="vital-demo">
+              <div class="v"><span>Huyết áp</span><b>120/80</b><small>mmHg</small></div>
+              <div class="v"><span>Mạch</span><b>86</b><small>l/p</small></div>
+              <div class="v"><span>Nhiệt độ</span><b>37,0</b><small>°C</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="type-spec">
+          <div class="type-row"><span class="tag">display · 44/800</span><span style="font-size:44px; font-weight:800; letter-spacing:-.02em; line-height:1.05;">Bảng kiểm sống</span></div>
+          <div class="type-row"><span class="tag">h1 · 32/700</span><span style="font-size:32px; font-weight:700;">Nhận định &amp; 5 đúng</span></div>
+          <div class="type-row"><span class="tag">h2 · 24/600</span><span style="font-size:24px; font-weight:600;">Soạn mâm dụng cụ</span></div>
+          <div class="type-row"><span class="tag">h3 · 20/600</span><span style="font-size:20px; font-weight:600;">Bước 13 · Đâm kim đúng góc</span></div>
+          <div class="type-row"><span class="tag">body · 16/400</span><span>Chọn câu hỏi mở để xác định đúng người bệnh trước khi truyền.</span></div>
+          <div class="type-row"><span class="tag">caption · 14/600</span><span style="font-size:14px; font-weight:600; color:var(--ink-2);">KIỂM TRA LẦN 3 · TẠI GIƯỜNG</span></div>
+          <div class="type-row"><span class="tag">mono · 16/500</span><span class="mono" style="font-size:16px; font-weight:500;">HC-0001 · 250 ml · 8–10 giọt/phút</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEPPER & CHECKS ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">03 · Thành phần lõi</p>
+        <h2>Tiến độ, bảng kiểm &amp; bằng chứng</h2>
+        <p>Mỗi ô bảng kiểm có 4 trạng thái; mỗi bằng chứng là một “tem phiếu” có màu nguồn. Trạng thái chờ duyệt luôn hiện rõ, không giả vờ là nội dung thật.</p>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns: 1.15fr .85fr; align-items:start;">
+      <div class="panel">
+        <div class="stepper" style="margin-bottom:20px;" aria-label="Tiến độ 5 chặng">
+          <span class="step done"><span class="num">✓</span> Nhận định</span><span class="step-link done"></span>
+          <span class="step current"><span class="num">2</span> Sinh hiệu</span><span class="step-link"></span>
+          <span class="step"><span class="num">3</span> Soạn mâm</span><span class="step-link"></span>
+          <span class="step"><span class="num">4</span> Kỹ thuật</span><span class="step-link"></span>
+          <span class="step"><span class="num">5</span> Kết quả</span>
+        </div>
+        <h3 style="font-size:16px; margin-bottom:10px;">Phiếu “5 đúng”</h3>
+        <div class="check-item done"><span class="box">✓</span><div class="txt">Đúng người bệnh<small>Bằng chứng: vòng nhận diện · hồ sơ bệnh án</small></div></div>
+        <div class="check-item current"><span class="box">2</span><div class="txt">Đúng chế phẩm máu<small>Kéo ≥ 2 nguồn bằng chứng vào dòng này</small></div></div>
+        <div class="check-item pending"><span class="box"></span><div class="txt">Đúng thể tích / đơn vị <span class="chip pending">[CHỜ DUYỆT]</span><small>Nội dung chờ chuyên gia chốt</small></div></div>
+        <div class="check-item locked"><span class="box">🔒</span><div class="txt">Đúng đường truyền<small>Mở sau khi xác nhận đúng chế phẩm</small></div></div>
+        <div class="check-item"><span class="box"></span><div class="txt">Đúng thời gian &amp; theo dõi<small>Chưa thu thập</small></div></div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:16px; margin-bottom:10px;">Thẻ bằng chứng (theo nguồn)</h3>
+        <div class="evidence-row">
+          <div class="ev" style="--ev-color:var(--ev-chart);"><em>Hồ sơ bệnh án</em><b>Họ tên: Lê Thị M.</b><span>Đọc hồ sơ · BN-0003</span></div>
+          <div class="ev" style="--ev-color:var(--ev-sheet);"><em>Phiếu truyền máu</em><b>HC-0001 · 250 ml</b><span>Đối chiếu phiếu</span></div>
+          <div class="ev" style="--ev-color:var(--ev-order);"><em>Y lệnh</em><b>8–10 giọt/phút</b><span class="mono">[CHỜ DUYỆT] giá trị mẫu</span></div>
+          <div class="ev" style="--ev-color:var(--ev-bag);"><em>Nhãn túi máu</em><b>O · Rh D+</b><span>Hạn dùng 31/12/2026</span></div>
+          <div class="ev" style="--ev-color:var(--ev-lab);"><em>Kết quả xét nghiệm</em><b>Định nhóm máu</b><span>Ảnh 4 giọt · zoom</span></div>
+          <div class="ev" style="--ev-color:var(--ev-patient);"><em>Lời bệnh nhân</em><b>“Sinh năm 1974”</b><span>Hỏi mở</span></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="chip pending">[CHỜ DUYỆT] ảnh kết quả XN</span>
+          <span class="chip pending">[CHỜ DUYỆT] phản ứng chéo</span>
+          <span class="chip pending">[CHỜ DUYỆT] y lệnh giọt/phút</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUTTONS, STAMPS, DOCS ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">04 · Nút, con dấu, tài liệu</p>
+        <h2>Một ngôn ngữ cho mọi chặng</h2>
+        <p>Nút chính luôn là teal; nút đỏ chỉ dùng cho “Dừng lại – báo bác sĩ”. Kết quả cuối dùng con dấu như phiếu giấy thật.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn primary" type="button">Xác nhận đúng người bệnh</button>
+        <button class="btn secondary" type="button">Kiểm tra mâm</button>
+        <button class="btn ghost" type="button">Xem gợi ý</button>
+        <button class="btn danger" type="button">Dừng lại – báo bác sĩ</button>
+        <button class="btn primary" type="button" disabled>Chưa đủ bằng chứng</button>
+      </div>
+      <p class="btn-note">Focus bàn phím: viền teal 3px, offset 2px (xem thử bằng phím Tab). Vùng bấm tối thiểu 44px.</p>
+
+      <hr style="border:0; border-top:1px solid var(--line); margin:22px 0;">
+
+      <div class="stamp-row" style="margin-bottom:22px;">
+        <span class="stamp ok">✓ ĐẠT</span>
+        <span class="stamp warn">! CHƯA ĐẠT</span>
+        <span class="stamp blood">✗ RỚT</span>
+        <span class="muted" style="font-size:13.5px; max-width:40ch;">Con dấu luôn kèm 1 dòng lý do: “Còn 2 lỗi thường”, “1 vi phạm vô khuẩn ở bước 15”…</span>
+      </div>
+
+      <div class="doc-tabs" style="margin-bottom:0;">
+        <button class="doc-tab active" type="button" style="--tab-color:var(--ev-sheet);">Phiếu truyền máu</button>
+        <button class="doc-tab" type="button" style="--tab-color:var(--ev-order);">Y lệnh</button>
+        <button class="doc-tab" type="button" style="--tab-color:var(--ev-bag);">Nhãn túi máu</button>
+        <button class="doc-tab" type="button" style="--tab-color:var(--ev-chart);">Hồ sơ bệnh án</button>
+      </div>
+      <div class="doc-body">
+        <div class="f"><small>Người bệnh</small><b>Lê Thị M. · BN-0003</b></div>
+        <div class="f mono"><small>Mã túi</small><b>HC-0001</b></div>
+        <div class="f"><small>Chế phẩm</small><b>Hồng cầu khối</b></div>
+        <div class="f"><small>Nhóm máu</small><b>O · Rh D+</b></div>
+        <div class="f mono"><small>Thể tích</small><b>250 ml</b></div>
+        <div class="f mono"><small>Hạn dùng</small><b>31/12/2026</b></div>
+      </div>
+      <p class="muted" style="font-size:12.5px; margin-top:8px;">Dữ liệu hư cấu/placeholder – dùng cho học tập.</p>
+
+      <hr style="border:0; border-top:1px solid var(--line); margin:22px 0;">
+
+      <h3 style="font-size:16px; margin-bottom:10px;">Hành động khả dụng (bước 9/23) · phím tắt 1–4</h3>
+      <div class="action-row">
+        <button class="action-card" type="button"><span class="key">1</span><span>Sát khuẩn tay<small>Dung dịch sát khuẩn tay nhanh</small></span></button>
+        <button class="action-card" type="button"><span class="key">2</span><span>Mang găng sạch<small>Sau khi sát khuẩn tay</small></span></button>
+        <button class="action-card" type="button"><span class="key">3</span><span>Buộc garrot<small>Cách nơi tiêm 10–15 cm</small></span></button>
+        <button class="action-card" type="button"><span class="key">4</span><span>Sát khuẩn vùng tiêm<small>Rộng ≥ 5 cm</small></span></button>
+      </div>
+      <p class="muted" style="font-size:12.5px; margin-top:8px;">Mỗi lượt gồm bước đúng + mồi nhử sai thứ tự + hành động nhiễu; thẻ sai vẫn bấm được và nhận phản hồi ngắn.</p>
+    </div>
+  </section>
+
+  <!-- ============ FEEDBACK BANNERS ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">05 · Phản hồi</p>
+        <h2>Bốn trạng thái, cùng một chỗ xuất hiện</h2>
+        <p>Phản hồi luôn nằm cùng vị trí (dải dưới vùng thao tác), dùng cùng cấu trúc: biểu tượng + tiêu đề + 1 câu giải thích.</p>
+      </div>
+    </div>
+    <div class="panel" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+      <div class="banner correct"><span class="ico">✓</span><div><b>Chính xác!</b>Bạn đã đối chiếu đúng nhóm máu giữa kết quả test, hồ sơ và nhãn túi máu.</div></div>
+      <div class="banner wrong"><span class="ico">!</span><div><b>Chưa đúng lúc</b>Bước này cần sát khuẩn tay trước khi mang găng — hãy chọn lại hành động kế tiếp.</div></div>
+      <div class="banner blocked"><span class="ico">i</span><div><b>Thiếu dụng cụ: Bồn hạt đậu</b>Quay lại Chặng 3 để lấy trước khi tiếp tục bước 7.</div></div>
+      <div class="banner aseptic"><span class="ico">✗</span><div><b>Vi phạm vô khuẩn: chạm đầu nối</b>Đầu dây truyền chạm tay/bề mặt ngoài → ghi nhận RỚT. <span class="chip blood" style="margin-left:4px;">Làm lại từ checkpoint</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============ MOCK ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">06 · Ghép vào khung màn hình</p>
+        <h2>Màn 1 – Nhận định &amp; bằng chứng</h2>
+        <p>Bố cục 2 cột lấy từ wireframe v0.2: phiếu “5 đúng” bên trái, khu bằng chứng + ảnh XN bên phải; khung top bar &amp; disclaimer dùng chung cho cả 5 chặng.</p>
+      </div>
+    </div>
+    <div class="mock" role="img" aria-label="Mô phỏng giao diện màn 1">
+      <div class="mock-top">
+        <div class="mark">NP</div>
+        <div class="ttl">NPSim · Truyền máu<small>Chặng 1/5 · Nhận định &amp; 5 đúng</small></div>
+        <div class="grow"></div>
+        <span class="pill">Luyện tập</span>
+        <span class="pill">Điểm tạm 4/18</span>
+        <span class="pill" style="color:var(--blood-strong); background:var(--blood-tint); border-color:#eab5c0;">⚠ 0 điểm liệt</span>
+        <span class="pill">Tạm dừng</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-card">
+          <h4>Phiếu đối chiếu “5 đúng” <span>2/5 dòng</span></h4>
+          <div class="check-item done" style="font-size:13.5px; padding:8px 10px;"><span class="box" style="width:19px;height:19px;font-size:11px;">✓</span><div class="txt">Đúng người bệnh<small>Vòng nhận diện · Hồ sơ</small></div></div>
+          <div class="check-item done" style="font-size:13.5px; padding:8px 10px; margin-top:6px;"><span class="box" style="width:19px;height:19px;font-size:11px;">✓</span><div class="txt">Đúng chế phẩm máu<small>Phiếu truyền · Nhãn túi</small></div></div>
+          <div class="check-item current" style="font-size:13.5px; padding:8px 10px; margin-top:6px;"><span class="box" style="width:19px;height:19px;font-size:11px;">3</span><div class="txt">Đúng thể tích / đơn vị<small>Kéo bằng chứng vào dòng này</small></div></div>
+          <div class="check-item pending" style="font-size:13.5px; padding:8px 10px; margin-top:6px;"><span class="box" style="width:19px;height:19px;"></span><div class="txt">Đúng đường truyền <span class="chip pending">[CHỜ DUYỆT]</span></div></div>
+        </div>
+        <div class="grid">
+          <div class="mock-card">
+            <h4>Kết quả định nhóm máu <span class="chip pending">[CHỜ DUYỆT] ảnh thật</span></h4>
+            <div class="lab-frame">
+              <span class="chip brand zoom">🔍 Zoom 200%</span>
+              <div class="lab-dots" aria-hidden="true">
+                <div class="well"><div class="drop a"></div><span>Anti-A</span></div>
+                <div class="well"><div class="drop b"></div><span>Anti-B</span></div>
+                <div class="well"><div class="drop c"></div><span>Đối chứng</span></div>
+              </div>
+              <span class="chip pending pending-lab">Ảnh minh họa – không phải kết quả thật</span>
+            </div>
+            <p class="muted" style="font-size:12.5px; margin-top:8px;">Click từng giọt để đánh dấu ngưng kết (+) / không (−), rồi chọn kết luận nhóm máu.</p>
+          </div>
+          <div class="mock-card">
+            <h4>Nguồn bằng chứng đã thu <span>4 thẻ</span></h4>
+            <div style="display:flex; flex-direction:column; gap:7px; font-size:13px;">
+              <div class="ev" style="--ev-color:var(--ev-chart); min-width:0; padding:8px 10px 8px 22px;"><em>Hồ sơ bệnh án</em><b>Lê Thị M. · 1974 · BN-0003</b></div>
+              <div class="ev" style="--ev-color:var(--ev-bag); min-width:0; padding:8px 10px 8px 22px;"><em>Nhãn túi máu</em><b>HC-0001 · O · 250 ml</b></div>
+              <div class="ev" style="--ev-color:var(--ev-patient); min-width:0; padding:8px 10px 8px 22px;"><em>Lời bệnh nhân</em><b>“Tôi sinh năm 1974”</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mock-disclaimer"><b>ⓘ</b> Nội dung mô phỏng phục vụ học tập · Ca bệnh hư cấu · Không thay thế thực hành có giám sát</div>
+    </div>
+    <p class="muted" style="font-size:13px; margin-top:10px;">Bản mô phỏng tĩnh để duyệt hướng thị giác — không phải bản chơi. Bố cục chi tiết theo <span class="mono">NPSim_Wireframe_4ManHinh_v0.2.md</span>.</p>
+  </section>
+
+  <!-- ============ MOTION ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">07 · Chuyển động</p>
+        <h2>Đủ để hiểu, không đủ để xao lãng</h2>
+        <p>Thời lượng 140–320ms, ease-out; tôn trọng <span class="mono">prefers-reduced-motion</span>. Không hiệu ứng nảy/confetti trong thao tác kỹ thuật.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="motion-row">
+        <div class="motion-card"><div class="motion-stage"><div class="m-check">✓</div></div><b>Đúng</b>Tích ô + pop nhẹ (320ms, spring) + ghi chú 1 câu.</div>
+        <div class="motion-card"><div class="motion-stage"><div class="m-shake"></div></div><b>Sai mềm</b>Rung ngang ±3px (200ms) + banner hổ phách; không khoá.</div>
+        <div class="motion-card"><div class="motion-stage"><div class="m-pulse"></div></div><b>Vi phạm vô khuẩn</b>Dừng thao tác, phủ banner đỏ, pulse chậm 1 nhịp.</div>
+        <div class="motion-card"><div class="motion-stage"><div class="m-bar"><i></i></div></div><b>Đồng hồ mô phỏng</b>Tiến trình tuyến tính; có nút tua nhanh, không bắt chờ thật.</div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">NPSim · Style Tile v0.1 · [ĐX] đề xuất chờ chủ dự án &amp; chuyên gia duyệt · Token: <span class="mono">design/tokens.css</span></p>
+</div>
+</body>
+</html>

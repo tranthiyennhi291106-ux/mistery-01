@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NPSim · Truyền máu – Mô phỏng quy trình truyền máu (4 chặng + Kết quả)</title>
+  <meta name="description" content="NPSim – Nursing Process Simulator: mô phỏng 2D thực hành quy trình truyền máu cho sinh viên Điều dưỡng (ca bệnh hư cấu) – Chặng 1 Nhận định, Chặng 2 Sinh hiệu, Chặng 3 Soạn mâm dụng cụ, Chặng 4 Kỹ thuật truyền máu, Chặng 5 Kết quả.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="app/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header id="topbar" class="topbar" aria-label="Thanh điều hướng chính"></header>
+    <main id="view" class="view" tabindex="-1"></main>
+    <footer id="disclaimer" class="disclaimer"></footer>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+
+  <!-- Nạp kiểu classic script để mở trực tiếp qua file:// (không cần server / build) -->
+  <script src="app/engine.js"></script>
+  <script src="app/content.js"></script>
+  <script src="app/ui.js"></script>
+  <script src="app/steps-a.js"></script>
+  <script src="app/steps-b.js"></script>
+  <script src="app/steps-m2.js"></script>
+  <script src="app/steps-m3a.js"></script>
+  <script src="app/steps-m3b.js"></script>
+  <script src="app/app.js"></script>
+  <script src="app/editor.js"></script>
+</body>
+</html>
